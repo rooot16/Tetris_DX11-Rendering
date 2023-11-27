@@ -158,18 +158,45 @@ bool ESG::PlayerLogic::FireLasers(flecs::world& stage, Position origin)
 	flecs::entity bullet;
 	RetreivePrefab("Lazer Bullet", bullet);
 
-	origin.value.x -= 0.05f;
-	auto laserLeft = stage.entity().is_a(bullet)
-		.set<Position>(origin);
-	origin.value.x += 0.1f;
-	auto laserRight = stage.entity().is_a(bullet)
-		.set<Position>(origin);
+	GW::MATH2D::GMATRIX2F rotation = bullet.get<Orientation>()->value;
+
+	origin.value.x -= 0.1f;
+	GW::MATH2D::GMatrix2D::Rotate2F(rotation, G_DEGREE_TO_RADIAN_F(25), rotation);
+	auto laser1 = stage.entity().is_a(bullet)
+		.set<Position>(origin)
+		.set<Orientation>({ rotation });
+	origin.value.x += 0.05f;
+	GW::MATH2D::GMatrix2D::Rotate2F(rotation, G_DEGREE_TO_RADIAN_F(-12.5), rotation);
+	auto laser2 = stage.entity().is_a(bullet)
+		.set<Position>(origin)
+		.set<Orientation>({ rotation });
+	origin.value.x += 0.05f;
+	GW::MATH2D::GMatrix2D::Rotate2F(rotation, G_DEGREE_TO_RADIAN_F(-12.5), rotation);
+	auto laser3 = stage.entity().is_a(bullet)
+		.set<Position>(origin)
+		.set<Orientation>({ rotation });
+	origin.value.x += 0.05f;
+	GW::MATH2D::GMatrix2D::Rotate2F(rotation, G_DEGREE_TO_RADIAN_F(-12.5), rotation);
+	auto laser4 = stage.entity().is_a(bullet)
+		.set<Position>(origin)
+		.set<Orientation>({ rotation });
+	origin.value.x += 0.05f;
+	GW::MATH2D::GMatrix2D::Rotate2F(rotation, G_DEGREE_TO_RADIAN_F(-12.5), rotation);
+	auto laser5 = stage.entity().is_a(bullet)
+		.set<Position>(origin)
+		.set<Orientation>({ rotation });
 	// if this shot is charged
 	if (chargeEnd - chargeStart >= chargeTime) {
 		chargeEnd = chargeStart;
-		laserLeft.set<ChargedShot>({ 2 })
+		laser1.set<ChargedShot>({ 2 })
 			.set<Material>({1,0,0});
-		laserRight.set<ChargedShot>({ 2 })
+		laser2.set<ChargedShot>({ 2 })
+			.set<Material>({ 1,0,0 });
+		laser3.set<ChargedShot>({ 2 })
+			.set<Material>({ 1,0,0 });
+		laser4.set<ChargedShot>({ 2 })
+			.set<Material>({ 1,0,0 });
+		laser5.set<ChargedShot>({ 2 })
 			.set<Material>({ 1,0,0 });
 	}
 

@@ -1,5 +1,6 @@
 #include "PhysicsLogic.h"
 #include "../Components/Physics.h"
+#include "../Components/Identification.h"
 
 bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game, 
 								std::weak_ptr<const GameConfig> _gameConfig)
@@ -21,7 +22,25 @@ bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game,
 		GW::MATH2D::GVECTOR2F speed;
 		GW::MATH2D::GVector2D::Scale2F(v.value, e.delta_time(), speed);
 		// adding is simple but doesn't account for orientation
-		GW::MATH2D::GVector2D::Add2F(speed, p.value, p.value);
+		GW::MATH::GMATRIXF pos = GW::MATH::GIdentityMatrixF;
+		pos.row1.x = e.get<Orientation>()->value.row1.x;
+		pos.row1.y = e.get<Orientation>()->value.row1.y;
+		pos.row2.x = e.get<Orientation>()->value.row2.x;
+		pos.row2.y = e.get<Orientation>()->value.row2.y;
+		pos.row4.x = p.value.x;
+		pos.row4.y = p.value.y;
+
+		GW::MATH::GMATRIXF temp = GW::MATH::GIdentityMatrixF;
+		temp.row4.x = speed.x;
+		temp.row4.y = speed.y;
+
+		GW::MATH::GMatrix::TranslateLocalF(pos, GW::MATH::GVECTORF{ speed.x, speed.y, 0 }, pos);
+		p.value.x = pos.row4.x;
+		p.value.y = pos.row4.y;
+
+		//GW::MATH2D::GMatrix2D::TranslateLocal3F(rotation, speed, rotation);
+		//GW::MATH2D::GMatrix2D::Rotate2F(rotation, G_DEGREE_TO_RADIAN_F(25), rotation);
+		//GW::MATH2D::GVector2D::Add2F(speed, p.value, p.value);
 	});
 	// **** CLEANUP ****
 	// clean up any objects that end up offscreen
@@ -73,6 +92,10 @@ bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game,
 
 				// test the two world space polygons for collision
 				// possibly make this cheaper by leaving one of them local and using an inverse matrix
+				if (testCache[i].owner.has<Bullet>() && testCache[j].owner.has<Bullet>())
+				{
+					continue;
+				}
 				GW::MATH2D::GCollision2D::GCollisionCheck2D result;
 				GW::MATH2D::GCollision2D::TestPolygonToPolygon2F(
 					testCache[i].poly, polysize, testCache[j].poly, polysize, result);

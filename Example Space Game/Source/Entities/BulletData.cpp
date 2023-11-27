@@ -38,7 +38,7 @@ bool ESG::BulletData::Load(	std::shared_ptr<flecs::world> _game,
 		.set<Material>({ red, green, blue })
 		.set<Orientation>({ world })
 		.set<Acceleration>({ 0, 0 })
-		.set<Velocity>({ 0, speed })
+		.set<Velocity>({ 0, speed * 5 })
 		.set<GW::AUDIO::GSound>(shoot.Relinquish())
 		// .override<> ensures a component is unique to each entity created from a prefab 
 		.set_override<Damage>({ dmg })
