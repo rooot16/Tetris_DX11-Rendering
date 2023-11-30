@@ -8,5 +8,8 @@ public:
 	~ColorMe();
 
 	void SwitchColor();
+
+	void SetColor(unsigned int color);
+	unsigned int GetColor();
 };
 

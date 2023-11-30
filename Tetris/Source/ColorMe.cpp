@@ -13,3 +13,11 @@ void ColorMe::SwitchColor() {
 	else
 		color = 0x0CC76AFF;
 }
+
+void ColorMe::SetColor(unsigned int color) {
+	this->color = color;
+}
+
+unsigned int ColorMe::GetColor() {
+	return color;
+}
