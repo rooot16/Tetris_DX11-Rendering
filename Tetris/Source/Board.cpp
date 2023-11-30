@@ -1,12 +1,31 @@
 #include "Board.h"
 
+void Board::Update() {
+	//set inactive tiles
+	for (int y = 0; y < rows; y++)
+		for (int x = 0; x < columns; x++)
+			if (tiles[x][y].GetState() == false)
+				tiles[x][y].SetColor(0x00000000);
+
+	//render piece here
+	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
+}
+
 Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 
 	tiles = new Tile * [rows];
 	for (int i = 0; i < rows; ++i)
 		tiles[i] = new Tile[columns];
 
+	for (int y = 0; y < rows; y++)
+		for (int x = 0; x < columns; x++)
+			tiles[x][y].SetCords(x, y);
+
 	size = rows * columns;
+	fallSpeed = 1.0f;
+
+	piece = Piece(1);
+
 }
 
 Board::~Board() {
@@ -23,6 +42,21 @@ Tile& Board::GetTile(int row, int column) {
 
 Tile& Board::GetTile(int index) {
 	return tiles[0][index];
+}
+
+void Board::MovePieceDown() {
+	piece.SetY(piece.GetY() - 1);
+	Update();
+}
+
+void Board::MovePieceLeft() {
+	piece.SetX(piece.GetX() - 1);
+	Update();
+}
+
+void Board::MovePieceRight() {
+	piece.SetX(piece.GetX() + 1);
+	Update();
 }
 
 void Board::SetTileColor(int index, unsigned int color) {

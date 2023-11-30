@@ -1,0 +1,35 @@
+#include "Tile.h"
+
+Tile::Tile() : x(0), y(0) {
+	state = false;
+	curColor = 0x00000000;
+}
+
+Tile::Tile(int x, int y) : x(x), y(y) {
+	state = false;
+	curColor = 0x00000000;
+}
+
+Tile::~Tile() {
+}
+
+void Tile::SetState(bool state) {
+	this->state = state;
+}
+
+bool Tile::GetState() {
+	return state;
+}
+
+void Tile::SetColor(unsigned int color) {
+	this->curColor = color;
+}
+
+void Tile::SetCords(int x, int y) {
+	this->x = x;
+	this->y = y;
+}
+
+unsigned int Tile::GetColor() {
+	return curColor;
+}
