@@ -677,6 +677,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				temp.indexStart = prefabs[name].meshData[j].indexStart;
 				temp.indexCount = prefabs[name].meshData[j].indexCount;
 				temp.vertexStart = prefabs[name].meshData[j].vertexStart;
+				temp.texture = prefabs[name].meshData[j].texture;
 				dynamicObjectPools[name].push_back(temp);
 			}
 		}

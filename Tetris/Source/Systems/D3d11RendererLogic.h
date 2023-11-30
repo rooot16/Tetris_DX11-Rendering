@@ -141,7 +141,7 @@ namespace ESG
 		// release any resources allocated by the system
 		bool Shutdown();
 	private:
-		std::string texturePath = "../../Texture";
+		std::string texturePath = "../Textures/";
 		void InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file = "../GameLevel.txt");
 		void LoadLevel(const char* file = "../GameLevel.txt");
 		void InitializeGraphics();
