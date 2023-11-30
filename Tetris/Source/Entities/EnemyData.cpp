@@ -31,7 +31,7 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		GW::MATH2D::GVECTOR2F{ xscale, yscale }, world);
 	
 	// add prefab to ECS
-	auto enemyPrefab = _game->prefab("Block")
+	auto enemyPrefab = _game->prefab()
 		// .set<> in a prefab means components are shared (instanced)
 		.set<Orientation>({ world })
 		.set<Name>({ "Block" })
@@ -45,7 +45,22 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		.override<Collidable>(); // can be collided with
 
 	// register this prefab by name so other systems can use it
+
+	auto enemyPrefab2 = _game->prefab()
+		// .set<> in a prefab means components are shared (instanced)
+		.set<Orientation>({ world })
+		.set<Name>({ "Archery" })
+		// .override<> ensures a component is unique to each entity created from a prefab
+		.set_override<Material>({ red, green, blue })
+		.set_override<Health>({ health })
+		.override<Acceleration>()
+		.override<Velocity>()
+		.override<Position>()
+		.override<Enemy>() // Tag this prefab as an enemy (for queries/systems)
+		.override<Collidable>(); // can be collided with
+
 	RegisterPrefab("Block", enemyPrefab);
+	RegisterPrefab("Archery", enemyPrefab2);
 
 	return true;
 }

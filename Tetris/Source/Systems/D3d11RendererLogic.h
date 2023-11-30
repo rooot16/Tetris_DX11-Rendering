@@ -46,6 +46,13 @@ namespace ESG
 			unsigned int vertexStart, indexStart, indexCount, instanceCount, instanceStartLocation;
 			std::wstring texture;
 		};
+
+		struct PrefabData
+		{
+			std::vector<MeshInstanceData> meshData;
+			std::vector <MeshInfo> meshInfo;
+		};
+
 		// shared connection to the main ECS engine
 		std::shared_ptr<flecs::world> game;
 		// non-ownership handle to configuration settings
@@ -116,7 +123,7 @@ namespace ESG
 		float orthogonalCamSize = 42;
 		//-------------------------------------------
 
-		std::unordered_map<std::string, std::vector<MeshInstanceData>> prefabs;
+		std::unordered_map<std::string, PrefabData> prefabs;
 		std::unordered_map<std::string, std::vector<MeshInstanceData>> dynamicObjectPools;
 		std::unordered_map < std::string, std::vector<MeshInfo>> dynamicObjectMeshes;
 

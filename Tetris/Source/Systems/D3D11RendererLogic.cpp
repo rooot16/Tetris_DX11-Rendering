@@ -497,6 +497,9 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 		std::string modelName = model.filename;
 		modelName = modelName.substr(0, modelName.find_last_of('.'));
 
+
+		std::wstring prefabTexture;
+		std::vector<MeshInfo> prefabMaterial;
 		for (int j = 0; j < model.meshCount; j++)
 		{
 			H2B::MESH perMeshInstance = levelData.levelMeshes[model.meshStart + j];
@@ -522,6 +525,7 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 				std::wstring wstrTo(size_needed, 0);
 				MultiByteToWideChar(CP_UTF8, 0, &str[0], (int)str.size(), &wstrTo[0], size_needed);
 				perMeshInstanceData.texture = wstrTo;
+				prefabTexture = wstrTo;
 			}
 			if (levelData.levelMaterials[model.materialStart + j].attrib.d < 1)
 			{
@@ -537,6 +541,18 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 			perMeshInfo.speculaReflectivity.y = levelData.levelMaterials[model.materialStart + j].attrib.Ks.y;
 			perMeshInfo.speculaReflectivity.z = levelData.levelMaterials[model.materialStart + j].attrib.Ks.z;
 			perMeshInfo.specularExponent = levelData.levelMaterials[model.materialStart + j].attrib.Ns;
+
+			MeshInfo prefabMesh;
+			prefabMesh.color.x = levelData.levelMaterials[model.materialStart + j].attrib.Kd.x;
+			prefabMesh.color.y = levelData.levelMaterials[model.materialStart + j].attrib.Kd.y;
+			prefabMesh.color.z = levelData.levelMaterials[model.materialStart + j].attrib.Kd.z;
+			prefabMesh.transparency = levelData.levelMaterials[model.materialStart + j].attrib.d;
+			prefabMesh.speculaReflectivity.x = levelData.levelMaterials[model.materialStart + j].attrib.Ks.x;
+			prefabMesh.speculaReflectivity.y = levelData.levelMaterials[model.materialStart + j].attrib.Ks.y;
+			prefabMesh.speculaReflectivity.z = levelData.levelMaterials[model.materialStart + j].attrib.Ks.z;
+			prefabMesh.specularExponent = levelData.levelMaterials[model.materialStart + j].attrib.Ns;
+			prefabMaterial.push_back(prefabMesh);
+
 			for (int k = 0; k < perModelInstance.transformCount; k++)
 			{
 				perMeshInfo.worldMatrix = levelData.levelTransforms[perModelInstance.transformStart + k];
@@ -550,15 +566,17 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 			}
 		}
 
-		std::vector<MeshInstanceData> m;
+		PrefabData m;
 		MeshInstanceData mm;
 		for (int i = model.meshStart; i < model.meshStart + model.meshCount; i++)
 		{
 			mm.indexStart = levelData.levelMeshes[i].drawInfo.indexOffset + model.indexStart;
 			mm.indexCount = levelData.levelMeshes[i].drawInfo.indexCount;
 			mm.vertexStart = model.vertexStart;
-			m.push_back(mm);
+			mm.texture = prefabTexture;
+			m.meshData.push_back(mm);
 		}
+		m.meshInfo = prefabMaterial;
 
 		auto iter = prefabs.find(modelName);
 		if (iter == prefabs.end())
@@ -643,27 +661,22 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			//temp.instanceStartLocation = dynamicObjectMeshes.size();
 			temp.instanceStartLocation = 0;
 			temp.instanceCount = 0;
-			for (int j = 0; j < prefabs[name].size(); j++)
+			for (int j = 0; j < prefabs[name].meshData.size(); j++)
 			{
 				MeshInfo tempMesh;
 				tempMesh.worldMatrix = GW::MATH::GIdentityMatrixF;
 				tempMesh.worldMatrix.row4.x = p.value.x;
 				tempMesh.worldMatrix.row4.y = p.value.y;
 				tempMesh.worldMatrix.row4.z = 1;
-				tempMesh.color = m.diffuse.value;
-				tempMesh.speculaReflectivity = m.speculaReflectivity.value;
-				tempMesh.specularExponent = m.specularExponent;
-				tempMesh.transparency = m.transparency;
+				tempMesh.color = prefabs[name].meshInfo[j].color;
+				tempMesh.speculaReflectivity = prefabs[name].meshInfo[j].speculaReflectivity;
+				tempMesh.specularExponent = prefabs[name].meshInfo[j].specularExponent;
+				tempMesh.transparency = prefabs[name].meshInfo[j].transparency;
 				dynamicObjectMeshes[name].push_back(tempMesh);
 
-				temp.indexStart = prefabs[name][j].indexStart;
-				temp.indexCount = prefabs[name][j].indexCount;
-				temp.vertexStart = prefabs[name][j].vertexStart;
-			}
-
-			auto iter2 = dynamicObjectPools.find(name);
-			if (iter2 == dynamicObjectPools.end())
-			{
+				temp.indexStart = prefabs[name].meshData[j].indexStart;
+				temp.indexCount = prefabs[name].meshData[j].indexCount;
+				temp.vertexStart = prefabs[name].meshData[j].vertexStart;
 				dynamicObjectPools[name].push_back(temp);
 			}
 		}
