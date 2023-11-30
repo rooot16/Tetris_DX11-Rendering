@@ -13,6 +13,7 @@ private:
 	float fallSpeed;
 
 	void Update();
+	void PlacePiece();
 
 public:
 	Board(int sizeX, int sizeY);
