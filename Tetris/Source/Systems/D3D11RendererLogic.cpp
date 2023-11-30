@@ -246,17 +246,17 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
-	//projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
-	//projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
-	//projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
-	//projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+	projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
+	projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+	projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+	projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
 
 	sun.NormalizeDirection();
 
 
 
 
-	GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(65), ratio, zNear, zFar, projectionMatrix);
+	//GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(65), ratio, zNear, zFar, projectionMatrix);
 
 
 	sceneData.viewMatrix = viewMatrix;
@@ -276,7 +276,7 @@ void ESG::D3D11RendererLogic::LoadLevel(const char* file)
 {
 	GW::SYSTEM::GLog log; // handy for logging any messages/warning/errors
 	// begin loading level
-	log.Create("../LevelLoaderLog.txt");
+	//log.Create("../LevelLoaderLog.txt");
 	log.EnableConsoleLogging(true); // mirror output to the console
 	log.Log("Start Program.");
 
@@ -529,9 +529,13 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 			}
 
 
-			perMeshInfo.color = levelData.levelMaterials[model.materialStart + j].attrib.Kd;
+			perMeshInfo.color.x = levelData.levelMaterials[model.materialStart + j].attrib.Kd.x;
+			perMeshInfo.color.y = levelData.levelMaterials[model.materialStart + j].attrib.Kd.y;
+			perMeshInfo.color.z = levelData.levelMaterials[model.materialStart + j].attrib.Kd.z;
 			perMeshInfo.transparency = levelData.levelMaterials[model.materialStart + j].attrib.d;
-			perMeshInfo.speculaReflectivity = levelData.levelMaterials[model.materialStart + j].attrib.Ks;
+			perMeshInfo.speculaReflectivity.x = levelData.levelMaterials[model.materialStart + j].attrib.Ks.x;
+			perMeshInfo.speculaReflectivity.y = levelData.levelMaterials[model.materialStart + j].attrib.Ks.y;
+			perMeshInfo.speculaReflectivity.z = levelData.levelMaterials[model.materialStart + j].attrib.Ks.z;
 			perMeshInfo.specularExponent = levelData.levelMaterials[model.materialStart + j].attrib.Ns;
 			for (int k = 0; k < perModelInstance.transformCount; k++)
 			{
@@ -645,11 +649,11 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				tempMesh.worldMatrix = GW::MATH::GIdentityMatrixF;
 				tempMesh.worldMatrix.row4.x = p.value.x;
 				tempMesh.worldMatrix.row4.y = p.value.y;
-				tempMesh.worldMatrix.row4.z = -1;
-				tempMesh.color = { 1, 1, 0 };
-				tempMesh.speculaReflectivity = { 0, 0, 0 };
-				tempMesh.specularExponent = 0;
-				tempMesh.transparency = 1;
+				tempMesh.worldMatrix.row4.z = 1;
+				tempMesh.color = m.diffuse.value;
+				tempMesh.speculaReflectivity = m.speculaReflectivity.value;
+				tempMesh.specularExponent = m.specularExponent;
+				tempMesh.transparency = m.transparency;
 				dynamicObjectMeshes[name].push_back(tempMesh);
 
 				temp.indexStart = prefabs[name][j].indexStart;

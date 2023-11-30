@@ -33,10 +33,10 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 	// add prefab to ECS
 	auto enemyPrefab = _game->prefab("Block")
 		// .set<> in a prefab means components are shared (instanced)
-		.set<Material>({ red, green, blue })
 		.set<Orientation>({ world })
 		.set<Name>({ "Block" })
 		// .override<> ensures a component is unique to each entity created from a prefab
+		.set_override<Material>({ red, green, blue })
 		.set_override<Health>({ health })
 		.override<Acceleration>()
 		.override<Velocity>()

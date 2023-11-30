@@ -35,9 +35,9 @@ namespace ESG
 		struct MeshInfo
 		{
 			GW::MATH::GMATRIXF worldMatrix;
-			H2B::VECTOR color;
+			GW::MATH2D::GVECTOR3F color;
 			float transparency;
-			H2B::VECTOR speculaReflectivity;
+			GW::MATH2D::GVECTOR3F speculaReflectivity;
 			float specularExponent;
 		};
 
