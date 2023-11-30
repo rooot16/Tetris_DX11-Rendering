@@ -1,8 +1,14 @@
 #pragma once
 class Tile {
 private:
+	struct Color {
+		float r;
+		float g;
+		float b;
+	};
+
 	bool state;
-	unsigned int curColor;
+	Color curColor;
 	int x;
 	int y;
 
@@ -12,10 +18,10 @@ public:
 	~Tile();
 
 	void SetState(bool state);
-	void SetColor(unsigned int color);
+	void SetColor(float r, float g, float b);
 	void SetCords(int x, int y);
 
 	bool GetState();
-	unsigned int GetColor();
+	Color GetColor();
 };
 

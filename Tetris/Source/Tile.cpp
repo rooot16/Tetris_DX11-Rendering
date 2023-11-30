@@ -21,8 +21,10 @@ bool Tile::GetState() {
 	return state;
 }
 
-void Tile::SetColor(unsigned int color) {
-	this->curColor = color;
+void Tile::SetColor(float r, float g, float b) {
+	this->curColor.r = r;
+	this->curColor.g = g;
+	this->curColor.b = b;
 }
 
 void Tile::SetCords(int x, int y) {
@@ -30,6 +32,6 @@ void Tile::SetCords(int x, int y) {
 	this->y = y;
 }
 
-unsigned int Tile::GetColor() {
+Tile::Color Tile::GetColor() {
 	return curColor;
 }
