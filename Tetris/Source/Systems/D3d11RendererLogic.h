@@ -127,6 +127,11 @@ namespace ESG
 		std::unordered_map<std::string, std::vector<MeshInstanceData>> dynamicObjectPools;
 		std::unordered_map < std::string, std::vector<MeshInfo>> dynamicObjectMeshes;
 
+		bool isPerspective = false;
+		float inputTimer = 0;
+		float deltaTime = 0;
+		std::chrono::steady_clock::time_point lastUpdate;
+
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
 	public:

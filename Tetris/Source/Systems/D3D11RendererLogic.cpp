@@ -253,9 +253,6 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 
 	sun.NormalizeDirection();
 
-
-
-
 	//GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(65), ratio, zNear, zFar, projectionMatrix);
 
 
@@ -645,6 +642,20 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		draw_counter = 0; 
 		dynamicObjectPools.clear();
 		dynamicObjectMeshes.clear();
+
+		auto now = std::chrono::steady_clock::now();
+		deltaTime = std::chrono::duration_cast<std::chrono::microseconds>(now - lastUpdate).count() / 1000000.0f;
+		lastUpdate = now;
+		if (GetAsyncKeyState(VK_F1) && inputTimer > 0.2f)
+		{
+			isPerspective = !isPerspective;
+			UpdatePerspectiveRatio();
+			inputTimer = 0;
+		}
+		else
+		{
+			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;
+		}
 	});
 	// may run multiple times per frame, will run after startDraw
 	updateDraw = game->system<Position, Orientation, Material, Name>().kind(flecs::OnUpdate)
@@ -1003,15 +1014,24 @@ void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
 
-	//GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(65), ratio, zNear, zFar, sceneData.projectionMatrix);
 
 	window.GetClientWidth(screenWidth);
 	window.GetClientHeight(screenHeight);
 	renderViewPort.Width = screenWidth;
 	renderViewPort.Height = screenHeight;
 
-	sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
-	sceneData.projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+	if (isPerspective)
+	{
+		GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(83), ratio, zNear, zFar, sceneData.projectionMatrix);
+	}
+	else
+	{
+		sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
+		sceneData.projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+		sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+		sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+	}
+	
 }
 
 std::string ESG::D3D11RendererLogic::ReadFileIntoString(const char* filePath)
