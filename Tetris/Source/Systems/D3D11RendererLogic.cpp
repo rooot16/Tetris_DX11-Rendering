@@ -3,6 +3,7 @@
 #include "../Components/Visuals.h"
 #include "../Components/Physics.h"
 
+
 using namespace ESG; // Example Space Game
 
 //void  ESG::VulkanRendererLogic::PrintLabeledDebugString(const char* label, const char* toPrint)
@@ -646,12 +647,19 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		auto now = std::chrono::steady_clock::now();
 		deltaTime = std::chrono::duration_cast<std::chrono::microseconds>(now - lastUpdate).count() / 1000000.0f;
 		lastUpdate = now;
+
 		if (GetAsyncKeyState(VK_F1) && inputTimer > 0.2f)
 		{
 			isPerspective = !isPerspective;
 			UpdatePerspectiveRatio();
 			inputTimer = 0;
 		}
+
+		if (GetAsyncKeyState(VK_F2) && inputTimer > 0.2f)
+		{
+			colorMeTest.SwitchColor();
+		}
+
 		else
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;
@@ -672,6 +680,13 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			//temp.instanceStartLocation = dynamicObjectMeshes.size();
 			temp.instanceStartLocation = 0;
 			temp.instanceCount = 0;
+			
+			bool addPrefabMesh = true;
+			auto iter = dynamicObjectPools.find(name);
+			if (iter != dynamicObjectPools.end())
+			{
+				addPrefabMesh = false;
+			}
 			for (int j = 0; j < prefabs[name].meshData.size(); j++)
 			{
 				MeshInfo tempMesh;
@@ -679,17 +694,26 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				tempMesh.worldMatrix.row4.x = p.value.x;
 				tempMesh.worldMatrix.row4.y = p.value.y;
 				tempMesh.worldMatrix.row4.z = 1;
-				tempMesh.color = prefabs[name].meshInfo[j].color;
+				//tempMesh.color = prefabs[name].meshInfo[j].color;
+				tempMesh.color.x = colorMeTest.GetR();
+				tempMesh.color.y = colorMeTest.GetG();
+				tempMesh.color.z = colorMeTest.GetB();
+
 				tempMesh.speculaReflectivity = prefabs[name].meshInfo[j].speculaReflectivity;
 				tempMesh.specularExponent = prefabs[name].meshInfo[j].specularExponent;
 				tempMesh.transparency = prefabs[name].meshInfo[j].transparency;
 				dynamicObjectMeshes[name].push_back(tempMesh);
 
-				temp.indexStart = prefabs[name].meshData[j].indexStart;
-				temp.indexCount = prefabs[name].meshData[j].indexCount;
-				temp.vertexStart = prefabs[name].meshData[j].vertexStart;
-				temp.texture = prefabs[name].meshData[j].texture;
-				dynamicObjectPools[name].push_back(temp);
+				if (addPrefabMesh)
+				{
+					temp.indexStart = prefabs[name].meshData[j].indexStart;
+					temp.indexCount = prefabs[name].meshData[j].indexCount;
+					temp.vertexStart = prefabs[name].meshData[j].vertexStart;
+					temp.texture = prefabs[name].meshData[j].texture;
+					dynamicObjectPools[name].push_back(temp);
+				}
+
+
 			}
 		}
 
