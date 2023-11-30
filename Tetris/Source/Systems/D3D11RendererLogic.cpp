@@ -192,7 +192,6 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 
 	meshes.clear();
 	levelMeshInstances.clear();
-	levelModelInstances.clear();
 	transparentObjList.clear();
 	transparentObjs.clear();
 	textures.clear();
@@ -247,17 +246,17 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
-	projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
-	projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
-	projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
-	projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+	//projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
+	//projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+	//projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+	//projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
 
 	sun.NormalizeDirection();
 
 
 
 
-	//GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(65), ratio, zNear, zFar, projectionMatrix);
+	GW::MATH::GMatrix::ProjectionDirectXLHF(G2D_DEGREE_TO_RADIAN_F(65), ratio, zNear, zFar, projectionMatrix);
 
 
 	sceneData.viewMatrix = viewMatrix;
@@ -497,9 +496,7 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 
 		std::string modelName = model.filename;
 		modelName = modelName.substr(0, modelName.find_last_of('.'));
-		ModelInstanceData modelForDraw;
-		modelForDraw.modelName = modelName;
-		levelModelInstances.push_back(modelForDraw);
+
 		for (int j = 0; j < model.meshCount; j++)
 		{
 			H2B::MESH perMeshInstance = levelData.levelMeshes[model.meshStart + j];
@@ -543,38 +540,28 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 				meshes.push_back(perMeshInfo);
 			}
 			levelMeshInstances.push_back(perMeshInstanceData);
-			levelModelInstances[i].meshes.push_back(perMeshInstanceData);
 			if (levelData.levelMaterials[model.materialStart + j].attrib.d < 1)
 			{
 				transparentObjs.push_back(perMeshInstanceData);
 			}
 		}
 
-		std::vector<H2B::MESH> m;
+		std::vector<MeshInstanceData> m;
+		MeshInstanceData mm;
 		for (int i = model.meshStart; i < model.meshStart + model.meshCount; i++)
 		{
-			m.push_back(levelData.levelMeshes[i]);
+			mm.indexStart = levelData.levelMeshes[i].drawInfo.indexOffset + model.indexStart;
+			mm.indexCount = levelData.levelMeshes[i].drawInfo.indexCount;
+			mm.vertexStart = model.vertexStart;
+			m.push_back(mm);
 		}
 
-		//auto enemyPrefab = game->prefab()
-		//	// .set<> in a prefab means components are shared (instanced)
-		//	.set<Material>({ 0, 0, 0 })
-		//	//.set<Orientation>({ world })
-		//	.set<Name>({ modelName })
-		//	.set<EntityMeshes>({ m })
-		//	// .override<> ensures a component is unique to each entity created from a prefab
-		//	.override<Acceleration>()
-		//	.override<Velocity>()
-		//	.override<Position>()
-		//	.override<Enemy>() // Tag this prefab as an enemy (for queries/systems)
-		//	.override<Collidable>(); // can be collided with
-		//auto iter = prefabs.find(modelName);
-		//if (iter == prefabs.end())
-		//{
-		//	prefabs[std::string(modelName)] = enemyPrefab;
-		//}
-		// register this prefab by name so other systems can use it
-		//RegisterPrefab("Enemy Type1", enemyPrefab);
+		auto iter = prefabs.find(modelName);
+		if (iter == prefabs.end())
+		{
+			prefabs[std::string(modelName)] = m;
+		}
+
 	}
 	D3D11_SUBRESOURCE_DATA bData = { &meshes.data()[0], 0, 0 };
 	CD3D11_BUFFER_DESC bDesc(meshes.size() * sizeof(MeshInfo), D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
@@ -634,37 +621,49 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		.each([this](flecs::entity e, RenderingSystem& s) {
 		// reset the draw counter only once per frame
 		draw_counter = 0; 
+		dynamicObjectPools.clear();
+		dynamicObjectMeshes.clear();
 	});
 	// may run multiple times per frame, will run after startDraw
-	updateDraw = game->system<Position, Orientation, Material>().kind(flecs::OnUpdate)
-		.each([this](flecs::entity e, Position& p, Orientation& o, Material& m) {
+	updateDraw = game->system<Position, Orientation, Material, Name>().kind(flecs::OnUpdate)
+		.each([this](flecs::entity e, Position& p, Orientation& o, Material& m, Name& n) {
 		// copy all data to our instancing array
 		int i = draw_counter; 
-		for (int j = 0; j < levelModelInstances[i].meshes.size(); j++)
+
+		std::string name = n.name;
+		auto iter = prefabs.find(name);
+		if (iter != prefabs.end())
 		{
-			//for (int k = levelModelInstances[i].meshes[j].instanceStartLocation; k < levelModelInstances[i].meshes[j].instanceStartLocation + levelModelInstances[i].meshes[j].instanceCount; k++)
-			//{
-			//	meshes[k].worldMatrix.row4.x = p.value.x;
-			//	meshes[k].worldMatrix.row4.y = p.value.y;
-			//}
-			int k = levelModelInstances[i].meshes[j].instanceStartLocation;
-			meshes[k].worldMatrix.row4.x = p.value.x;
-			meshes[k].worldMatrix.row4.y = p.value.y;
+			instanceCounter = 0;
+			MeshInstanceData temp;
+			//temp.instanceStartLocation = dynamicObjectMeshes.size();
+			temp.instanceStartLocation = 0;
+			temp.instanceCount = 0;
+			for (int j = 0; j < prefabs[name].size(); j++)
+			{
+				MeshInfo tempMesh;
+				tempMesh.worldMatrix = GW::MATH::GIdentityMatrixF;
+				tempMesh.worldMatrix.row4.x = p.value.x;
+				tempMesh.worldMatrix.row4.y = p.value.y;
+				tempMesh.worldMatrix.row4.z = -1;
+				tempMesh.color = { 1, 1, 0 };
+				tempMesh.speculaReflectivity = { 0, 0, 0 };
+				tempMesh.specularExponent = 0;
+				tempMesh.transparency = 1;
+				dynamicObjectMeshes[name].push_back(tempMesh);
+
+				temp.indexStart = prefabs[name][j].indexStart;
+				temp.indexCount = prefabs[name][j].indexCount;
+				temp.vertexStart = prefabs[name][j].vertexStart;
+			}
+
+			auto iter2 = dynamicObjectPools.find(name);
+			if (iter2 == dynamicObjectPools.end())
+			{
+				dynamicObjectPools[name].push_back(temp);
+			}
 		}
-	
-		//meshes[i].worldMatrix = GW::MATH::GIdentityMatrixF;
-		//meshes[i].worldMatrix.row4.x = p.value.x;
-		//meshes[i].worldMatrix.row4.y = p.value.y;
-		//// transfer 2D orientation to 4x4
-		//meshes[i].worldMatrix.row1.x = o.value.row1.x;
-		//meshes[i].worldMatrix.row1.y = o.value.row1.y;
-		//meshes[i].worldMatrix.row2.x = o.value.row2.x;
-		//meshes[i].worldMatrix.row2.y = o.value.row2.y;
-		//// set color
-		//meshes[i].color.x = m.diffuse.value.x;
-		//meshes[i].color.y = m.diffuse.value.y;
-		//meshes[i].color.z = m.diffuse.value.z;
-		//meshes[i].color.w = 1; // opaque
+
 		// increment the shared draw counter but don't go over (branchless) 
 		int v = static_cast<int>(Instance_Max) - static_cast<int>(draw_counter + 2);
 		// if v < 0 then 0, else 1, https://graphics.stanford.edu/~seander/bithacks.html
@@ -677,6 +676,9 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		// run the rendering code just once!
 		// Copy data to this frame's buffer
 		PipelineHandles curHandles = GetCurrentPipelineHandles();
+
+		DrawDynamicObjects(curHandles);
+
 		SetBuffers(curHandles);
 
 		DrawShadowMap(curHandles);
@@ -684,7 +686,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		SetUpPipeline(curHandles);
 		//SetSkyBox(curHandles);
 
-		/*for (int i = 0; i < levelMeshInstances.size(); i++)
+		for (int i = 0; i < levelMeshInstances.size(); i++)
 		{
 			MeshInstanceData mesh = levelMeshInstances[i];
 			curHandles.context->RSSetState(drawingRenderState.Get());
@@ -700,26 +702,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				}
 			}
 			curHandles.context->DrawIndexedInstanced(mesh.indexCount, mesh.instanceCount, mesh.indexStart, mesh.vertexStart, mesh.instanceStartLocation);
-		}*/
-		for (int i = 0; i < levelModelInstances.size(); i++)
-		{
-			for (int j = 0; j < levelModelInstances[i].meshes.size(); j++)
-			{
-				MeshInstanceData mesh = levelModelInstances[i].meshes[j];
-				curHandles.context->RSSetState(drawingRenderState.Get());
-
-				SetTexture(mesh.texture.c_str(), curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
-				SetDepth(curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
-				if (transparentObjList.bucket_count() > 0)
-				{
-					auto result = transparentObjList.find(mesh.instanceStartLocation);
-					if (result != transparentObjList.end())
-					{
-						continue;
-					}
-				}
-				curHandles.context->DrawIndexedInstanced(mesh.indexCount, mesh.instanceCount, mesh.indexStart, mesh.vertexStart, mesh.instanceStartLocation);
-			}
 		}
 
 		//DrawTransparentObjects(curHandles);
@@ -735,6 +717,52 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 	
 	// all drawing operations have been setup
 	return true;
+}
+
+void ESG::D3D11RendererLogic::DrawDynamicObjects(PipelineHandles& handler)
+{
+	D3D11_MAPPED_SUBRESOURCE subSource;
+	subSource = { 0 };
+	handler.context->Map(sceneBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subSource);
+	sceneData.viewMatrix = viewMatrix;
+	memcpy_s(subSource.pData, sizeof(sceneData), &sceneData, sizeof(sceneData));
+	handler.context->Unmap(sceneBuffer.Get(), 0);
+	SetUpPipeline(handler);
+
+
+	for (auto model : dynamicObjectPools)
+	{
+		std::vector<MeshInfo> tempInfos = dynamicObjectMeshes[model.first];
+		ID3D11Device* creator;
+		d3d.GetDevice((void**)&creator);
+
+		Microsoft::WRL::ComPtr<ID3D11Buffer> tempBuffer;
+
+		D3D11_SUBRESOURCE_DATA bData = { &tempInfos.data()[0], 0, 0 };
+		CD3D11_BUFFER_DESC bDesc(tempInfos.size() * sizeof(MeshInfo), D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+		creator->CreateBuffer(&bDesc, &bData, tempBuffer.GetAddressOf());
+
+		const UINT strides[2] = { sizeof(float) * 12, sizeof(MeshInfo) };
+		const UINT offsets[2] = { 0, 0 };
+		ID3D11Buffer* const buffs[2] = { vertexBuffer.Get(), tempBuffer.Get() };
+		handler.context->IASetVertexBuffers(0, ARRAYSIZE(buffs), buffs, strides, offsets);
+
+		for (int i = 0; i < model.second.size(); i++)
+		{
+			MeshInstanceData mesh = model.second[i];
+			SetTexture(mesh.texture.c_str(), handler, true);
+			SetDepth(handler, true);
+			if (transparentObjList.bucket_count() > 0)
+			{
+				auto result = transparentObjList.find(mesh.instanceStartLocation);
+				if (result != transparentObjList.end())
+				{
+					continue;
+				}
+			}
+			handler.context->DrawIndexedInstanced(mesh.indexCount, tempInfos.size(), mesh.indexStart, mesh.vertexStart, 0);
+		}
+	}
 }
 
 void ESG::D3D11RendererLogic::DrawShadowMap(PipelineHandles& handler)
@@ -780,6 +808,30 @@ void ESG::D3D11RendererLogic::DrawShadowMap(PipelineHandles& handler)
 		}
 
 		handler.context->DrawIndexedInstanced(mesh.indexCount, mesh.instanceCount, mesh.indexStart, mesh.vertexStart, mesh.instanceStartLocation);
+	}
+
+	for (auto model : dynamicObjectPools)
+	{
+		std::vector<MeshInfo> tempInfos = dynamicObjectMeshes[model.first];
+		ID3D11Device* creator;
+		d3d.GetDevice((void**)&creator);
+
+		Microsoft::WRL::ComPtr<ID3D11Buffer> tempBuffer;
+
+		D3D11_SUBRESOURCE_DATA bData = { &tempInfos.data()[0], 0, 0 };
+		CD3D11_BUFFER_DESC bDesc(tempInfos.size() * sizeof(MeshInfo), D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+		creator->CreateBuffer(&bDesc, &bData, tempBuffer.GetAddressOf());
+
+		const UINT strides[2] = { sizeof(float) * 12, sizeof(MeshInfo) };
+		const UINT offsets[2] = { 0, 0 };
+		ID3D11Buffer* const buffs[2] = { vertexBuffer.Get(), tempBuffer.Get() };
+		handler.context->IASetVertexBuffers(0, ARRAYSIZE(buffs), buffs, strides, offsets);
+
+		for (int i = 0; i < model.second.size(); i++)
+		{
+			MeshInstanceData mesh = model.second[i];
+			handler.context->DrawIndexedInstanced(mesh.indexCount, tempInfos.size(), mesh.indexStart, mesh.vertexStart, 0);
+		}
 	}
 }
 

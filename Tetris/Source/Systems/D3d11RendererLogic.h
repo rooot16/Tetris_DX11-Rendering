@@ -46,18 +46,6 @@ namespace ESG
 			unsigned int vertexStart, indexStart, indexCount, instanceCount, instanceStartLocation;
 			std::wstring texture;
 		};
-
-		struct ModelInstanceData
-		{
-			std::string modelName;
-			std::vector<MeshInstanceData> meshes;
-		};
-
-		struct TextureInfo
-		{
-			Microsoft::WRL::ComPtr<ID3D11Texture2D> texture;
-			std::wstring name;
-		};
 		// shared connection to the main ECS engine
 		std::shared_ptr<flecs::world> game;
 		// non-ownership handle to configuration settings
@@ -107,7 +95,7 @@ namespace ESG
 
 		std::vector<MeshInfo> meshes;
 		std::vector<MeshInstanceData> levelMeshInstances;
-		std::vector<ModelInstanceData> levelModelInstances;
+
 
 		unsigned int screenWidth;
 		unsigned int screenHeight;
@@ -126,8 +114,12 @@ namespace ESG
 		float zNear = 0.1;
 		float zFar = 256;
 		float orthogonalCamSize = 42;
+		//-------------------------------------------
 
-		std::unordered_map<std::string, flecs::entity> prefabs;
+		std::unordered_map<std::string, std::vector<MeshInstanceData>> prefabs;
+		std::unordered_map<std::string, std::vector<MeshInstanceData>> dynamicObjectPools;
+		std::unordered_map < std::string, std::vector<MeshInfo>> dynamicObjectMeshes;
+
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
 	public:
@@ -156,21 +148,13 @@ namespace ESG
 		void SetBuffers(PipelineHandles& handler);
 		void SetUpPipeline(PipelineHandles handles);
 		void DrawShadowMap(PipelineHandles& handler);
+		void DrawDynamicObjects(PipelineHandles& handler);
 		void SetDepth(PipelineHandles& handler, bool shouldUseDepth);
 		void SetTexture(std::wstring texturePath, PipelineHandles& handler, bool shouldUseLight);
 
 		std::string ReadFileIntoString(const char* filePath);
-		// Loading funcs
-		//bool LoadShaders();
-		//bool LoadUniforms();
-		//bool LoadGeometry();
-		//bool SetupPipeline();
 		bool SetupDrawcalls();
 		void ReleasePipelineHandles(PipelineHandles toRelease);
-		// Unloading funcs
-		//bool FreeVulkanResources();
-		// Utility funcs
-		//std::string ShaderAsString(const char* shaderFilePath);
 
 		Microsoft::WRL::ComPtr<ID3DBlob> CompileVertexShader(ID3D11Device* creator, UINT compilerFlags);
 		Microsoft::WRL::ComPtr<ID3DBlob> CompilePixelShader(ID3D11Device* creator, UINT compilerFlags);
@@ -187,6 +171,8 @@ namespace ESG
 		// how many instances will be drawn this frame
 
 		int draw_counter = 0;
+		int instanceCounter = 0;
+		std::vector<MeshInstanceData> dynamicInstances;
 	};
 };
 

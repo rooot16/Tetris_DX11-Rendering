@@ -11,7 +11,6 @@ namespace ESG
 	struct Enemy {};
 	struct Lives {};
 	struct Name { std::string name; };
-	struct EntityMeshes { std::vector<H2B::MESH> meshes; };
 	struct ControllerID {
 		unsigned index = 0;
 	};
