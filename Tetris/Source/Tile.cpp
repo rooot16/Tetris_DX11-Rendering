@@ -2,12 +2,16 @@
 
 Tile::Tile() : x(0), y(0) {
 	state = false;
-	curColor = 0x00000000;
+	curColor.r = 0;
+	curColor.g = 0;
+	curColor.b = 0;
 }
 
 Tile::Tile(int x, int y) : x(x), y(y) {
 	state = false;
-	curColor = 0x00000000;
+	curColor.r = 0;
+	curColor.g = 0;
+	curColor.b = 0;
 }
 
 Tile::~Tile() {
