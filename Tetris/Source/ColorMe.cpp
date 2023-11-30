@@ -1,10 +1,10 @@
 #include "ColorMe.h"
 
 ColorMe::ColorMe() {
-	R = 0x0C;
-	G = 0xC7;
-	B = 0x6A;
-	A = 0xFF;
+	R = 0.07;
+	G = 1;
+	B = 0;
+	A = 1;
 
 }
 
@@ -12,17 +12,17 @@ ColorMe::~ColorMe() {
 }
 
 void ColorMe::SwitchColor() {
-	if (R == 0x0C) {
-		R = 0xFF;
-		G = 0x00;
-		B = 0xE4;
-		A = 0xFF;
+	if (R == 0.07) {
+		R = 1;
+		G = 1;
+		B = 0;
+		A = 1;
 	}
 	else {
-		R = 0x0C;
-		G = 0xC7;
-		B = 0x6A;
-		A = 0xFF;
+		R = 0.07;
+		G = 0;
+		B = 1;
+		A = 0.07;
 	}
 }
 

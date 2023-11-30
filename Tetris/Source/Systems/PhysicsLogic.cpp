@@ -29,7 +29,7 @@ bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game,
 		.each([](flecs::entity e, const Position& p) {
 		if (p.value.x > 10.5f || p.value.x < -10.5f ||
 			p.value.y > 10.5f || p.value.y < -15.5f) {
-				e.destruct();
+				//e.destruct();
 		}
 	});
 	// **** COLLISIONS ****

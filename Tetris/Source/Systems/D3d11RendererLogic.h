@@ -6,6 +6,7 @@
 #include "../GameConfig.h"
 #include "../load_data_oriented.h"
 #include "../DirectionalLight.h"
+#include "../ColorMe.h"
 
 // example space game (avoid name collisions)
 namespace ESG
@@ -120,7 +121,7 @@ namespace ESG
 		int cubeMapInstanceIndex = -1;
 		float zNear = 0.1;
 		float zFar = 256;
-		float orthogonalCamSize = 42;
+		float orthogonalCamSize = 85;
 		//-------------------------------------------
 
 		std::unordered_map<std::string, PrefabData> prefabs;
@@ -131,6 +132,10 @@ namespace ESG
 		float inputTimer = 0;
 		float deltaTime = 0;
 		std::chrono::steady_clock::time_point lastUpdate;
+
+		//-------------------------------------------
+		ColorMe colorMeTest;
+
 
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
