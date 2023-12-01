@@ -7,6 +7,7 @@
 #include "../load_data_oriented.h"
 #include "../DirectionalLight.h"
 #include "../Board.h"
+#include "PlayerLogic.h"
 
 // example space game (avoid name collisions)
 namespace ESG

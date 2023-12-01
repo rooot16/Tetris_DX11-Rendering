@@ -35,6 +35,10 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 
 	piece = Piece(1);
 
+	//audio initialization
+	audioEngine.Create();
+	move.Create("../SoundFX/movePling.wav", audioEngine, 1);
+
 }
 
 Board::~Board() {
@@ -116,10 +120,6 @@ void Board::SetColumnColor() {
 
 void Board::playAudio()
 {
-	GW::AUDIO::GAudio audioEngine;
-	audioEngine.Create();
-	GW::AUDIO::GSound move;
-	move.Create("../SoundFX/movePling.wav", audioEngine, 1);
 	move.Play();
 }
 

@@ -14,6 +14,9 @@ private:
 	Piece piece;
 	float fallSpeed;
 
+	GW::AUDIO::GAudio audioEngine;
+	GW::AUDIO::GSound move;
+
 	void Update();
 	void PlacePiece();
 
@@ -24,6 +27,7 @@ public:
 	Tile& GetTile(int row, int column);
 	Tile& GetTile(int index);
 
+	void MovePieceUp();
 	void MovePieceDown();
 	void MovePieceLeft();
 	void MovePieceRight();
