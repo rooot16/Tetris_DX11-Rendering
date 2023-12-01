@@ -11,6 +11,7 @@ namespace ESG
 	struct Enemy {};
 	struct Lives {};
 	struct Name { std::string name; };
+	struct Coordinate { int x; int y; };
 	struct ControllerID {
 		unsigned index = 0;
 	};

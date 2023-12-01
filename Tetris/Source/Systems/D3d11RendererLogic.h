@@ -6,7 +6,7 @@
 #include "../GameConfig.h"
 #include "../load_data_oriented.h"
 #include "../DirectionalLight.h"
-#include "../ColorMe.h"
+#include "../Board.h"
 
 // example space game (avoid name collisions)
 namespace ESG
@@ -134,8 +134,9 @@ namespace ESG
 		std::chrono::steady_clock::time_point lastUpdate;
 
 		//-------------------------------------------
-		ColorMe colorMeTest;
+		Board* boardTest;
 
+		std::vector<std::vector<GW::MATH2D::GVECTOR3F>> colors;
 
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;

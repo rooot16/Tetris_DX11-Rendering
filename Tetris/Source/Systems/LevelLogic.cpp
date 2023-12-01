@@ -41,7 +41,8 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 				gameAsync.entity().is_a(et1)
 					.set<Velocity>({ 0,0 })
 					.set<Acceleration>({ 0, 0 })
-					.set<Position>({ -10 + j * 2.0f, 40 + i * -2.0f });
+					.set<Position>({ -10 + j * 2.0f, 40 + i * -2.0f })
+					.set<Coordinate>({i, j});
 				// be sure to unlock when done so the main thread can safely merge the changes
 				gameLock.UnlockSyncWrite();
 			}

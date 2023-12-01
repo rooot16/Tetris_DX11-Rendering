@@ -38,6 +38,7 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		// .override<> ensures a component is unique to each entity created from a prefab
 		.set_override<Material>({ red, green, blue })
 		.set_override<Health>({ health })
+		.set_override<Coordinate>({ 0, 0 })
 		.override<Acceleration>()
 		.override<Velocity>()
 		.override<Position>()

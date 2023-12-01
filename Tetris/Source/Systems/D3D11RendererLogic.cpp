@@ -26,6 +26,8 @@ bool ESG::D3D11RendererLogic::Init(	std::shared_ptr<flecs::world> _game,
 	d3d = _d3d;
 	window = _window;
 
+
+	boardTest = new Board(40, 10);
 	InitializeVars(window, d3d);
 
 	if (SetupDrawcalls() == false)
@@ -33,7 +35,7 @@ bool ESG::D3D11RendererLogic::Init(	std::shared_ptr<flecs::world> _game,
 	// GVulkanSurface will inform us when to release any allocated resources
 	//shutdown.Create(d3d, [&]() {
 	//	if (+shutdown.Find(GW::GRAPHICS::GVulkanSurface::Events::RELEASE_RESOURCES, true)) {
-	//		FreeVulkanResources(); // unlike D3D we must be careful about destroy timing
+	//		boardTest->~Board(); // unlike D3D we must be careful about destroy timing
 	//	}
 	//}); 
 	return true;
@@ -657,7 +659,9 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 
 		if (GetAsyncKeyState(VK_F2) && inputTimer > 0.2f)
 		{
-			colorMeTest.SwitchColor();
+			//boardTest.ChangeTile1Color({ 0, 1, 1 });
+			//colors[1][5] = boardTest.tile1.GetColor();
+			boardTest->SetColumnColor();
 		}
 
 		else
@@ -689,15 +693,27 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			}
 			for (int j = 0; j < prefabs[name].meshData.size(); j++)
 			{
+				
 				MeshInfo tempMesh;
 				tempMesh.worldMatrix = GW::MATH::GIdentityMatrixF;
 				tempMesh.worldMatrix.row4.x = p.value.x;
 				tempMesh.worldMatrix.row4.y = p.value.y;
 				tempMesh.worldMatrix.row4.z = 1;
 				//tempMesh.color = prefabs[name].meshInfo[j].color;
-				tempMesh.color.x = colorMeTest.GetR();
-				tempMesh.color.y = colorMeTest.GetG();
-				tempMesh.color.z = colorMeTest.GetB();
+				if (name == "Block")
+				{
+					int x = e.get<Coordinate>()->x;
+					int y = e.get<Coordinate>()->y;
+					tempMesh.color = boardTest->GetTile(y, x).GetColor();
+
+				}
+				else
+				{
+					tempMesh.color = m.diffuse.value;
+				}
+				//tempMesh.color.x = boardTest.tile1.GetColor().r;
+				//tempMesh.color.y = boardTest.tile1.GetColor().r;
+				//tempMesh.color.z = boardTest.tile1.GetColor().r;
 
 				tempMesh.speculaReflectivity = prefabs[name].meshInfo[j].speculaReflectivity;
 				tempMesh.specularExponent = prefabs[name].meshInfo[j].specularExponent;
