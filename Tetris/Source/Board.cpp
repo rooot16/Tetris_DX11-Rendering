@@ -1,4 +1,5 @@
 #include "Board.h"
+#include "Application.h"
 
 void Board::Update() {
 	//set inactive tiles
@@ -87,6 +88,15 @@ void Board::SetColumnColor() {
 	for (int i = 0; i < rows; i++) {
 		GetTile(5, i).SetColor({ 1,1,1 });
 	}
+}
+
+void Board::playAudio()
+{
+	GW::AUDIO::GAudio audioEngine;
+	audioEngine.Create();
+	GW::AUDIO::GSound move;
+	move.Create("../SoundFX/movePling.wav", audioEngine, 1);
+	move.Play();
 }
 
 

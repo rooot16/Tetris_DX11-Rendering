@@ -628,6 +628,8 @@ void ESG::D3D11RendererLogic::CreateVertexInputLayout(ID3D11Device* creator, Mic
 
 bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUCH SENSE NOW
 {
+	std::weak_ptr<const GameConfig> gameConfig;
+	GW::AUDIO::GAudio audioEngine;
 	// create a unique entity for the renderer (just a Tag)
 	// this only exists to ensure we can create systems that will run only once per frame. 
 	struct RenderingSystem {}; // local definition so we control iteration counts
@@ -664,6 +666,10 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			boardTest->SetColumnColor();
 		}
 
+		if (GetAsyncKeyState(VK_LSHIFT))
+		{
+			boardTest->playAudio();
+		}
 		else
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;

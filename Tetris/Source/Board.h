@@ -1,8 +1,10 @@
 #pragma once
 #include "Tile.h"
 #include "Piece.h"
+#include "GameConfig.h"
 
 class Board {
+	std::shared_ptr<GameConfig> gameConfig;
 private:
 	Tile** tiles;
 	int rows;
@@ -33,4 +35,6 @@ public:
 	void SetTileState(int row, int column, bool state);
 
 	void SetColumnColor();
+
+	void playAudio();
 };
