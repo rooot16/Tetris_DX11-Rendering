@@ -1,7 +1,7 @@
 #include "DummyBoard.h"
 
 DummyBoard::DummyBoard() {
-	tile1.SetColor
+	//tile1.SetColor
 }
 
 DummyBoard::~DummyBoard() {

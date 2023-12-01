@@ -5,16 +5,16 @@ void Board::Update() {
 	for (int y = 0; y < rows; y++)
 		for (int x = 0; x < columns; x++)
 			if (tiles[x][y].GetState() == false)
-				tiles[x][y].SetColor(0x00000000);
+				tiles[x][y].SetColor(0,0,0);
 
 	//render piece here
 	//include offsets later
-	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
+	//tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
 }
 
 void Board::PlacePiece() {
 	//include offsets later
-	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
+	//tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
 	tiles[piece.GetX()][piece.GetY()].SetState(true);
 	//create new piece and remove old one
 }
@@ -67,12 +67,12 @@ void Board::MovePieceRight() {
 	Update();
 }
 
-void Board::SetTileColor(int index, unsigned int color) {
-	GetTile(index).SetColor(color);
+void Board::SetTileColor(int index, float r, float g, float b) {
+	GetTile(index).SetColor(r,g,b);
 }
 
-void Board::SetTileColor(int row, int column, unsigned int color) {
-	GetTile(row, column).SetColor(color);
+void Board::SetTileColor(int row, int column, float r, float g, float b) {
+	GetTile(row, column).SetColor(r,g,b);
 }
 
 void Board::SetTileState(int index, bool state) {
