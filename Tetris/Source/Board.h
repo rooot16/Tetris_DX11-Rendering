@@ -31,4 +31,6 @@ public:
 
 	void SetTileState(int index, bool state);
 	void SetTileState(int row, int column, bool state);
+
+	void SetColumnColor();
 };

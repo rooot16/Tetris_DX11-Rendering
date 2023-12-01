@@ -83,3 +83,10 @@ void Board::SetTileState(int row, int column, bool state) {
 	GetTile(row, column).SetState(state);
 }
 
+void Board::SetColumnColor() {
+	for (int i = 0; i < rows; i++) {
+		GetTile(5, i).SetColor({ 1,1,1 });
+	}
+}
+
+
