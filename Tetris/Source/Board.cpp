@@ -53,19 +53,43 @@ Tile& Board::GetTile(int index) {
 	return tiles[0][index];
 }
 
+void Board::MovePieceUp()
+{
+	if (GetAsyncKeyState('W'))
+	{
+		piece.SetY(piece.GetY() - 1);
+		Update();
+	}
+}
+
 void Board::MovePieceDown() {
-	piece.SetY(piece.GetY() - 1);
-	Update();
+	//piece.SetY(piece.GetY() - 1);
+	//Update();
+	if (GetAsyncKeyState('S'))
+	{
+		piece.SetY(piece.GetY() - 1);
+		Update();
+	}
 }
 
 void Board::MovePieceLeft() {
-	piece.SetX(piece.GetX() - 1);
-	Update();
+	//piece.SetX(piece.GetX() - 1);
+	//Update();
+	if (GetAsyncKeyState('A'))
+	{
+		piece.SetX(piece.GetX() - 1);
+		Update();
+	}
 }
 
 void Board::MovePieceRight() {
-	piece.SetX(piece.GetX() + 1);
-	Update();
+	//piece.SetX(piece.GetX() + 1);
+	//Update();
+	if (GetAsyncKeyState('D'))
+	{
+		piece.SetX(piece.GetX() + 1);
+		Update();
+	}
 }
 
 void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
