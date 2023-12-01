@@ -26,8 +26,8 @@ public:
 	void MovePieceLeft();
 	void MovePieceRight();
 
-	void Board::SetTileColor(int index, float r, float g, float b);
-	void Board::SetTileColor(int row, int column, float r, float g, float b);
+	void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color);
+	void Board::SetTileColor(int row, int column, GW::MATH2D::GVECTOR3F color);
 
 	void SetTileState(int index, bool state);
 	void SetTileState(int row, int column, bool state);

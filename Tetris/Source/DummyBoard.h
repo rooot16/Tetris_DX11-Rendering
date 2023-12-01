@@ -10,5 +10,5 @@ public:
 	DummyBoard();
 	~DummyBoard();
 
-	void ChangeTile1Color(float r, float g, float b);
+	void DummyBoard::ChangeTile1Color(GW::MATH2D::GVECTOR3F color);
 };

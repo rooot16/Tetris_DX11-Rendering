@@ -10,7 +10,7 @@ private:
 	int* offsets[3];
 	int rotation;
 
-	unsigned int color;
+	GW::MATH2D::GVECTOR3F color;
 
 
 public:
@@ -26,5 +26,5 @@ public:
 	int GetX();
 	int GetY();
 
-	unsigned int GetColor();
+	GW::MATH2D::GVECTOR3F GetColor();
 };

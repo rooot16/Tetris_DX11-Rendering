@@ -5,7 +5,7 @@ void Board::Update() {
 	for (int y = 0; y < rows; y++)
 		for (int x = 0; x < columns; x++)
 			if (tiles[x][y].GetState() == false)
-				tiles[x][y].SetColor(0,0,0);
+				tiles[x][y].SetColor({0,0,0});
 
 	//render piece here
 	//include offsets later
@@ -67,12 +67,12 @@ void Board::MovePieceRight() {
 	Update();
 }
 
-void Board::SetTileColor(int index, float r, float g, float b) {
-	GetTile(index).SetColor(r,g,b);
+void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
+	GetTile(index).SetColor(color);
 }
 
-void Board::SetTileColor(int row, int column, float r, float g, float b) {
-	GetTile(row, column).SetColor(r,g,b);
+void Board::SetTileColor(int row, int column, GW::MATH2D::GVECTOR3F color) {
+	GetTile(row, column).SetColor(color);
 }
 
 void Board::SetTileState(int index, bool state) {

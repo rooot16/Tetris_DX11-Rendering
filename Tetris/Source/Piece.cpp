@@ -11,7 +11,7 @@ Piece::Piece(int type) {
 	offsets[2] = 0;
 
 	this->type = (Type)type;
-	color = 0xFFFFFFFF;
+	color = { 1,1,1 };
 
 }
 
@@ -25,7 +25,7 @@ Piece::Piece() {
 	offsets[2] = 0;
 
 	this->type = (Type)1;
-	color = 0xFFFFFFFF;
+	color = { 1,1,1 };
 }
 
 Piece::~Piece() {
@@ -55,6 +55,6 @@ int Piece::GetY() {
 	return y;
 }
 
-unsigned int Piece::GetColor() {
+GW::MATH2D::GVECTOR3F Piece::GetColor() {
 	return color;
 }

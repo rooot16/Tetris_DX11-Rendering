@@ -1,14 +1,8 @@
 #pragma once
 class Tile {
 private:
-	struct Color {
-		float r;
-		float g;
-		float b;
-	};
-
 	bool state;
-	Color curColor;
+	GW::MATH2D::GVECTOR3F curColor;
 	int x;
 	int y;
 
@@ -18,10 +12,10 @@ public:
 	~Tile();
 
 	void SetState(bool state);
-	void SetColor(float r, float g, float b);
+	void SetColor(GW::MATH2D::GVECTOR3F color);
 	void SetCords(int x, int y);
 
 	bool GetState();
-	Color GetColor();
+	GW::MATH2D::GVECTOR3F GetColor();
 };
 
