@@ -9,4 +9,6 @@ public:
 
 	DummyBoard();
 	~DummyBoard();
+
+	void ChangeTile1Color(float r, float g, float b);
 };
