@@ -9,12 +9,12 @@ void Board::Update() {
 
 	//render piece here
 	//include offsets later
-	//tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
+	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
 }
 
 void Board::PlacePiece() {
 	//include offsets later
-	//tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
+	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
 	tiles[piece.GetX()][piece.GetY()].SetState(true);
 	//create new piece and remove old one
 }
@@ -25,8 +25,8 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	for (int i = 0; i < rows; ++i)
 		tiles[i] = new Tile[columns];
 
-	for (int y = 0; y < rows; y++)
-		for (int x = 0; x < columns; x++)
+	for (int y = 0; y < columns; y++)
+		for (int x = 0; x < rows; x++)
 			tiles[x][y].SetCords(x, y);
 
 	size = rows * columns;
