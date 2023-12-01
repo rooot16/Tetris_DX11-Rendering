@@ -45,7 +45,7 @@ Board::~Board() {
 }
 
 Tile& Board::GetTile(int row, int column) {
-	return tiles[row][column];
+	return tiles[column][row];
 }
 
 Tile& Board::GetTile(int index) {
