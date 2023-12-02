@@ -28,6 +28,7 @@ namespace ESG
 		// Used to spawn enemies at a regular intervals on another thread
 		GW::SYSTEM::GDaemon timedEvents;
 		Board* board;
+		void ESG::LevelLogic::InitBoard();
 	public:
 		// attach the required logic to the ECS 
 		bool Init(	std::shared_ptr<flecs::world> _game,

@@ -5,6 +5,8 @@
 // Contains our global game settings
 #include "../GameConfig.h"
 #include "../Components/Physics.h"
+#include "D3d11RendererLogic.h"
+#include "LevelLogic.h"
 
 // example space game (avoid name collisions)
 namespace ESG 
@@ -22,15 +24,12 @@ namespace ESG
 		GW::INPUT::GBufferedInput bufferedInput;
 		GW::INPUT::GController controllerInput;
 		// permananent handle to audio system
-		GW::AUDIO::GAudio audioEngine;
 		// key press event cache (saves input events)
 		// we choose cache over responder here for better ECS compatibility
 		GW::CORE::GEventCache pressEvents;
-		// varibables used for charged shot timing
-		float chargeStart = 0, chargeEnd = 0, chargeTime;
-		// event responder
-		GW::CORE::GEventResponder onExplode;
-
+		
+		LevelLogic* levelLogic;
+		D3D11RendererLogic* rendererLogic;
 	public:
 		// attach the required logic to the ECS 
 		bool Init(	std::shared_ptr<flecs::world> _game,
@@ -38,8 +37,10 @@ namespace ESG
 					GW::INPUT::GInput _immediateInput,
 					GW::INPUT::GBufferedInput _bufferedInput,
 					GW::INPUT::GController _controllerInput,
-					GW::AUDIO::GAudio _audioEngine,
-					GW::CORE::GEventGenerator _eventPusher);
+					GW::CORE::GEventGenerator _eventPusher,
+					LevelLogic* _leveLogic,
+					D3D11RendererLogic* _rendererLogic
+					);
 		// control if the system is actively running
 		bool Activate(bool runSystem);
 		// release any resources allocated by the system
@@ -49,7 +50,6 @@ namespace ESG
 		static constexpr unsigned int Max_Frame_Events = 32;
 		// helper routines
 		bool ProcessInputEvents(flecs::world& stage);
-		bool FireLasers(flecs::world& stage, ESG::Position origin);
 	};
 
 };

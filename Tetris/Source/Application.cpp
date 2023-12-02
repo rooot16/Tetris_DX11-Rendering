@@ -148,10 +148,10 @@ bool Application::InitEntities()
 bool Application::InitSystems()
  {
 	// connect systems to global ECS
-	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 
-							gamePads, audioEngine, eventPusher) == false)
-		return false;
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
+		return false;
+	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 
+							gamePads, audioEngine, &levelSystem, &dxRenderingSystem) == false)
 		return false;
 	if (dxRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem) == false)
 		return false;
