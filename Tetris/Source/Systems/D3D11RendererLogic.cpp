@@ -679,20 +679,20 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;
 		}
 		//Tetris inputs
-		if (GetAsyncKeyState(VK_LEFT)) 
-			boardTest->MovePieceLeft();
-		
-		if (GetAsyncKeyState(VK_RIGHT)) 
-			boardTest->MovePieceRight();
-		
-		if (GetAsyncKeyState(VK_UP)) 
-			boardTest->MovePieceUp();
-		
-		if (GetAsyncKeyState(VK_DOWN)) 
-			boardTest->MovePieceDown();
+		//if (GetAsyncKeyState(VK_LEFT)) 
+		//	boardTest->MovePieceLeft();
+		//
+		//if (GetAsyncKeyState(VK_RIGHT)) 
+		//	boardTest->MovePieceRight();
+		//
+		//if (GetAsyncKeyState(VK_UP)) 
+		//	boardTest->MovePieceUp();
+		//
+		//if (GetAsyncKeyState(VK_DOWN)) 
+		//	boardTest->MovePieceDown();
 
-		if (GetAsyncKeyState(VK_SPACE))
-			boardTest->PlacePiece();
+		//if (GetAsyncKeyState(VK_SPACE))
+		//	boardTest->PlacePiece();
 		
 	});
 	// may run multiple times per frame, will run after startDraw
