@@ -16,6 +16,7 @@ private:
 
 	GW::AUDIO::GAudio audioEngine;
 	GW::AUDIO::GSound move;
+	GW::AUDIO::GSound collide;
 
 	void Update();
 
@@ -42,5 +43,6 @@ public:
 
 	void SetColumnColor();
 
-	void playAudio();
+	void MoveAudio();
+	void CollideAudio();
 };

@@ -40,7 +40,8 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 
 	//audio initialization
 	audioEngine.Create();
-	move.Create("../SoundFX/movePling.wav", audioEngine, 1);
+	collide.Create("../SoundFX/Collide.wav", audioEngine, .075f);
+	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
 
 	Update();
 
@@ -163,6 +164,9 @@ void Board::SetColumnColor() {
 }
 
 void Board::playAudio() {
+}
+void Board::CollideAudio(){
+	collide.Play();
 }
 
 
