@@ -20,7 +20,6 @@ private:
 	void Update();
 
 public:
-	void PlacePiece();
 
 	Board(int sizeX, int sizeY);
 	~Board();
@@ -32,6 +31,8 @@ public:
 	void MovePieceDown();
 	void MovePieceLeft();
 	void MovePieceRight();
+
+	void PlacePiece();
 
 	void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color);
 	void Board::SetTileColor(int row, int column, GW::MATH2D::GVECTOR3F color);

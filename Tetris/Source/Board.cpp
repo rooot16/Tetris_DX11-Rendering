@@ -8,17 +8,19 @@ void Board::Update() {
 			if (!tiles[y][x].GetState())
 				tiles[y][x].SetColor({ 0,0,0 });
 
-	//render piece here
-	//include offsets later
-	tiles[piece.GetY()][piece.GetX()].SetColor(piece.GetColor());
-}
+	//TODO: include offsets later
+	//TODO: set color back to piece color
+	//TODO: FIX CRASH HERE
 
-void Board::PlacePiece() {
-	//include offsets later
-	tiles[piece.GetY()][piece.GetX()].SetColor(piece.GetColor());
-	tiles[piece.GetY()][piece.GetX()].SetState(true);
-	//create new piece and remove old one
-	piece = Piece(1);
+	for (int i = 0; i < 4; i++)
+		tiles[(piece.GetY() + piece.offsetsY[i])][(piece.GetX() + piece.offsetsX[i])].SetColor(piece.GetColor());
+
+
+	//tiles[(piece.GetY())][(piece.GetX())].SetColor(piece.GetColor());
+
+
+	move.Play();
+
 }
 
 Board::Board(int rows, int columns) : rows(rows), columns(columns) {
@@ -34,7 +36,7 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	size = rows * columns;
 	fallSpeed = 1.0f;
 
-	piece = Piece(1);
+	piece = Piece(0);
 
 	//audio initialization
 	audioEngine.Create();
@@ -50,6 +52,8 @@ Board::~Board() {
 		delete[] tiles[i];
 
 	delete[] tiles;
+
+	piece.~Piece();
 }
 
 Tile& Board::GetTile(int row, int column) {
@@ -61,35 +65,72 @@ Tile& Board::GetTile(int index) {
 }
 
 void Board::MovePieceUp() {
+	bool moveable = true;
 
-	if (piece.GetY() > 0) {
+	for (int i = 0; i < 4; i++)
+		if (!((piece.GetY() + piece.offsetsY[i]) > 0 && !tiles[piece.GetY() + piece.offsetsY[i] - 1][piece.GetX() + piece.offsetsX[i]].GetState()))
+			moveable = false;
+
+
+	if (moveable) {
 		piece.SetY(piece.GetY() - 1);
 		Update();
 	}
 }
 
 void Board::MovePieceDown() {
+	bool moveable = true;
 
-	if (piece.GetY() < rows - 1) {
+	for (int i = 0; i < 4; i++)
+		if (!((piece.GetY() + piece.offsetsY[i]) < rows - 1 && !tiles[piece.GetY() + piece.offsetsY[i] + 1][piece.GetX() + piece.offsetsX[i]].GetState()))
+			moveable = false;
+
+
+	if (moveable) {
 		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
 }
 
 void Board::MovePieceLeft() {
+	bool moveable = true;
 
-	if (piece.GetX() > 0) {
+	for (int i = 0; i < 4; i++)
+		if (!((piece.GetX() + piece.offsetsX[i]) > 0 && !tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i] - 1].GetState()))
+			moveable = false;
+
+
+	if (moveable) {
 		piece.SetX(piece.GetX() - 1);
 		Update();
 	}
 }
 
 void Board::MovePieceRight() {
+	bool moveable = true;
 
-	if (piece.GetX() < columns - 1) {
+	for (int i = 0; i < 4; i++)
+		if (!((piece.GetX() + piece.offsetsX[i]) < columns - 1 && !tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i] + 1].GetState()))
+			moveable = false;
+
+	if (moveable) {
 		piece.SetX(piece.GetX() + 1);
 		Update();
 	}
+}
+
+void Board::PlacePiece() {
+
+	for (int i = 0; i < 4; i++) {
+		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetColor(piece.GetColor());
+		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetState(true);
+	}
+
+	//TODO: Bag System
+	static int set = 0;
+	set++;
+	piece = Piece(set);
+	Update();
 }
 
 void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
@@ -108,14 +149,20 @@ void Board::SetTileState(int row, int column, bool state) {
 	GetTile(row, column).SetState(state);
 }
 
+//OBSOLETE DELETE WHEN DONE
 void Board::SetColumnColor() {
 	for (int i = 0; i < rows; i++) {
 		GetTile(5, i).SetColor({ 1,1,1 });
+		GetTile(5, i).SetState(true);
+	}
+
+	for (int i = 0; i < columns; i++) {
+		GetTile(i, 5).SetColor({ 1,1,1 });
+		GetTile(i, 5).SetState(true);
 	}
 }
 
 void Board::playAudio() {
-	move.Play();
 }
 
 
