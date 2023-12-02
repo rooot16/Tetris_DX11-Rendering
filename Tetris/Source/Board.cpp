@@ -70,8 +70,6 @@ void Board::MovePieceUp() {
 		piece.SetY(piece.GetY() - 1);
 		Update();
 	}
-	else
-		CollideAudio();
 }
 
 void Board::MovePieceDown() {
@@ -80,8 +78,6 @@ void Board::MovePieceDown() {
 		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
-	else
-		CollideAudio();
 }
 
 void Board::MovePieceLeft() {
@@ -90,8 +86,6 @@ void Board::MovePieceLeft() {
 		piece.SetX(piece.GetX() - 1);
 		Update();
 	}
-	else
-		CollideAudio();
 }
 
 void Board::MovePieceRight() {
@@ -100,8 +94,6 @@ void Board::MovePieceRight() {
 		piece.SetX(piece.GetX() + 1);
 		Update();
 	}
-	else
-		CollideAudio();
 }
 
 void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
