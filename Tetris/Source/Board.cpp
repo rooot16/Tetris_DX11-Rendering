@@ -77,6 +77,8 @@ void Board::MovePieceUp() {
 		piece.SetY(piece.GetY() - 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::MovePieceDown() {
@@ -86,11 +88,12 @@ void Board::MovePieceDown() {
 		if (!((piece.GetY() + piece.offsetsY[i]) < rows - 1 && !tiles[piece.GetY() + piece.offsetsY[i] + 1][piece.GetX() + piece.offsetsX[i]].GetState()))
 			moveable = false;
 
-
 	if (moveable) {
 		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::MovePieceLeft() {
@@ -100,11 +103,12 @@ void Board::MovePieceLeft() {
 		if (!((piece.GetX() + piece.offsetsX[i]) > 0 && !tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i] - 1].GetState()))
 			moveable = false;
 
-
 	if (moveable) {
 		piece.SetX(piece.GetX() - 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::MovePieceRight() {
@@ -118,6 +122,8 @@ void Board::MovePieceRight() {
 		piece.SetX(piece.GetX() + 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::PlacePiece() {
