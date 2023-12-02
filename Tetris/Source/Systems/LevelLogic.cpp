@@ -28,27 +28,69 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 	// level one info
 	float spawnDelay = (*readCfg).at("Level1").at("spawndelay").as<float>();
 
-	for (int i = 0; i < 40; i++)
+	gameLock.LockSyncWrite();
+	int height = 40;
+	int width = 10;
+	for (int i = 0; i < height; i++)
 	{
-		for (int j = 0; j < 10; j++)
+		flecs::entity et1;
+		flecs::entity wall;
+
+		//left walls
+		RetreivePrefab("Wall", wall);
+		gameAsync.entity().is_a(wall)
+			.set<Position>({ -(width + 1) * 1.0f, (height - 1) + i * -2.0f });
+
+		for (int j = 0; j < width; j++)
 		{
-			flecs::entity et1;
+			if (i == 0)//top walls
+			{
+				RetreivePrefab("Wall", wall);
+				gameAsync.entity().is_a(wall)
+					.set<Position>({ -(width - 1) + j * 2.0f, (height + 1) + i * -2.0f });
+				if (j == 0)//top left wall
+				{
+					RetreivePrefab("Wall", wall);
+					gameAsync.entity().is_a(wall)
+						.set<Position>({ -(width + 1) + j * 2.0f, (height + 1) + i * -2.0f });
+				}
+				else if (j == width - 1)//top right wall
+				{
+					RetreivePrefab("Wall", wall);
+					gameAsync.entity().is_a(wall)
+						.set<Position>({ -(width - 3) + j * 2.0f, (height + 1) + i * -2.0f });
+				}
+			}
+			else if (i == height - 1)//bottom walls
+			{
+				RetreivePrefab("Wall", wall);
+				gameAsync.entity().is_a(wall)
+					.set<Position>({ -(width - 1) + j * 2.0f, (height - 3) + i * -2.0f });
+				if (j == 0)//bottom left wall
+				{
+					RetreivePrefab("Wall", wall);
+					gameAsync.entity().is_a(wall)
+						.set<Position>({ -(width + 1) + j * 2.0f, (height - 3) + i * -2.0f });
+				}
+				else if (j == width - 1)//bottom right wall
+				{
+					RetreivePrefab("Wall", wall);
+					gameAsync.entity().is_a(wall)
+						.set<Position>({ -(width - 3) + j * 2.0f, (height - 3) + i * -2.0f });
+				}
+			}
 			if (RetreivePrefab("Block", et1))
 			{
-				// you must ensure the async_stage is thread safe as it has no built-in synchronization
-				gameLock.LockSyncWrite();
-				// this method of using prefabs is pretty conveinent
 				gameAsync.entity().is_a(et1)
-					.set<Velocity>({ 0,0 })
-					.set<Acceleration>({ 0, 0 })
-					.set<Position>({ -10 + j * 2.0f, 40 + i * -2.0f })
+					.set<Position>({ -(width - 1) + j * 2.0f, (height - 1) + i * -2.0f})
 					.set<Coordinate>({i, j});
-				// be sure to unlock when done so the main thread can safely merge the changes
-				gameLock.UnlockSyncWrite();
 			}
 		}
+		//right walls
+		gameAsync.entity().is_a(wall)
+			.set<Position>({ (width + 1) * 1.0f, (height - 1) + i * -2.0f });
 	}
-	
+	gameLock.UnlockSyncWrite();
 	// spins up a job in a thread pool to invoke a function at a regular interval
 	//timedEvents.Create(spawnDelay * 1000, [this, enemy1startY, enemy1accmax, enemy1accmin]() {
 	//	// compute random spawn location

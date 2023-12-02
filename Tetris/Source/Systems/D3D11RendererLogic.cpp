@@ -235,17 +235,17 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 		sun =
 		{
 			{ 0.9f, 0.9f, 1.0f, 1.0f },
-			{ -0.1, -0.3, -1 },
-			{ 0.35f, 0.35f, 0.45f, 1.0f },
+			{ 0.1, -0.3, 1 },
+			{ 0.1f, 0.1f, 0.1f, 1.0f },
 			1, true
 		};
 	}
 	sun.BuildMatrix(zNear, zFar, 256, 256, 30);
 
 
-	GW::MATH::GVECTORF viewMatrixTranslation = { 0.7f, 0.0f, 25.0f, 1 };
+	GW::MATH::GVECTORF viewMatrixTranslation = { 0.0f, 0.0f, -25.0f, 1 };
 	GW::MATH::GMatrix::TranslateGlobalF(viewMatrix, viewMatrixTranslation, viewMatrix);
-	GW::MATH::GMatrix::LookAtLHF(viewMatrix.row4, GW::MATH::GVECTORF{ 0.7f, 0.0f, 0.0f }, GW::MATH::GVECTORF{ 0.0f, 1.0f, 0.0f }, viewMatrix);
+	GW::MATH::GMatrix::LookAtLHF(viewMatrix.row4, GW::MATH::GVECTORF{ 0.0f, 0.0f, 0.0f }, GW::MATH::GVECTORF{ 0.0f, 1.0f, 0.0f }, viewMatrix);
 
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
@@ -551,13 +551,15 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 			prefabMesh.speculaReflectivity.y = levelData.levelMaterials[model.materialStart + j].attrib.Ks.y;
 			prefabMesh.speculaReflectivity.z = levelData.levelMaterials[model.materialStart + j].attrib.Ks.z;
 			prefabMesh.specularExponent = levelData.levelMaterials[model.materialStart + j].attrib.Ns;
-			prefabMaterial.push_back(prefabMesh);
+			
 
 			for (int k = 0; k < perModelInstance.transformCount; k++)
 			{
 				perMeshInfo.worldMatrix = levelData.levelTransforms[perModelInstance.transformStart + k];
+				prefabMesh.worldMatrix = levelData.levelTransforms[perModelInstance.transformStart + k];
 				perMeshInstanceData.instanceCount++;
 				meshes.push_back(perMeshInfo);
+				prefabMaterial.push_back(prefabMesh);
 			}
 			levelMeshInstances.push_back(perMeshInstanceData);
 			if (levelData.levelMaterials[model.materialStart + j].attrib.d < 1)
@@ -701,7 +703,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			{
 				
 				MeshInfo tempMesh;
-				tempMesh.worldMatrix = GW::MATH::GIdentityMatrixF;
+				tempMesh.worldMatrix = prefabs[name].meshInfo[j].worldMatrix;
 				tempMesh.worldMatrix.row4.x = p.value.x;
 				tempMesh.worldMatrix.row4.y = p.value.y;
 				tempMesh.worldMatrix.row4.z = 1;
@@ -715,7 +717,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				}
 				else
 				{
-					tempMesh.color = m.diffuse.value;
+					tempMesh.color = prefabs[name].meshInfo[j].color;
 				}
 				//tempMesh.color.x = boardTest.tile1.GetColor().r;
 				//tempMesh.color.y = boardTest.tile1.GetColor().r;

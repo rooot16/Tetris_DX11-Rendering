@@ -31,37 +31,28 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		GW::MATH2D::GVECTOR2F{ xscale, yscale }, world);
 	
 	// add prefab to ECS
-	auto enemyPrefab = _game->prefab()
+	auto blockPrefab = _game->prefab()
 		// .set<> in a prefab means components are shared (instanced)
 		.set<Orientation>({ world })
 		.set<Name>({ "Block" })
 		// .override<> ensures a component is unique to each entity created from a prefab
 		.set_override<Material>({ red, green, blue })
-		.set_override<Health>({ health })
 		.set_override<Coordinate>({ 0, 0 })
-		.override<Acceleration>()
-		.override<Velocity>()
-		.override<Position>()
-		.override<Enemy>() // Tag this prefab as an enemy (for queries/systems)
-		.override<Collidable>(); // can be collided with
+		.override<Position>();
 
 	// register this prefab by name so other systems can use it
 
-	auto enemyPrefab2 = _game->prefab()
+	auto wallPrefab = _game->prefab()
 		// .set<> in a prefab means components are shared (instanced)
 		.set<Orientation>({ world })
-		.set<Name>({ "Archery" })
+		.set<Name>({ "Wall" })
 		// .override<> ensures a component is unique to each entity created from a prefab
 		.set_override<Material>({ red, green, blue })
-		.set_override<Health>({ health })
-		.override<Acceleration>()
-		.override<Velocity>()
-		.override<Position>()
-		.override<Enemy>() // Tag this prefab as an enemy (for queries/systems)
-		.override<Collidable>(); // can be collided with
+		.set_override<Coordinate>({ 0, 0 })
+		.override<Position>();
 
-	RegisterPrefab("Block", enemyPrefab);
-	RegisterPrefab("Archery", enemyPrefab2);
+	RegisterPrefab("Block", blockPrefab);
+	RegisterPrefab("Wall", wallPrefab);
 
 	return true;
 }
