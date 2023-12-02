@@ -163,8 +163,6 @@ void Board::SetColumnColor() {
 	}
 }
 
-void Board::playAudio() {
-}
 void Board::CollideAudio(){
 	collide.Play();
 }

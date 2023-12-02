@@ -43,6 +43,5 @@ public:
 
 	void SetColumnColor();
 
-	void MoveAudio();
 	void CollideAudio();
 };
