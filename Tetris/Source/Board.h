@@ -18,9 +18,10 @@ private:
 	GW::AUDIO::GSound move;
 
 	void Update();
-	void PlacePiece();
 
 public:
+	void PlacePiece();
+
 	Board(int sizeX, int sizeY);
 	~Board();
 

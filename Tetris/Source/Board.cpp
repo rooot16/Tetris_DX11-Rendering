@@ -15,9 +15,10 @@ void Board::Update() {
 
 void Board::PlacePiece() {
 	//include offsets later
-	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
-	tiles[piece.GetX()][piece.GetY()].SetState(true);
+	tiles[piece.GetY()][piece.GetX()].SetColor(piece.GetColor());
+	tiles[piece.GetY()][piece.GetX()].SetState(true);
 	//create new piece and remove old one
+	piece = Piece(1);
 }
 
 Board::Board(int rows, int columns) : rows(rows), columns(columns) {

@@ -690,6 +690,9 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		
 		if (GetAsyncKeyState(VK_DOWN)) 
 			boardTest->MovePieceDown();
+
+		if (GetAsyncKeyState(VK_SPACE))
+			boardTest->PlacePiece();
 		
 	});
 	// may run multiple times per frame, will run after startDraw
