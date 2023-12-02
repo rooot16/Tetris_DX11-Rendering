@@ -5,12 +5,12 @@ void Board::Update() {
 	//set inactive tiles
 	for (int y = 0; y < rows; y++)
 		for (int x = 0; x < columns; x++)
-			if (tiles[x][y].GetState() == false)
-				tiles[x][y].SetColor({0,0,0});
+			if (!tiles[y][x].GetState())
+				tiles[y][x].SetColor({ 0,0,0 });
 
 	//render piece here
 	//include offsets later
-	tiles[piece.GetX()][piece.GetY()].SetColor(piece.GetColor());
+	tiles[piece.GetY()][piece.GetX()].SetColor(piece.GetColor());
 }
 
 void Board::PlacePiece() {
@@ -39,6 +39,8 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	audioEngine.Create();
 	move.Create("../SoundFX/movePling.wav", audioEngine, 1);
 
+	Update();
+
 }
 
 Board::~Board() {
@@ -57,40 +59,33 @@ Tile& Board::GetTile(int index) {
 	return tiles[0][index];
 }
 
-void Board::MovePieceUp()
-{
-	if (GetAsyncKeyState('W'))
-	{
+void Board::MovePieceUp() {
+
+	if (piece.GetY() > 0) {
 		piece.SetY(piece.GetY() - 1);
 		Update();
 	}
 }
 
 void Board::MovePieceDown() {
-	//piece.SetY(piece.GetY() - 1);
-	//Update();
-	if (GetAsyncKeyState('S'))
-	{
-		piece.SetY(piece.GetY() - 1);
+
+	if (piece.GetY() < rows - 1) {
+		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
 }
 
 void Board::MovePieceLeft() {
-	//piece.SetX(piece.GetX() - 1);
-	//Update();
-	if (GetAsyncKeyState('A'))
-	{
+
+	if (piece.GetX() > 0) {
 		piece.SetX(piece.GetX() - 1);
 		Update();
 	}
 }
 
 void Board::MovePieceRight() {
-	//piece.SetX(piece.GetX() + 1);
-	//Update();
-	if (GetAsyncKeyState('D'))
-	{
+
+	if (piece.GetX() < columns - 1) {
 		piece.SetX(piece.GetX() + 1);
 		Update();
 	}
@@ -118,8 +113,7 @@ void Board::SetColumnColor() {
 	}
 }
 
-void Board::playAudio()
-{
+void Board::playAudio() {
 	move.Play();
 }
 
