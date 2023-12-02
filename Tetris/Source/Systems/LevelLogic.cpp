@@ -43,7 +43,7 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 
 	// Load and play level one's music
 	currentTrack.Create("../Music/TetrisPiano.wav", audioEngine, 0.15f);
-	currentTrack.Play(false);
+	currentTrack.Play(true);
 
 	return true;
 }
