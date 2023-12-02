@@ -11,32 +11,13 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 {
 	// Grab init settings for players
 	std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
-
-	// Create prefab for lazer weapon
-	// color
-	float red = (*readCfg).at("Enemy1").at("red").as<float>();
-	float green = (*readCfg).at("Enemy1").at("green").as<float>();
-	float blue = (*readCfg).at("Enemy1").at("blue").as<float>();
-	// other attributes
-	float xscale = (*readCfg).at("Enemy1").at("xscale").as<float>();
-	float yscale = (*readCfg).at("Enemy1").at("yscale").as<float>();
-	float angle = (*readCfg).at("Enemy1").at("angle").as<float>();
-	int health = (*readCfg).at("Enemy1").at("health").as<int>();
-	
-	// default projectile orientation & scale
-	GW::MATH2D::GMATRIX2F world;
-	GW::MATH2D::GMatrix2D::Rotate2F(GW::MATH2D::GIdentityMatrix2F, 
-		G_DEGREE_TO_RADIAN_F(angle), world);
-	GW::MATH2D::GMatrix2D::Scale2F(world,
-		GW::MATH2D::GVECTOR2F{ xscale, yscale }, world);
 	
 	// add prefab to ECS
 	auto blockPrefab = _game->prefab()
 		// .set<> in a prefab means components are shared (instanced)
-		.set<Orientation>({ world })
+		.set<Orientation>({  })
 		.set<Name>({ "Block" })
 		// .override<> ensures a component is unique to each entity created from a prefab
-		.set_override<Material>({ red, green, blue })
 		.set_override<Coordinate>({ 0, 0 })
 		.override<Position>();
 
@@ -44,10 +25,8 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 
 	auto wallPrefab = _game->prefab()
 		// .set<> in a prefab means components are shared (instanced)
-		.set<Orientation>({ world })
 		.set<Name>({ "Wall" })
 		// .override<> ensures a component is unique to each entity created from a prefab
-		.set_override<Material>({ red, green, blue })
 		.set_override<Coordinate>({ 0, 0 })
 		.override<Position>();
 

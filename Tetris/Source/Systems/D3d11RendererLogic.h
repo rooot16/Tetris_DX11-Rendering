@@ -7,7 +7,7 @@
 #include "../load_data_oriented.h"
 #include "../DirectionalLight.h"
 #include "../Board.h"
-#include "PlayerLogic.h"
+#include "LevelLogic.h"
 
 // example space game (avoid name collisions)
 namespace ESG
@@ -137,7 +137,7 @@ namespace ESG
 		//-------------------------------------------
 		Board* boardTest;
 
-		std::vector<std::vector<GW::MATH2D::GVECTOR3F>> colors;
+		LevelLogic* level;
 
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
@@ -146,7 +146,8 @@ namespace ESG
 		bool Init(	std::shared_ptr<flecs::world> _game,
 					std::weak_ptr<const GameConfig> _gameConfig,
 					GW::GRAPHICS::GDirectX11Surface _d3d,
-					GW::SYSTEM::GWindow _window);
+					GW::SYSTEM::GWindow _window,
+					LevelLogic* _level);
 		// control if the system is actively running
 		bool Activate(bool runSystem);
 		void UpdatePerspectiveRatio();

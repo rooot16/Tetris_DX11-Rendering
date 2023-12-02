@@ -153,7 +153,7 @@ bool Application::InitSystems()
 		return false;
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
-	if (dxRenderingSystem.Init(game, gameConfig, d3d11, window) == false)
+	if (dxRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem) == false)
 		return false;
 	if (physicsSystem.Init(game, gameConfig) == false)
 		return false;

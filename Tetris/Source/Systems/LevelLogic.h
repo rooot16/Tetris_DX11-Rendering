@@ -7,6 +7,7 @@
 // Entities for players, enemies & bullets
 #include "../Entities/PlayerData.h"
 #include "../Entities/BulletData.h"
+#include "../Board.h"
 
 // example space game (avoid name collisions)
 namespace ESG
@@ -26,6 +27,7 @@ namespace ESG
 		GW::AUDIO::GMusic currentTrack;
 		// Used to spawn enemies at a regular intervals on another thread
 		GW::SYSTEM::GDaemon timedEvents;
+		Board* board;
 	public:
 		// attach the required logic to the ECS 
 		bool Init(	std::shared_ptr<flecs::world> _game,
@@ -35,6 +37,11 @@ namespace ESG
 		bool Activate(bool runSystem);
 		// release any resources allocated by the system
 		bool Shutdown();
+
+		Board* GetBoard()
+		{
+			return board;
+		}
 	};
 
 };

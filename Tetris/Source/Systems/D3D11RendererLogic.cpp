@@ -18,16 +18,18 @@ using namespace ESG; // Example Space Game
 bool ESG::D3D11RendererLogic::Init(	std::shared_ptr<flecs::world> _game, 
 								std::weak_ptr<const GameConfig> _gameConfig,
 								GW::GRAPHICS::GDirectX11Surface _d3d,
-								GW::SYSTEM::GWindow _window)
+								GW::SYSTEM::GWindow _window,
+								LevelLogic* _level )
 {
 	// save a handle to the ECS & game settings
 	game = _game;
 	gameConfig = _gameConfig;
 	d3d = _d3d;
 	window = _window;
+	level = _level;
 
+	boardTest = level->GetBoard();
 
-	boardTest = new Board(40, 10);
 	InitializeVars(window, d3d);
 
 	if (SetupDrawcalls() == false)
@@ -678,8 +680,8 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		}
 	});
 	// may run multiple times per frame, will run after startDraw
-	updateDraw = game->system<Position, Orientation, Material, Name>().kind(flecs::OnUpdate)
-		.each([this](flecs::entity e, Position& p, Orientation& o, Material& m, Name& n) {
+	updateDraw = game->system<Position, Name>().kind(flecs::OnUpdate)
+		.each([this](flecs::entity e, Position& p, Name& n) {
 		// copy all data to our instancing array
 		int i = draw_counter; 
 

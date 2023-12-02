@@ -22,15 +22,14 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 	gameLock.Create();
 	// Pull enemy Y start location from config file
 	std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
-	float enemy1startY = (*readCfg).at("Enemy1").at("ystart").as<float>();
-	float enemy1accmax = (*readCfg).at("Enemy1").at("accmax").as<float>();
-	float enemy1accmin = (*readCfg).at("Enemy1").at("accmin").as<float>();
-	// level one info
-	float spawnDelay = (*readCfg).at("Level1").at("spawndelay").as<float>();
+	int col = (*readCfg).at("Board").at("col").as<int>();
+	int row = (*readCfg).at("Board").at("row").as<int>();
+
+	board = new Board(row, col);
 
 	gameLock.LockSyncWrite();
-	int height = 40;
-	int width = 10;
+	int height = row;
+	int width = col;
 	for (int i = 0; i < height; i++)
 	{
 		flecs::entity et1;
@@ -91,41 +90,6 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 			.set<Position>({ (width + 1) * 1.0f, (height - 1) + i * -2.0f });
 	}
 	gameLock.UnlockSyncWrite();
-	// spins up a job in a thread pool to invoke a function at a regular interval
-	//timedEvents.Create(spawnDelay * 1000, [this, enemy1startY, enemy1accmax, enemy1accmin]() {
-	//	// compute random spawn location
-	//	std::random_device rd;  // Will be used to obtain a seed for the random number engine
-	//	std::mt19937 gen(rd()); // Standard mersenne_twister_engine seeded with rd()
-	//	std::uniform_real_distribution<float> x_range(-10.9f, +10.9f);
-	//	std::uniform_real_distribution<float> a_range(enemy1accmin, enemy1accmax);
-	//	float Xstart = x_range(gen); // normal rand() doesn't work great multi-threaded
-	//	float accel = a_range(gen);
-	//	// grab enemy type 1 prefab
-	//	flecs::entity et1; 
-	//	if (RetreivePrefab("Block", et1)) {
-	//		// you must ensure the async_stage is thread safe as it has no built-in synchronization
-	//		gameLock.LockSyncWrite();
-	//		// this method of using prefabs is pretty conveinent
-	//		gameAsync.entity().is_a(et1)
-	//			.set<Velocity>({ 0,0 })
-	//			.set<Acceleration>({ 0, -accel })
-	//			.set<Position>({ Xstart, enemy1startY });
-	//		// be sure to unlock when done so the main thread can safely merge the changes
-	//		gameLock.UnlockSyncWrite();
-	//	}
-	//	if (RetreivePrefab("Archery", et1))
-	//	{
-	//		// you must ensure the async_stage is thread safe as it has no built-in synchronization
-	//		gameLock.LockSyncWrite();
-	//		// this method of using prefabs is pretty conveinent
-	//		gameAsync.entity().is_a(et1)
-	//			.set<Velocity>({ 0,0 })
-	//			.set<Acceleration>({ 0, -accel })
-	//			.set<Position>({ Xstart, enemy1startY + 2 });
-	//		// be sure to unlock when done so the main thread can safely merge the changes
-	//		gameLock.UnlockSyncWrite();
-	//	}
-	//}, 5000); // wait 5 seconds to start enemy wave
 
 	// create a system the runs at the end of the frame only once to merge async changes
 	struct LevelSystem {}; // local definition so we control iteration counts
