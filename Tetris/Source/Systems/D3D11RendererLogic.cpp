@@ -670,10 +670,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			boardTest->SetColumnColor();
 		}
 
-		if (GetAsyncKeyState(VK_LSHIFT))
-		{
-			boardTest->playAudio();
-		}
 		else
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;

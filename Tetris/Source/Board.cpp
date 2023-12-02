@@ -11,6 +11,7 @@ void Board::Update() {
 	//render piece here
 	//include offsets later
 	tiles[piece.GetY()][piece.GetX()].SetColor(piece.GetColor());
+	MoveAudio();
 }
 
 void Board::PlacePiece() {
@@ -19,6 +20,8 @@ void Board::PlacePiece() {
 	tiles[piece.GetY()][piece.GetX()].SetState(true);
 	//create new piece and remove old one
 	piece = Piece(1);
+	//plays collide sound
+	CollideAudio();
 }
 
 Board::Board(int rows, int columns) : rows(rows), columns(columns) {
@@ -38,7 +41,8 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 
 	//audio initialization
 	audioEngine.Create();
-	move.Create("../SoundFX/movePling.wav", audioEngine, 1);
+	collide.Create("../SoundFX/Collide.wav", audioEngine, .075f);
+	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
 
 	Update();
 
@@ -66,6 +70,8 @@ void Board::MovePieceUp() {
 		piece.SetY(piece.GetY() - 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::MovePieceDown() {
@@ -74,6 +80,8 @@ void Board::MovePieceDown() {
 		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::MovePieceLeft() {
@@ -82,6 +90,8 @@ void Board::MovePieceLeft() {
 		piece.SetX(piece.GetX() - 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::MovePieceRight() {
@@ -90,6 +100,8 @@ void Board::MovePieceRight() {
 		piece.SetX(piece.GetX() + 1);
 		Update();
 	}
+	else
+		CollideAudio();
 }
 
 void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
@@ -114,8 +126,11 @@ void Board::SetColumnColor() {
 	}
 }
 
-void Board::playAudio() {
+void Board::MoveAudio() {
 	move.Play();
+}
+void Board::CollideAudio(){
+	collide.Play();
 }
 
 
