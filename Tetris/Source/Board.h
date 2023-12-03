@@ -41,6 +41,9 @@ public:
 	void SetTileState(int index, bool state);
 	void SetTileState(int row, int column, bool state);
 
+	int GetRowCount();
+	int GetColumnCount();
+
 	void SetColumnColor();
 
 	void CollideAudio();

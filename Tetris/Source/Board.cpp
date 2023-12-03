@@ -156,6 +156,16 @@ void Board::SetTileState(int row, int column, bool state) {
 	GetTile(row, column).SetState(state);
 }
 
+int Board::GetRowCount()
+{
+	return rows;
+}
+
+int Board::GetColumnCount()
+{
+	return columns;
+}
+
 //OBSOLETE DELETE WHEN DONE
 void Board::SetColumnColor() {
 	for (int i = 0; i < rows; i++) {
