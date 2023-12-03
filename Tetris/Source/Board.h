@@ -1,6 +1,7 @@
 #pragma once
 #include "Tile.h"
 #include "Piece.h"
+#include "Bag.h"
 #include "GameConfig.h"
 
 class Board {
@@ -10,6 +11,8 @@ private:
 	int rows;
 	int columns;
 	int size;
+
+	Bag bag;
 
 	Piece piece;
 	float fallSpeed;

@@ -36,12 +36,17 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	size = rows * columns;
 	fallSpeed = 1.0f;
 
-	piece = Piece(0);
+	piece = Piece(bag.PullPiece());
 
 	//audio initialization
 	audioEngine.Create();
 	collide.Create("../SoundFX/Collide.wav", audioEngine, .075f);
 	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
+
+	/*std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
+	x = (*readCfg).at("Board").at("col").as<int>();
+	y = (*readCfg).at("Board").at("row").as<int>();*/
+
 
 	Update();
 
@@ -92,8 +97,10 @@ void Board::MovePieceDown() {
 		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
-	else
+	else {
 		CollideAudio();
+		PlacePiece();
+	}
 }
 
 void Board::MovePieceLeft() {
@@ -128,6 +135,7 @@ void Board::MovePieceRight() {
 
 //TODO: check before rotating
 void Board::RotatePieceClockwise() {
+
 	if (piece.IsO())
 		return;
 
@@ -149,6 +157,7 @@ void Board::RotatePieceClockwise() {
 }
 
 void Board::RotatePieceCounterClockwise() {
+
 	if (piece.IsO())
 		return;
 
@@ -169,16 +178,20 @@ void Board::RotatePieceCounterClockwise() {
 }
 
 void Board::PlacePiece() {
+	int minDistanceToFall = piece.GetX();
+
+
+	for (int i = 0; i < 4; i++) {
+		piece.GetX();
+	}
+
 
 	for (int i = 0; i < 4; i++) {
 		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetColor(piece.GetColor());
 		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetState(true);
 	}
 
-	//TODO: Bag System
-	static int set = 0;
-	set++;
-	piece = Piece(set);
+	piece = Piece(bag.PullPiece());
 	Update();
 }
 
@@ -224,5 +237,6 @@ void Board::SetColumnColor() {
 void Board::CollideAudio() {
 	collide.Play();
 }
+
 
 

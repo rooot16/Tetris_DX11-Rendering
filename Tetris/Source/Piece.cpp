@@ -63,14 +63,14 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
 
-		offsetsX[1] = 1;
-		offsetsY[1] = 0;
+		offsetsX[1] = 0;
+		offsetsY[1] = 1;
 
 		offsetsX[2] = 0;
 		offsetsY[2] = -1;
 
-		offsetsX[3] = 0;
-		offsetsY[3] = -2;
+		offsetsX[3] = -1;
+		offsetsY[3] = 1;
 
 		break;
 
@@ -81,14 +81,14 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
 
-		offsetsX[1] = -1;
-		offsetsY[1] = 0;
+		offsetsX[1] = 0;
+		offsetsY[1] = 1;
 
 		offsetsX[2] = 0;
 		offsetsY[2] = -1;
 
-		offsetsX[3] = 0;
-		offsetsY[3] = -2;
+		offsetsX[3] = 1;
+		offsetsY[3] = 1;
 
 		break;
 
