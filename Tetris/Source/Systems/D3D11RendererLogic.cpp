@@ -656,6 +656,8 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		deltaTime = std::chrono::duration_cast<std::chrono::microseconds>(now - lastUpdate).count() / 1000000.0f;
 		lastUpdate = now;
 
+		ents.clear();
+
 		if (GetAsyncKeyState(VK_F1) && inputTimer > 0.2f)
 		{
 			isPerspective = !isPerspective;
@@ -674,21 +676,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;
 		}
-		//Tetris inputs
-		//if (GetAsyncKeyState(VK_LEFT)) 
-		//	boardTest->MovePieceLeft();
-		//
-		//if (GetAsyncKeyState(VK_RIGHT)) 
-		//	boardTest->MovePieceRight();
-		//
-		//if (GetAsyncKeyState(VK_UP)) 
-		//	boardTest->MovePieceUp();
-		//
-		//if (GetAsyncKeyState(VK_DOWN)) 
-		//	boardTest->MovePieceDown();
-
-		//if (GetAsyncKeyState(VK_SPACE))
-		//	boardTest->PlacePiece();
 		
 	});
 	// may run multiple times per frame, will run after startDraw
@@ -696,6 +683,8 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		.each([this](flecs::entity e, Position& p, Name& n) {
 		// copy all data to our instancing array
 		int i = draw_counter; 
+	
+	ents.push_back({ e.get<Coordinate>()->x, e.get<Coordinate>()->y,  n.name});
 
 		std::string name = n.name;
 		auto iter = prefabs.find(name);
@@ -706,7 +695,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			//temp.instanceStartLocation = dynamicObjectMeshes.size();
 			temp.instanceStartLocation = 0;
 			temp.instanceCount = 0;
-			
+
 			bool addPrefabMesh = true;
 			auto iter = dynamicObjectPools.find(name);
 			if (iter != dynamicObjectPools.end())
@@ -715,7 +704,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			}
 			for (int j = 0; j < prefabs[name].meshData.size(); j++)
 			{
-				
+
 				MeshInfo tempMesh;
 				tempMesh.worldMatrix = prefabs[name].meshInfo[j].worldMatrix;
 				tempMesh.worldMatrix.row4.x = p.value.x;
@@ -726,7 +715,10 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				{
 					int x = e.get<Coordinate>()->x;
 					int y = e.get<Coordinate>()->y;
-					tempMesh.color = boardTest->GetTile(y, x).GetColor();
+					if (x < boardTest->GetColumnCount() && y < boardTest->GetRowCount())
+					{
+						tempMesh.color = boardTest->GetTile(x, y).GetColor();
+					}
 
 				}
 				else
@@ -1121,4 +1113,9 @@ void ESG::D3D11RendererLogic::ReleasePipelineHandles(PipelineHandles toRelease)
 	toRelease.depthStencil->Release();
 	toRelease.targetView->Release();
 	toRelease.context->Release();
+}
+
+void ESG::D3D11RendererLogic::UpdateBoard()
+{
+	boardTest = level->GetBoard();
 }

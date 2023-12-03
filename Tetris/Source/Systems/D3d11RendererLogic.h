@@ -139,6 +139,13 @@ namespace ESG
 
 		LevelLogic* level;
 
+		struct TestEnts
+		{
+			int x;
+			int y;
+			std::string name;
+		};
+		std::vector<TestEnts> ents;
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
 	public:
@@ -153,6 +160,8 @@ namespace ESG
 		void UpdatePerspectiveRatio();
 		// release any resources allocated by the system
 		bool Shutdown();
+
+		void UpdateBoard();
 	private:
 		std::string texturePath = "../Textures/";
 		void InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file = "../GameLevel.txt");

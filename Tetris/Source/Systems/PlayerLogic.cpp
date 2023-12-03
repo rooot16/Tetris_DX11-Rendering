@@ -36,7 +36,31 @@ bool ESG::PlayerLogic::Init(	std::shared_ptr<flecs::world> _game,
 	playerSystem = game->system<>("Player System")
 		.iter([this](flecs::iter it) {
 		// process any cached button events after the loop (happens multiple times per frame)
+		auto now = std::chrono::steady_clock::now();
+		deltaTime = std::chrono::duration_cast<std::chrono::microseconds>(now - lastUpdate).count() / 1000000.0f;
+		lastUpdate = now;
+
+
 		ProcessInputEvents(it.world());
+
+		if (pressingTimer > 0.15f)
+		{
+			blockMoveLeftRightTimer += deltaTime;
+		}
+		if (blockMoveLeftRightTimer >= 0.06f)
+		{
+			switch (movingState)
+			{
+			case 1:
+				levelLogic->GetBoard()->MovePieceRight();
+				blockMoveLeftRightTimer = 0;
+				break;
+			case -1:
+				levelLogic->GetBoard()->MovePieceLeft();
+				blockMoveLeftRightTimer = 0;
+				break;
+			}
+		}
 	});
 
 	// Create an event cache for when the spacebar/'A' button is pressed
@@ -85,17 +109,33 @@ bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 {
 	//key hold down----------------------------------------------------
 	float input = 0;
+	float leftRight = 0;
+	float down = 0;
 	immediateInput.GetState(G_KEY_LEFT, input);
-	if (input == 1)
+	leftRight -= input;
+	immediateInput.GetState(G_KEY_RIGHT, input);
+	leftRight += input;
+	movingState = leftRight;
+	if (movingState != 0)
 	{
-		
+		pressingTimer += deltaTime;
+	}
+	else
+	{
+		pressingTimer = 0;
 	}
 
-	immediateInput.GetState(G_KEY_RIGHT, input);
-	if (input == 1)
+	immediateInput.GetState(G_KEY_DOWN, down);
+	if (down == 1)
 	{
-		
+		blockMoveDownTimer += deltaTime;
 	}
+	if (blockMoveDownTimer > 0.06f)
+	{
+		blockMoveDownTimer = 0;
+		levelLogic->GetBoard()->MovePieceDown();
+	}
+
 	//-----------------------------------------------------------------
 
 	// pull any waiting events from the event cache and process them
@@ -128,6 +168,25 @@ bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 				if (k_data.data == G_KEY_SPACE)
 				{
 					levelLogic->GetBoard()->PlacePiece();
+				}
+
+				if (k_data.data == G_KEY_F3)
+				{
+					levelLogic->ClearBoard();
+					levelLogic->InitBoard(30, 13);
+					rendererLogic->UpdateBoard();
+				}
+				if (k_data.data == G_KEY_F4)
+				{
+					levelLogic->ClearBoard();
+					levelLogic->InitBoard(8, 8);
+					rendererLogic->UpdateBoard();
+				}
+				if (k_data.data == G_KEY_F5)
+				{
+					levelLogic->ClearBoard();
+					levelLogic->InitBoard(33, 17);
+					rendererLogic->UpdateBoard();
 				}
 			}
 		}

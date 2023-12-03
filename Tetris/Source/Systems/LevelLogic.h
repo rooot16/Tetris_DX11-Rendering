@@ -27,10 +27,15 @@ namespace ESG
 		GW::AUDIO::GMusic currentTrack;
 		// Used to spawn enemies at a regular intervals on another thread
 		GW::SYSTEM::GDaemon timedEvents;
-		Board* board;
-		void ESG::LevelLogic::InitBoard();
+		Board* board = nullptr;
+
+		float deltaTime = 0;
+		float lastTime = 0;
+
+		float blockDropTimer = 0;
 	public:
 		// attach the required logic to the ECS 
+		void ESG::LevelLogic::InitBoard(int row = -1, int col = -1);
 		bool Init(	std::shared_ptr<flecs::world> _game,
 					std::weak_ptr<const GameConfig> _gameConfig,
 					GW::AUDIO::GAudio _audioEngine);
@@ -39,6 +44,7 @@ namespace ESG
 		// release any resources allocated by the system
 		bool Shutdown();
 
+		void ClearBoard();
 		Board* GetBoard()
 		{
 			return board;

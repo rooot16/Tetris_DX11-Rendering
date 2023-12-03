@@ -30,6 +30,14 @@ namespace ESG
 		
 		LevelLogic* levelLogic;
 		D3D11RendererLogic* rendererLogic;
+
+		float deltaTime = 0;
+		std::chrono::steady_clock::time_point lastUpdate;
+		float pressingTimer = 0;
+		float blockMoveLeftRightTimer = 0;
+		float blockMoveDownTimer = 0;
+		int movingState = 0;
+		bool pressedDown = false;
 	public:
 		// attach the required logic to the ECS 
 		bool Init(	std::shared_ptr<flecs::world> _game,

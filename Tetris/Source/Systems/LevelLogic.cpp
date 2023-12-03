@@ -9,9 +9,9 @@
 using namespace ESG; // Example Space Game
 
 // Connects logic to traverse any players and allow a controller to manipulate them
-bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
-							std::weak_ptr<const GameConfig> _gameConfig,
-							GW::AUDIO::GAudio _audioEngine)
+bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
+	std::weak_ptr<const GameConfig> _gameConfig,
+	GW::AUDIO::GAudio _audioEngine)
 {
 	// save a handle to the ECS & game settings
 	game = _game;
@@ -21,7 +21,7 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 	gameAsync = game->async_stage(); // just used for adding stuff, don't try to read data
 	gameLock.Create();
 	// Pull enemy Y start location from config file
-	
+
 	InitBoard();
 
 	timedEvents.Create(1 * 1000, [this]()
@@ -34,12 +34,24 @@ bool ESG::LevelLogic::Init(	std::shared_ptr<flecs::world> _game,
 	game->entity("Level System").add<LevelSystem>();
 	// only happens once per frame at the very start of the frame
 	game->system<LevelSystem>().kind(flecs::OnLoad) // first defined phase
-		.each([this](flecs::entity e, LevelSystem& s) {
-		// merge any waiting changes from the last frame that happened on other threads
-		gameLock.LockSyncWrite();
-		gameAsync.merge();
-		gameLock.UnlockSyncWrite();
-	});
+		.each([this](flecs::entity e, LevelSystem& s)
+			{
+				deltaTime = game->time() - lastTime;
+				blockDropTimer += deltaTime;
+
+				if (blockDropTimer > 0.4f)
+				{
+					board->MovePieceDown();
+					blockDropTimer = 0;
+				}
+
+				// merge any waiting changes from the last frame that happened on other threads
+				gameLock.LockSyncWrite();
+				gameAsync.merge();
+				gameLock.UnlockSyncWrite();
+
+				lastTime = game->time();
+			});
 
 	// Load and play level one's music
 	currentTrack.Create("../Music/TetrisPiano.wav", audioEngine, 0.15f);
@@ -63,24 +75,41 @@ bool ESG::LevelLogic::Shutdown()
 // Toggle if a system's Logic is actively running
 bool ESG::LevelLogic::Activate(bool runSystem)
 {
-	if (runSystem) {
+	if (runSystem)
+	{
 		game->entity("Level System").enable();
 	}
-	else {
+	else
+	{
 		game->entity("Level System").disable();
 	}
 	return false;
 }
 
-void ESG::LevelLogic::InitBoard()
+void ESG::LevelLogic::InitBoard(int _row, int _col)
 {
-	std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
-	int col = (*readCfg).at("Board").at("col").as<int>();
-	int row = (*readCfg).at("Board").at("row").as<int>();
-
-	board = new Board(row, col);
-
 	gameLock.LockSyncWrite();
+	if (board != nullptr)
+	{
+		delete board;
+	}
+	game->each([](flecs::entity e, Name& n)
+		{
+			if (n.name == "Block" || n.name == "Wall")
+			{
+				e.destruct();
+			}
+		});
+
+	std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
+	int row = (*readCfg).at("Board").at("row").as<int>();
+	int col = (*readCfg).at("Board").at("col").as<int>();
+	if (_row > 0 && _col > 0)
+	{
+		row = _row;
+		col = _col;
+	}
+
 	int height = row;
 	int width = col;
 	for (int i = 0; i < height; i++)
@@ -135,16 +164,21 @@ void ESG::LevelLogic::InitBoard()
 			{
 				gameAsync.entity().is_a(et1)
 					.set<Position>({ -(width - 1) + j * 2.0f, (height - 1) + i * -2.0f })
-					.set<Coordinate>({ i, j });
+					.set<Coordinate>({ j, i });
 			}
 		}
 		//right walls
 		gameAsync.entity().is_a(wall)
 			.set<Position>({ (width + 1) * 1.0f, (height - 1) + i * -2.0f });
 	}
+	board = new Board(row, col);
 	gameLock.UnlockSyncWrite();
 }
 
+void ESG::LevelLogic::ClearBoard()
+{
+	//delete board;
+}
 // **** SAMPLE OF MULTI_THREADED USE ****
 //flecs::world world; // main world
 //flecs::world async_stage = world.async_stage();
