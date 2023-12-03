@@ -2,9 +2,10 @@
 
 class Piece {
 private:
-	enum Type { O, T, I, L, J, S, Z, Default};
 
+	enum Type { O, T, I, L, J, S, Z, Default };
 	Type type;
+
 	int x;
 	int y;
 
@@ -14,6 +15,7 @@ private:
 
 
 public:
+
 	int offsetsX[4];
 	int offsetsY[4];
 
@@ -29,6 +31,8 @@ public:
 
 	int GetX();
 	int GetY();
+
+	bool IsO();
 
 	GW::MATH2D::GVECTOR3F GetColor();
 };

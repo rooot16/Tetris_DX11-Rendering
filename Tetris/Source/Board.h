@@ -33,6 +33,9 @@ public:
 	void MovePieceLeft();
 	void MovePieceRight();
 
+	void RotatePieceClockwise();
+	void RotatePieceCounterClockwise();
+
 	void PlacePiece();
 
 	void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color);

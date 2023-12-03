@@ -672,6 +672,18 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			boardTest->SetColumnColor();
 		}
 
+		//TODO: move to real input area
+		if (GetAsyncKeyState(0x45) && inputTimer > 0.2f) 
+		{
+			boardTest->RotatePieceClockwise();
+		}
+
+		if (GetAsyncKeyState(0x51) && inputTimer > 0.2f)
+		{
+			boardTest->RotatePieceCounterClockwise();
+		}
+
+
 		else
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;

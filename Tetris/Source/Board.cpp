@@ -126,6 +126,48 @@ void Board::MovePieceRight() {
 		CollideAudio();
 }
 
+//TODO: check before rotating
+void Board::RotatePieceClockwise() {
+	if (piece.IsO())
+		return;
+
+	int copyX[4];
+
+	for (int i = 0; i < 4; i++)
+		copyX[i] = piece.offsetsX[i];
+
+	for (int i = 0; i < 4; i++)
+	{
+		piece.offsetsX[i] = piece.offsetsY[i];
+		piece.offsetsX[i] *= -1;
+
+		piece.offsetsY[i] = copyX[i];
+	}
+
+	Update();
+	
+}
+
+void Board::RotatePieceCounterClockwise() {
+	if (piece.IsO())
+		return;
+
+	int copyY[4];
+
+	for (int i = 0; i < 4; i++)
+		copyY[i] = piece.offsetsY[i];
+
+	for (int i = 0; i < 4; i++)
+	{
+		piece.offsetsY[i] = piece.offsetsX[i];
+		piece.offsetsY[i] *= -1;
+
+		piece.offsetsX[i] = copyY[i];
+	}
+
+	Update();
+}
+
 void Board::PlacePiece() {
 
 	for (int i = 0; i < 4; i++) {
@@ -179,7 +221,7 @@ void Board::SetColumnColor() {
 	}
 }
 
-void Board::CollideAudio(){
+void Board::CollideAudio() {
 	collide.Play();
 }
 
