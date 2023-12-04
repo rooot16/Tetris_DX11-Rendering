@@ -8,11 +8,6 @@ void Board::Update() {
 			if (!tiles[y][x].GetState())
 				tiles[y][x].SetColor({ 0,0,0 });
 
-	//TODO: include offsets later
-	//TODO: set color back to piece color
-	//TODO: FIX CRASH HERE
-
-
 	for (int i = 0; i < 4; i++) {
 		int newX = piece.GetX() + piece.offsetsX[i];
 		int newY = piece.GetY() + piece.offsetsY[i];
@@ -282,25 +277,27 @@ void Board::PlacePiece() {
 void Board::ClearLines() {
 	int linesCleared = 0;
 
-	for (int row = 0; row < rows; row++) {
+	for (int curRow = 0; curRow < rows; curRow++) {
 		bool clear = true;
 
 		for (int column = 0; column < columns; column++)
-			if (!tiles[row][column].GetState())
+			if (!tiles[curRow][column].GetState())
 				clear = false;
 
 		if (clear) {
 			linesCleared++;
 			for (int column = 0; column < columns; column++) {
-				tiles[row][column].SetState(false);
-				tiles[row][column].SetColor({ 0,0,0 });
-			}
 
-			//TODO: Push all above lines down
+				for (int rowsAbove = curRow; rowsAbove > 0; rowsAbove--) {
+
+					tiles[rowsAbove][column].SetColor(tiles[rowsAbove - 1][column].GetColor());
+					tiles[rowsAbove][column].SetState(tiles[rowsAbove - 1][column].GetState());
+				}
+			}
 		}
 	}
 
-
+	Update();
 }
 
 void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
