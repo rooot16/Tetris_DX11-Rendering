@@ -297,6 +297,8 @@ void Board::ClearLines() {
 		}
 	}
 
+	//TODO: score stuff here
+
 	Update();
 }
 
