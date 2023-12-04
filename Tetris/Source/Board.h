@@ -32,13 +32,14 @@ public:
 	Tile& GetTile(int index);  
 
 	bool MovePieceUp(bool checkOnly = false);
-	void MovePieceDown();
+	bool MovePieceDown(bool checkOnly = false);
 	bool MovePieceLeft(bool checkOnly = false);
 	bool MovePieceRight(bool checkOnly = false);
 
 	void RotatePieceClockwise();
 	void RotatePieceCounterClockwise();
 
+	void ClearLines();
 	void PlacePiece();
 
 	void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color);

@@ -95,21 +95,23 @@ bool Board::MovePieceUp(bool checkOnly) {
 	return moveable;
 }
 
-void Board::MovePieceDown() {
+bool Board::MovePieceDown(bool checkOnly) {
 	bool moveable = true;
 
 	for (int i = 0; i < 4; i++)
 		if (!((piece.GetY() + piece.offsetsY[i]) < rows - 1 && !tiles[piece.GetY() + piece.offsetsY[i] + 1][piece.GetX() + piece.offsetsX[i]].GetState()))
 			moveable = false;
 
-	if (moveable) {
+	if (moveable && !checkOnly) {
 		piece.SetY(piece.GetY() + 1);
 		Update();
 	}
 	else {
 		CollideAudio();
-		//PlacePiece();
+		PlacePiece();
 	}
+
+	return moveable;
 }
 
 bool Board::MovePieceLeft(bool checkOnly) {
@@ -248,7 +250,7 @@ void Board::RotatePieceCounterClockwise() {
 	if (needsWallKick && MovePieceLeft(true))
 		if (MovePieceLeft())
 			needsWallKick = false;
-	
+
 	//floor kick check
 	/*if (needsWallKick && MovePieceUp(true))
 		if (piece.CanFloorKick() && MovePieceUp()) {
@@ -264,13 +266,6 @@ void Board::RotatePieceCounterClockwise() {
 }
 
 void Board::PlacePiece() {
-	int minDistanceToFall = piece.GetX();
-
-	//floor kick
-	for (int i = 0; i < 4; i++) {
-		piece.GetX();
-	}
-
 
 	for (int i = 0; i < 4; i++) {
 		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetColor(piece.GetColor());
@@ -278,7 +273,34 @@ void Board::PlacePiece() {
 	}
 
 	piece = Piece(bag.PullPiece());
+
+	ClearLines();
+
 	Update();
+}
+
+void Board::ClearLines() {
+	int linesCleared = 0;
+
+	for (int row = 0; row < rows; row++) {
+		bool clear = true;
+
+		for (int column = 0; column < columns; column++)
+			if (!tiles[row][column].GetState())
+				clear = false;
+
+		if (clear) {
+			linesCleared++;
+			for (int column = 0; column < columns; column++) {
+				tiles[row][column].SetState(false);
+				tiles[row][column].SetColor({ 0,0,0 });
+			}
+
+			//TODO: Push all above lines down
+		}
+	}
+
+
 }
 
 void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {

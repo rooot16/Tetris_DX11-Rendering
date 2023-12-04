@@ -205,8 +205,6 @@ bool Piece::IsO() {
 	return false;
 }
 
-
-
 void Piece::FloorKicked() {
 	floorKicks--;
 }
