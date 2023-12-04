@@ -12,8 +12,15 @@ void Board::Update() {
 	//TODO: set color back to piece color
 	//TODO: FIX CRASH HERE
 
-	for (int i = 0; i < 4; i++)
-		tiles[(piece.GetY() + piece.offsetsY[i])][(piece.GetX() + piece.offsetsX[i])].SetColor(piece.GetColor());
+
+	for (int i = 0; i < 4; i++) {
+		int newX = piece.GetX() + piece.offsetsX[i];
+		int newY = piece.GetY() + piece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns && newY >= 0 && newY < rows) {
+			tiles[newY][newX].SetColor(piece.GetColor());
+		}
+	}
 
 
 	//tiles[(piece.GetY())][(piece.GetX())].SetColor(piece.GetColor());
@@ -70,7 +77,7 @@ Tile& Board::GetTile(int index) {
 	return tiles[0][index];
 }
 
-void Board::MovePieceUp() {
+bool Board::MovePieceUp(bool checkOnly) {
 	bool moveable = true;
 
 	for (int i = 0; i < 4; i++)
@@ -78,12 +85,14 @@ void Board::MovePieceUp() {
 			moveable = false;
 
 
-	if (moveable) {
+	if (moveable && !checkOnly) {
 		piece.SetY(piece.GetY() - 1);
 		Update();
 	}
 	else
 		CollideAudio();
+
+	return moveable;
 }
 
 void Board::MovePieceDown() {
@@ -99,61 +108,110 @@ void Board::MovePieceDown() {
 	}
 	else {
 		CollideAudio();
-		PlacePiece();
+		//PlacePiece();
 	}
 }
 
-void Board::MovePieceLeft() {
-	bool moveable = true;
+bool Board::MovePieceLeft(bool checkOnly) {
 
-	for (int i = 0; i < 4; i++)
-		if (!((piece.GetX() + piece.offsetsX[i]) > 0 && !tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i] - 1].GetState()))
+	bool moveable = true;
+	for (int i = 0; i < 4; i++) {
+		int newX = piece.GetX() + piece.offsetsX[i] - 1;
+		int newY = piece.GetY() + piece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
+			if (tiles[newY][newX].GetState())
+				moveable = false;
+		}
+		else if (newX < 0 || newX > columns - 1)
 			moveable = false;
 
-	if (moveable) {
+	}
+
+	if (moveable && !checkOnly) {
 		piece.SetX(piece.GetX() - 1);
 		Update();
 	}
 	else
 		CollideAudio();
+
+	return moveable;
 }
 
-void Board::MovePieceRight() {
-	bool moveable = true;
+bool Board::MovePieceRight(bool checkOnly) {
 
-	for (int i = 0; i < 4; i++)
-		if (!((piece.GetX() + piece.offsetsX[i]) < columns - 1 && !tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i] + 1].GetState()))
+	bool moveable = true;
+	for (int i = 0; i < 4; i++) {
+		int newX = piece.GetX() + piece.offsetsX[i] + 1;
+		int newY = piece.GetY() + piece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
+			if (tiles[newY][newX].GetState())
+				moveable = false;
+		}
+		else if (newX < 0 || newX > columns - 1)
 			moveable = false;
 
-	if (moveable) {
+	}
+
+	if (moveable && !checkOnly) {
 		piece.SetX(piece.GetX() + 1);
 		Update();
 	}
 	else
 		CollideAudio();
+
+	return moveable;
 }
 
-//TODO: check before rotating
+//TODO: Wall kicks and Floor kicks
 void Board::RotatePieceClockwise() {
 
 	if (piece.IsO())
 		return;
 
-	int copyX[4];
+	Piece copyPiece = piece;
 
-	for (int i = 0; i < 4; i++)
-		copyX[i] = piece.offsetsX[i];
-
-	for (int i = 0; i < 4; i++)
-	{
+	for (int i = 0; i < 4; i++) {
 		piece.offsetsX[i] = piece.offsetsY[i];
 		piece.offsetsX[i] *= -1;
 
-		piece.offsetsY[i] = copyX[i];
+		piece.offsetsY[i] = copyPiece.offsetsX[i];
 	}
 
+	bool needsWallKick = false;
+	for (int i = 0; i < 4; i++) {
+		int newX = piece.GetX() + piece.offsetsX[i];
+		int newY = piece.GetY() + piece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
+			if (tiles[newY][newX].GetState())
+				needsWallKick = true;
+		}
+		else if (newX < 0 || newX > columns - 1)
+			needsWallKick = true;
+	}
+
+	if (needsWallKick && MovePieceRight(true))
+		if (MovePieceRight())
+			needsWallKick = false;
+
+	if (needsWallKick && MovePieceLeft(true))
+		if (MovePieceLeft())
+			needsWallKick = false;
+
+	//floor kick check
+	/*if (needsWallKick && MovePieceUp(true))
+		if (piece.CanFloorKick() && MovePieceUp()) {
+			piece.FloorKicked();
+			needsWallKick = false;
+		}*/
+
+	if (needsWallKick)
+		piece = copyPiece;
+
 	Update();
-	
+
 }
 
 void Board::RotatePieceCounterClockwise() {
@@ -161,26 +219,54 @@ void Board::RotatePieceCounterClockwise() {
 	if (piece.IsO())
 		return;
 
-	int copyY[4];
+	Piece copyPiece = piece;
 
-	for (int i = 0; i < 4; i++)
-		copyY[i] = piece.offsetsY[i];
-
-	for (int i = 0; i < 4; i++)
-	{
+	for (int i = 0; i < 4; i++) {
 		piece.offsetsY[i] = piece.offsetsX[i];
 		piece.offsetsY[i] *= -1;
 
-		piece.offsetsX[i] = copyY[i];
+		piece.offsetsX[i] = copyPiece.offsetsY[i];
 	}
 
+	bool needsWallKick = false;
+	for (int i = 0; i < 4; i++) {
+		int newX = piece.GetX() + piece.offsetsX[i];
+		int newY = piece.GetY() + piece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
+			if (tiles[newY][newX].GetState())
+				needsWallKick = true;
+		}
+		else if (newX < 0 || newX > columns - 1)
+			needsWallKick = true;
+	}
+
+	if (needsWallKick && MovePieceRight(true))
+		if (MovePieceRight())
+			needsWallKick = false;
+
+	if (needsWallKick && MovePieceLeft(true))
+		if (MovePieceLeft())
+			needsWallKick = false;
+	
+	//floor kick check
+	/*if (needsWallKick && MovePieceUp(true))
+		if (piece.CanFloorKick() && MovePieceUp()) {
+			piece.FloorKicked();
+			needsWallKick = false;
+		}*/
+
+	if (needsWallKick)
+		piece = copyPiece;
+
 	Update();
+
 }
 
 void Board::PlacePiece() {
 	int minDistanceToFall = piece.GetX();
 
-
+	//floor kick
 	for (int i = 0; i < 4; i++) {
 		piece.GetX();
 	}
@@ -211,13 +297,11 @@ void Board::SetTileState(int row, int column, bool state) {
 	GetTile(row, column).SetState(state);
 }
 
-int Board::GetRowCount()
-{
+int Board::GetRowCount() {
 	return rows;
 }
 
-int Board::GetColumnCount()
-{
+int Board::GetColumnCount() {
 	return columns;
 }
 

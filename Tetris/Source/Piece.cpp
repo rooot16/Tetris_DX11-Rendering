@@ -1,6 +1,6 @@
 #include "Piece.h"
 
-Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
+Piece::Piece(int type) : x(5), y(5), color({ 0,0,0 }) {
 
 	switch (type) {
 	case Piece::O:
@@ -17,6 +17,8 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 
 		offsetsX[3] = 1;
 		offsetsY[3] = 0;
+
+		floorKicks = 2;
 
 		break;
 
@@ -36,6 +38,8 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[3] = 1;
 		offsetsY[3] = 0;
 
+		floorKicks = 2;
+
 		break;
 
 	case Piece::I:
@@ -54,11 +58,13 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[3] = 2;
 		offsetsY[3] = 0;
 
+		floorKicks = 3;
+
 		break;
 
 	case Piece::L:
 		this->type = Type::L;
-		color = { 1, 0.6, 0 };
+		color = { 0, 0, 1 };
 
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
@@ -72,11 +78,13 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[3] = -1;
 		offsetsY[3] = 1;
 
+		floorKicks = 2;
+
 		break;
 
 	case Piece::J:
 		this->type = Type::J;
-		color = { 0, 0, 1 };
+		color = { 1, 0.6, 0 };
 
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
@@ -90,11 +98,13 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[3] = 1;
 		offsetsY[3] = 1;
 
+		floorKicks = 2;
+
 		break;
 
 	case Piece::S:
 		this->type = Type::S;
-		color = { 0, 1, 0 };
+		color = { 1, 0, 0 };
 
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
@@ -108,11 +118,13 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[3] = 1;
 		offsetsY[3] = 1;
 
+		floorKicks = 2;
+
 		break;
 
 	case Piece::Z:
 		this->type = Type::Z;
-		color = { 1, 0, 0 };
+		color = { 0, 1, 0 };
 
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
@@ -125,6 +137,8 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 
 		offsetsX[3] = 1;
 		offsetsY[3] = 0;
+
+		floorKicks = 2;
 
 		break;
 
@@ -144,6 +158,8 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 		offsetsX[3] = 0;
 		offsetsY[3] = 0;
 
+		floorKicks = 2;
+
 		break;
 	}
 
@@ -154,7 +170,7 @@ Piece::Piece(int type) : rotation(0), x(5), y(5), color({ 0,0,0 }) {
 }
 
 //TODO: Set staring pos to top middle
-Piece::Piece() : rotation(0), x(0), y(0), type(Type::Default), color({ 1,1,1 }) {
+Piece::Piece() : x(0), y(0), type(Type::Default), color({ 1,1,1 }) {
 
 	for (int i = 0; i < 4; i++) {
 		offsetsX[i] = 0;
@@ -164,22 +180,6 @@ Piece::Piece() : rotation(0), x(0), y(0), type(Type::Default), color({ 1,1,1 }) 
 
 Piece::~Piece() {
 
-}
-
-void Piece::RotateClockwise() {
-
-	rotation++;
-
-	if (rotation > 3)
-		rotation = 0;
-}
-
-void Piece::RotateCounterClockwise() {
-
-	rotation--;
-
-	if (rotation < 0)
-		rotation = 3;
 }
 
 void Piece::SetX(const int x) {
@@ -203,6 +203,19 @@ bool Piece::IsO() {
 		return true;
 
 	return false;
+}
+
+
+
+void Piece::FloorKicked() {
+	floorKicks--;
+}
+
+bool Piece::CanFloorKick() {
+	if (floorKicks > 0)
+		return true;
+	else
+		return false;
 }
 
 GW::MATH2D::GVECTOR3F Piece::GetColor() {

@@ -9,7 +9,7 @@ private:
 	int x;
 	int y;
 
-	int rotation;
+	int floorKicks;
 
 	GW::MATH2D::GVECTOR3F color;
 
@@ -23,9 +23,6 @@ public:
 	Piece();
 	~Piece();
 
-	void RotateClockwise();
-	void RotateCounterClockwise();
-
 	void SetX(const int x);
 	void SetY(const int y);
 
@@ -33,6 +30,9 @@ public:
 	int GetY();
 
 	bool IsO();
+
+	void FloorKicked();
+	bool CanFloorKick();
 
 	GW::MATH2D::GVECTOR3F GetColor();
 };

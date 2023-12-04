@@ -29,12 +29,12 @@ public:
 	~Board();
 
 	Tile& GetTile(int row, int column);
-	Tile& GetTile(int index);
+	Tile& GetTile(int index);  
 
-	void MovePieceUp();
+	bool MovePieceUp(bool checkOnly = false);
 	void MovePieceDown();
-	void MovePieceLeft();
-	void MovePieceRight();
+	bool MovePieceLeft(bool checkOnly = false);
+	bool MovePieceRight(bool checkOnly = false);
 
 	void RotatePieceClockwise();
 	void RotatePieceCounterClockwise();
