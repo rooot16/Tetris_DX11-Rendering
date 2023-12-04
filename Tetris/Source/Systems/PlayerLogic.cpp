@@ -170,6 +170,15 @@ bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 					levelLogic->GetBoard()->PlacePiece();
 				}
 
+				if (k_data.data == G_KEY_E)
+				{
+					levelLogic->GetBoard()->RotatePieceClockwise();
+				}
+				if (k_data.data == G_KEY_Q)
+				{
+					levelLogic->GetBoard()->RotatePieceCounterClockwise();
+				}
+
 				if (k_data.data == G_KEY_F3)
 				{
 					levelLogic->ClearBoard();
