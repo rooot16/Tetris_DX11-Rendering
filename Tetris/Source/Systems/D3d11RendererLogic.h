@@ -139,13 +139,6 @@ namespace ESG
 
 		LevelLogic* level;
 
-		struct TestEnts
-		{
-			int x;
-			int y;
-			std::string name;
-		};
-		std::vector<TestEnts> ents;
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
 	public:

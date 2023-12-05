@@ -665,8 +665,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		deltaTime = std::chrono::duration_cast<std::chrono::microseconds>(now - lastUpdate).count() / 1000000.0f;
 		lastUpdate = now;
 
-		ents.clear();
-
 		if (GetAsyncKeyState(VK_F1) && inputTimer > 0.2f)
 		{
 			isPerspective = !isPerspective;
@@ -681,18 +679,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 			boardTest->SetColumnColor();
 		}
 
-		//TODO: move to real input area
-		//if (GetAsyncKeyState(0x45) && inputTimer > 0.2f) 
-		//{
-		//	boardTest->RotatePieceClockwise();
-		//}
-
-		//if (GetAsyncKeyState(0x51) && inputTimer > 0.2f)
-		//{
-		//	boardTest->RotatePieceCounterClockwise();
-		//}
-
-
 		else
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;
@@ -704,8 +690,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		.each([this](flecs::entity e, Position& p, Name& n) {
 		// copy all data to our instancing array
 		int i = draw_counter; 
-	
-	ents.push_back({ e.get<Coordinate>()->x, e.get<Coordinate>()->y,  n.name});
 
 		std::string name = n.name;
 		auto iter = prefabs.find(name);
