@@ -41,6 +41,33 @@ int Bag::PullPiece() {
 	return piece;
 }
 
+std::string* Bag::GetPieces() {
+	std::string result[7];
+
+	for (int i = 0; i < 7; i++) {
+		switch (pieceBag[i]) {
+		case 0:
+			result[i] = "I";
+		case 1:
+			result[i] = "J";
+		case 2:
+			result[i] = "L";
+		case 3:
+			result[i] = "O";
+		case 4:
+			result[i] = "S";
+		case 5:
+			result[i] = "T";
+		case 6:
+			result[i] = "Z";
+		default:
+			result[i] = "Default";
+		}
+	}
+
+	return result;
+}
+
 //Fisher-Yates algorithm
 void Bag::ShuffleBag() {
 

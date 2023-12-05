@@ -353,7 +353,7 @@ std::string Board::GetHeldPieceType() {
 	case Piece::Z:
 		return "Z";
 	default:
-		return "Defult";
+		return "Default";
 	}
 }
 
