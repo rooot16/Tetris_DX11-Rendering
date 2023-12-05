@@ -2,20 +2,21 @@
 #include "Application.h"
 
 void Board::Update() {
-	
+
 	for (int row = 0; row < rows; row++)
 		for (int column = 0; column < columns; column++)
 			if (!tiles[row][column].GetState())
 				tiles[row][column].SetColor({ 0,0,0 });
 
-	for (int column = 0; column < columns; column++) 
-		tiles[5][column].SetColor({ 0.3, 0.3, 0.3 });
+	for (int column = 0; column < columns; column++)
+		if (!tiles[5][column].GetState())
+			tiles[5][column].SetColor({ 0.3, 0.3, 0.3 });
 
 	for (int i = 0; i < 4; i++) {
 		int newX = piece.GetX() + piece.offsetsX[i];
 		int newY = piece.GetY() + piece.offsetsY[i];
 
-		if (newX >= 0 && newX < columns && newY >= 0 && newY < rows) 
+		if (newX >= 0 && newX < columns && newY >= 0 && newY < rows)
 			tiles[newY][newX].SetColor(piece.GetColor());
 	}
 
@@ -163,17 +164,88 @@ bool Board::MovePieceRight(bool checkOnly) {
 //TODO: Wall kicks and Floor kicks
 void Board::RotatePieceClockwise() {
 
-	if (piece.IsO())
+	if (piece.type == Piece::O)
 		return;
 
 	Piece copyPiece = piece;
 
-	for (int i = 0; i < 4; i++) {
-		piece.offsetsX[i] = piece.offsetsY[i];
-		piece.offsetsX[i] *= -1;
+	if (piece.type == Piece::I) {
+		switch (piece.rotation) {
+		case 0:
+			piece.rotation = 3;
 
-		piece.offsetsY[i] = copyPiece.offsetsX[i];
+			piece.offsetsX[0] = 0;
+			piece.offsetsY[0] = 1;
+
+			piece.offsetsX[1] = 0;
+			piece.offsetsY[1] = 0;
+
+			piece.offsetsX[2] = 0;
+			piece.offsetsY[2] = -1;
+
+			piece.offsetsX[3] = 0;
+			piece.offsetsY[3] = -2;
+
+			break;
+		case 1:
+			piece.rotation = 0;
+
+			piece.offsetsX[0] = -1;
+			piece.offsetsY[0] = 0;
+
+			piece.offsetsX[1] = 0;
+			piece.offsetsY[1] = 0;
+
+			piece.offsetsX[2] = 1;
+			piece.offsetsY[2] = 0;
+
+			piece.offsetsX[3] = 2;
+			piece.offsetsY[3] = 0;
+
+			break;
+		case 2:
+			piece.rotation = 1;
+
+			piece.offsetsX[0] = 1;
+			piece.offsetsY[0] = 1;
+
+			piece.offsetsX[1] = 1;
+			piece.offsetsY[1] = 0;
+
+			piece.offsetsX[2] = 1;
+			piece.offsetsY[2] = -1;
+
+			piece.offsetsX[3] = 1;
+			piece.offsetsY[3] = -2;
+
+			break;
+		case 3:
+			piece.rotation = 2;
+
+			piece.offsetsX[0] = 2;
+			piece.offsetsY[0] = -1;
+
+			piece.offsetsX[1] = 1;
+			piece.offsetsY[1] = -1;
+
+			piece.offsetsX[2] = 0;
+			piece.offsetsY[2] = -1;
+
+			piece.offsetsX[3] = -1;
+			piece.offsetsY[3] = -1;
+			break;
+		default:
+			break;
+		}
 	}
+
+
+
+	if (piece.type != Piece::I)
+		for (int i = 0; i < 4; i++) {
+			std::swap(piece.offsetsX[i], piece.offsetsY[i]);
+			piece.offsetsX[i] *= -1;
+		}
 
 	bool needsWallKick = false;
 	for (int i = 0; i < 4; i++) {
@@ -212,16 +284,90 @@ void Board::RotatePieceClockwise() {
 
 void Board::RotatePieceCounterClockwise() {
 
-	if (piece.IsO())
+	if (piece.type == Piece::O)
 		return;
 
 	Piece copyPiece = piece;
 
-	for (int i = 0; i < 4; i++) {
-		piece.offsetsY[i] = piece.offsetsX[i];
-		piece.offsetsY[i] *= -1;
+	if (piece.type != Piece::I)
+		for (int i = 0; i < 4; i++) {
+			std::swap(piece.offsetsX[i], piece.offsetsY[i]);
+			piece.offsetsY[i] *= -1;
+		}
 
-		piece.offsetsX[i] = copyPiece.offsetsY[i];
+	if (piece.type == Piece::I) {
+		switch (piece.rotation) {
+		case 0:
+			piece.rotation = 1;
+
+			piece.offsetsX[0] = 1;
+			piece.offsetsY[0] = 1;
+
+			piece.offsetsX[1] = 1;
+			piece.offsetsY[1] = 0;
+
+			piece.offsetsX[2] = 1;
+			piece.offsetsY[2] = -1;
+
+			piece.offsetsX[3] = 1;
+			piece.offsetsY[3] = -2;
+
+
+
+			break;
+		case 1:
+			piece.rotation = 2;
+
+			piece.offsetsX[0] = 2;
+			piece.offsetsY[0] = -1;
+
+			piece.offsetsX[1] = 1;
+			piece.offsetsY[1] = -1;
+
+			piece.offsetsX[2] = 0;
+			piece.offsetsY[2] = -1;
+
+			piece.offsetsX[3] = -1;
+			piece.offsetsY[3] = -1;
+
+
+
+			break;
+		case 2:
+			piece.rotation = 3;
+
+			piece.offsetsX[0] = 0;
+			piece.offsetsY[0] = 1;
+
+			piece.offsetsX[1] = 0;
+			piece.offsetsY[1] = 0;
+
+			piece.offsetsX[2] = 0;
+			piece.offsetsY[2] = -1;
+
+			piece.offsetsX[3] = 0;
+			piece.offsetsY[3] = -2;
+
+			break;
+		case 3:
+			piece.rotation = 0;
+
+			piece.offsetsX[0] = -1;
+			piece.offsetsY[0] = 0;
+
+			piece.offsetsX[1] = 0;
+			piece.offsetsY[1] = 0;
+
+			piece.offsetsX[2] = 1;
+			piece.offsetsY[2] = 0;
+
+			piece.offsetsX[3] = 2;
+			piece.offsetsY[3] = 0;
+
+			break;
+		default:
+			break;
+		}
 	}
 
 	bool needsWallKick = false;

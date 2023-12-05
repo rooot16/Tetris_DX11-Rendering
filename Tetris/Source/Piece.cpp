@@ -1,6 +1,6 @@
 #include "Piece.h"
 
-Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true) {
+Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 
 	switch (type) {
 	case Piece::O:
@@ -59,6 +59,7 @@ Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true) {
 		offsetsY[3] = 0;
 
 		floorKicks = 3;
+		rotation = 2;
 
 		break;
 
@@ -170,7 +171,7 @@ Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true) {
 }
 
 //TODO: Set staring pos to top middle
-Piece::Piece() : x(0), y(0), type(Type::Default), color({ 1,1,1 }) {
+Piece::Piece() : x(0), y(0), type(Type::Default), color({ 1,1,1 }), rotation(0) {
 
 	for (int i = 0; i < 4; i++) {
 		offsetsX[i] = 0;

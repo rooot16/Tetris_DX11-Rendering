@@ -18,6 +18,8 @@ public:
 	enum Type { O, T, I, L, J, S, Z, Default };
 	Type type;
 
+	int rotation;
+
 	int offsetsX[4];
 	int offsetsY[4];
 
