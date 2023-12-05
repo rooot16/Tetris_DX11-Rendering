@@ -118,48 +118,48 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 		flecs::entity wall;
 
 		//left walls
-		RetreivePrefab("Wall", wall);
-		gameAsync.entity().is_a(wall)
-			.set<Position>({ -(width + 1) * 1.0f, (height - 1) + i * -2.0f });
+		//RetreivePrefab("Wall", wall);
+		//gameAsync.entity().is_a(wall)
+		//	.set<Position>({ -(width + 1) * 1.0f, (height - 1) + i * -2.0f });
 
 		for (int j = 0; j < width; j++)
 		{
-			if (i == 0)//top walls
-			{
-				RetreivePrefab("Wall", wall);
-				gameAsync.entity().is_a(wall)
-					.set<Position>({ -(width - 1) + j * 2.0f, (height + 1) + i * -2.0f });
-				if (j == 0)//top left wall
-				{
-					RetreivePrefab("Wall", wall);
-					gameAsync.entity().is_a(wall)
-						.set<Position>({ -(width + 1) + j * 2.0f, (height + 1) + i * -2.0f });
-				}
-				if (j == width - 1)//top right wall
-				{
-					RetreivePrefab("Wall", wall);
-					gameAsync.entity().is_a(wall)
-						.set<Position>({ -(width - 3) + j * 2.0f, (height + 1) + i * -2.0f });
-				}
-			}
-			if (i == height - 1)//bottom walls
-			{
-				RetreivePrefab("Wall", wall);
-				gameAsync.entity().is_a(wall)
-					.set<Position>({ -(width - 1) + j * 2.0f, (height - 3) + i * -2.0f });
-				if (j == 0)//bottom left wall
-				{
-					RetreivePrefab("Wall", wall);
-					gameAsync.entity().is_a(wall)
-						.set<Position>({ -(width + 1) + j * 2.0f, (height - 3) + i * -2.0f });
-				}
-				if (j == width - 1)//bottom right wall
-				{
-					RetreivePrefab("Wall", wall);
-					gameAsync.entity().is_a(wall)
-						.set<Position>({ -(width - 3) + j * 2.0f, (height - 3) + i * -2.0f });
-				}
-			}
+			//if (i == 0)//top walls
+			//{
+			//	RetreivePrefab("Wall", wall);
+			//	gameAsync.entity().is_a(wall)
+			//		.set<Position>({ -(width - 1) + j * 2.0f, (height + 1) + i * -2.0f });
+			//	if (j == 0)//top left wall
+			//	{
+			//		RetreivePrefab("Wall", wall);
+			//		gameAsync.entity().is_a(wall)
+			//			.set<Position>({ -(width + 1) + j * 2.0f, (height + 1) + i * -2.0f });
+			//	}
+			//	if (j == width - 1)//top right wall
+			//	{
+			//		RetreivePrefab("Wall", wall);
+			//		gameAsync.entity().is_a(wall)
+			//			.set<Position>({ -(width - 3) + j * 2.0f, (height + 1) + i * -2.0f });
+			//	}
+			//}
+			//if (i == height - 1)//bottom walls
+			//{
+			//	RetreivePrefab("Wall", wall);
+			//	gameAsync.entity().is_a(wall)
+			//		.set<Position>({ -(width - 1) + j * 2.0f, (height - 3) + i * -2.0f });
+			//	if (j == 0)//bottom left wall
+			//	{
+			//		RetreivePrefab("Wall", wall);
+			//		gameAsync.entity().is_a(wall)
+			//			.set<Position>({ -(width + 1) + j * 2.0f, (height - 3) + i * -2.0f });
+			//	}
+			//	if (j == width - 1)//bottom right wall
+			//	{
+			//		RetreivePrefab("Wall", wall);
+			//		gameAsync.entity().is_a(wall)
+			//			.set<Position>({ -(width - 3) + j * 2.0f, (height - 3) + i * -2.0f });
+			//	}
+			//}
 			if (RetreivePrefab("Block", et1))
 			{
 				gameAsync.entity().is_a(et1)
@@ -168,8 +168,8 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 			}
 		}
 		//right walls
-		gameAsync.entity().is_a(wall)
-			.set<Position>({ (width + 1) * 1.0f, (height - 1) + i * -2.0f });
+		//gameAsync.entity().is_a(wall)
+		//	.set<Position>({ (width + 1) * 1.0f, (height - 1) + i * -2.0f });
 	}
 	board = new Board(row, col);
 	gameLock.UnlockSyncWrite();

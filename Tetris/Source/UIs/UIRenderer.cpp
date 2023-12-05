@@ -239,23 +239,10 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 		filepath += "font_consolas_32.xml";
 		bool success = consolas32.LoadFromXML(filepath);
 
-		// setting up the static text object with information
-		// keep in mind the position will always be the center of the text
-		scoreTextStatic = Text();
-		scoreTextStatic.SetText("SCORE");
-		scoreTextStatic.SetFont(&consolas32);
-		scoreTextStatic.SetPosition(-0.85f, 0.75f);
-		scoreTextStatic.SetScale(0.85f, 0.85f);
-		scoreTextStatic.SetRotation(0.0f);
-		scoreTextStatic.SetDepth(0.01f);
-		// update will create the vertices so they will be ready to use
-		// for static text this only needs to be done one time
-		scoreTextStatic.Update(screenWidth, screenHeight);
-
 		nextTextStatic = Text();
 		nextTextStatic.SetText("NEXT");
 		nextTextStatic.SetFont(&consolas32);
-		nextTextStatic.SetPosition(-0.85f, 0.45f);
+		nextTextStatic.SetPosition(-0.4f, 0.75f);
 		nextTextStatic.SetScale(0.85f, 0.85f);
 		nextTextStatic.SetRotation(0.0f);
 		nextTextStatic.SetDepth(0.01f);
@@ -264,11 +251,24 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 		bagTextStatic = Text();
 		bagTextStatic.SetText("BAG");
 		bagTextStatic.SetFont(&consolas32);
-		bagTextStatic.SetPosition(-0.85f, -0.05f);
+		bagTextStatic.SetPosition(0.4f, 0.75f);
 		bagTextStatic.SetScale(0.85f, 0.85f);
 		bagTextStatic.SetRotation(0.0f);
 		bagTextStatic.SetDepth(0.01f);
 		bagTextStatic.Update(screenWidth, screenHeight);
+
+		// setting up the static text object with information
+		// keep in mind the position will always be the center of the text
+		scoreTextStatic = Text();
+		scoreTextStatic.SetText("SCORE");
+		scoreTextStatic.SetFont(&consolas32);
+		scoreTextStatic.SetPosition(-0.4f, 0.2f);
+		scoreTextStatic.SetScale(0.85f, 0.85f);
+		scoreTextStatic.SetRotation(0.0f);
+		scoreTextStatic.SetDepth(0.01f);
+		// update will create the vertices so they will be ready to use
+		// for static text this only needs to be done one time
+		scoreTextStatic.Update(screenWidth, screenHeight);
 
 		// vertex buffer creation for the staticText
 		auto& staticVerts = scoreTextStatic.GetVertices();
@@ -281,7 +281,7 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 		scoreTextDynamic = Text();
 		scoreTextDynamic.SetText("0");
 		scoreTextDynamic.SetFont(&consolas32);
-		scoreTextDynamic.SetPosition(-0.85f, 0.65f);
+		scoreTextDynamic.SetPosition(-0.4f, 0.1f);
 		scoreTextDynamic.SetScale(0.75f, 0.75f);
 		scoreTextDynamic.SetRotation(0.0f);
 		scoreTextDynamic.SetDepth(0.01f);
