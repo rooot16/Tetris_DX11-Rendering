@@ -7,6 +7,7 @@
 #include "../Components/Physics.h"
 #include "D3d11RendererLogic.h"
 #include "LevelLogic.h"
+#include "../UIs/UIRenderer.h"
 
 // example space game (avoid name collisions)
 namespace ESG 
@@ -30,6 +31,7 @@ namespace ESG
 		
 		LevelLogic* levelLogic;
 		D3D11RendererLogic* rendererLogic;
+		UIRenderer* uiRendererLogic;
 
 		float deltaTime = 0;
 		std::chrono::steady_clock::time_point lastUpdate;
@@ -47,7 +49,8 @@ namespace ESG
 					GW::INPUT::GController _controllerInput,
 					GW::CORE::GEventGenerator _eventPusher,
 					LevelLogic* _leveLogic,
-					D3D11RendererLogic* _rendererLogic
+					D3D11RendererLogic* _rendererLogic,
+					ESG::UIRenderer* _uiRendererLogic
 					);
 		// control if the system is actively running
 		bool Activate(bool runSystem);

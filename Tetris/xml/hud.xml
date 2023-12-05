@@ -1,0 +1,5 @@
+﻿<hud name="test hud" width="800" height="600">
+	<element name="BG"			pos_x="-1.0" pos_y="1.0" scale_x="2.0" scale_y="2.0" rotation="0.0" depth="1.0" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureID ="1"/>
+	<element name="NextBox"			pos_x="-0.846" pos_y="0.34" scale_x="0.08" scale_y="0.14" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureID ="2"/>
+	<element name="NextBagBox"		pos_x="-0.846" pos_y="-0.5" scale_x="0.08" scale_y="0.5" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureID ="3"/>
+</hud>

@@ -21,6 +21,8 @@ file(
     ./flecs-3.1.4/flecs.c
 	./inifile-cpp-master/include/inicpp.h
 	./defaults.ini # get some syntax highlighting
+	./tinyxml2/tinyxml2.h
+	./tinyxml2/tinyxml2.cpp
 )
 # The FLECS library core is written in C. If it tries to use the C++ pre-compiled header it will not compile.
 set_source_files_properties(./flecs-3.1.4/flecs.c PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
