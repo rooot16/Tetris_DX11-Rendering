@@ -336,6 +336,27 @@ int Board::GetColumnCount() {
 	return columns;
 }
 
+std::string Board::GetHeldPieceType() {
+	switch (heldPiece.type) {
+	case Piece::I:
+		return "I";
+	case Piece::J:
+		return "J";
+	case Piece::L:
+		return "L";
+	case Piece::O:
+		return "O";
+	case Piece::S:
+		return "S";
+	case Piece::T:
+		return "T";
+	case Piece::Z:
+		return "Z";
+	default:
+		return "Defult";
+	}
+}
+
 //OBSOLETE DELETE WHEN DONE
 void Board::SetColumnColor() {
 	for (int i = 0; i < rows; i++) {

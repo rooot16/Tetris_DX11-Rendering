@@ -54,6 +54,8 @@ public:
 	int GetRowCount();
 	int GetColumnCount();
 
+	std::string GetHeldPieceType();
+
 	void SetColumnColor();
 
 	void CollideAudio();

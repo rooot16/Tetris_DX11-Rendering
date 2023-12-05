@@ -1,6 +1,6 @@
 #include "Piece.h"
 
-Piece::Piece(int type) : x(5), y(5), color({ 0,0,0 }), canHold(true) {
+Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true) {
 
 	switch (type) {
 	case Piece::O:
