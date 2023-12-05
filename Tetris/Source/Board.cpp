@@ -2,24 +2,22 @@
 #include "Application.h"
 
 void Board::Update() {
-	//set inactive tiles
-	for (int y = 0; y < rows; y++)
-		for (int x = 0; x < columns; x++)
-			if (!tiles[y][x].GetState())
-				tiles[y][x].SetColor({ 0,0,0 });
+	
+	for (int row = 0; row < rows; row++)
+		for (int column = 0; column < columns; column++)
+			if (!tiles[row][column].GetState())
+				tiles[row][column].SetColor({ 0,0,0 });
+
+	for (int column = 0; column < columns; column++) 
+		tiles[5][column].SetColor({ 0.3, 0.3, 0.3 });
 
 	for (int i = 0; i < 4; i++) {
 		int newX = piece.GetX() + piece.offsetsX[i];
 		int newY = piece.GetY() + piece.offsetsY[i];
 
-		if (newX >= 0 && newX < columns && newY >= 0 && newY < rows) {
+		if (newX >= 0 && newX < columns && newY >= 0 && newY < rows) 
 			tiles[newY][newX].SetColor(piece.GetColor());
-		}
 	}
-
-
-	//tiles[(piece.GetY())][(piece.GetX())].SetColor(piece.GetColor());
-
 
 	move.Play();
 
