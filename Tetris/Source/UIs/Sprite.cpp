@@ -70,7 +70,7 @@ GW::MATH2D::GRECTANGLE2F Sprite::GetScissorRect() const
 	return scissor_rect;
 }
 
-UINT Sprite::GetTextureIndex() const
+std::string Sprite::GetTextureIndex() const
 {
 	return texture_index;
 }
@@ -120,7 +120,7 @@ void Sprite::SetScissorRect(GW::MATH2D::GRECTANGLE2F rect)
 	scissor_rect = rect;
 }
 
-void Sprite::SetTextureIndex(UINT id)
+void Sprite::SetTextureIndex(std::string id)
 {
 	texture_index = id;
 }

@@ -145,39 +145,6 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 	}
 
 	{
-		// when loading a texture from disk to an interface object for directx 11
-		// we use this function call "CreateDDSTextureFromFile"
-		// this requires a wide string as a parameter for the file path
-		// the shaderResourceView is a directx 11 interface object that points to the texture information on the gpu
-
-		// an array to store all of the texture names
-		// this makes looping over and creating shader resource views easier
-		std::wstring texture_names[] =
-		{
-			//L"greendragon.dds",
-			//L"HUD_Sharp_backplate.dds",
-			//L"Health_left.dds",
-			//L"Health_right.dds",
-			//L"Mana_left.dds",
-			//L"Mana_right.dds",
-			//L"Stamina_backplate.dds",
-			//L"Stamina.dds",
-			//L"Center_top.dds",
-			L"BG.dds",
-			L"Box.dds",
-			L"Box.dds",
-			L"font_consolas_32.dds"
-		};
-
-		// loop used for creating shader resource views
-		for (size_t i = 0; i < ARRAYSIZE(texture_names); i++)
-		{
-			// create a wide string to store the file path and file name
-			std::wstring texturePath = LTEXTURES_PATH;
-			texturePath += texture_names[i];
-			// load texture from disk 
-			hr = DirectX::CreateDDSTextureFromFile(creator, texturePath.c_str(), nullptr, shaderResourceView[i].GetAddressOf());
-		}
 
 		// samplerStates are needed when using textures
 		// this is for filtering the texture
@@ -365,7 +332,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 						// update the constant buffer with the current sprite's data
 						con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
 						// set a texture (srv) and sampler to the pixel shader
-						con->PSSetShaderResources(0, 1, shaderResourceView[i].GetAddressOf());
+						con->PSSetShaderResources(0, 1, GetShaderResource(current.GetTextureIndex()));
 						con->PSSetSamplers(0, 1, samplerState.GetAddressOf());
 						// now we can draw
 						con->DrawIndexed(6, 0, 0);
@@ -379,7 +346,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 					// update the constant buffer data for the text
 					constantBufferData = UpdateTextConstantBufferData(scoreTextStatic);
 					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, shaderResourceView[TEXTURE_ID::FONT_CONSOLAS].GetAddressOf());
+					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
 					// update the constant buffer with the text's data
 					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
 					// draw the static text using the number of vertices
@@ -388,7 +355,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 					con->UpdateSubresource(vertexBufferStaticText.Get(), 0, nullptr, nextTextStatic.GetVertices().data(), 0, 0);
 					constantBufferData = UpdateTextConstantBufferData(nextTextStatic);
 					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, shaderResourceView[TEXTURE_ID::FONT_CONSOLAS].GetAddressOf());
+					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
 					// update the constant buffer with the text's data
 					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
 					// draw the static text using the number of vertices
@@ -397,7 +364,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 					con->UpdateSubresource(vertexBufferStaticText.Get(), 0, nullptr, bagTextStatic.GetVertices().data(), 0, 0);
 					constantBufferData = UpdateTextConstantBufferData(bagTextStatic);
 					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, shaderResourceView[TEXTURE_ID::FONT_CONSOLAS].GetAddressOf());
+					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
 					// update the constant buffer with the text's data
 					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
 					// draw the static text using the number of vertices
@@ -411,7 +378,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 					// update the constant buffer data for the text
 					constantBufferData = UpdateTextConstantBufferData(scoreTextDynamic);
 					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, shaderResourceView[TEXTURE_ID::FONT_CONSOLAS].GetAddressOf());
+					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
 					// update the constant buffer with the text's data
 					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
 					// draw the static text using the number of vertices
@@ -545,7 +512,7 @@ std::vector<Sprite>	ESG::UIRenderer::LoadHudFromXML(std::string filepath)
 		s_min.y = atof(current->FindAttribute("sr_y")->Value());
 		s_max.x = atof(current->FindAttribute("sr_w")->Value());
 		s_max.y = atof(current->FindAttribute("sr_h")->Value());
-		UINT tid = atoi(current->FindAttribute("textureID")->Value());
+		std::string tid = current->FindAttribute("textureName")->Value();
 
 		s.SetName(name);
 		s.SetScale(sx, sy);
@@ -583,4 +550,32 @@ ESG::UIRenderer::SPRITE_DATA ESG::UIRenderer::UpdateTextConstantBufferData(const
 	temp.rotation_depth.x = s.GetRotation();
 	temp.rotation_depth.y = s.GetDepth();
 	return temp;
+}
+
+ID3D11ShaderResourceView** ESG::UIRenderer::GetShaderResource(std::string spriteName)
+{
+	auto temp = shaderResourceView.find(spriteName);
+	if (temp == shaderResourceView.end())
+	{
+		std::wstring texturePath = LTEXTURES_PATH;
+
+		spriteName = spriteName + ".dds";
+		int size_needed = MultiByteToWideChar(CP_UTF8, 0, &spriteName[0], (int)spriteName.size(), NULL, 0);
+		std::wstring wstrTo(size_needed, 0);
+		MultiByteToWideChar(CP_UTF8, 0, &spriteName[0], (int)spriteName.size(), &wstrTo[0], size_needed);
+
+		texturePath += wstrTo;
+
+		HRESULT hr = E_NOTIMPL;
+		ID3D11Device* creator;
+		d3d.GetDevice((void**)&creator);
+		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> tempView;
+		hr = DirectX::CreateDDSTextureFromFile(creator, texturePath.c_str(), nullptr, tempView.GetAddressOf());
+		shaderResourceView[spriteName] = tempView;
+		return shaderResourceView[spriteName].GetAddressOf();
+	}
+	else
+	{
+		return shaderResourceView[spriteName].GetAddressOf();
+	}
 }

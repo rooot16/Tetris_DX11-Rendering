@@ -76,7 +76,7 @@ namespace ESG
 
 		// enumeration to easily index into an array of textures
 // mostly used for whoever is reading this can figure out which item is being indexed to
-		enum TEXTURE_ID { BG = 0, BOX, BAGBOX, FONT_CONSOLAS, COUNT };
+		//enum TEXTURE_ID { BG = 0, BOX, BAGBOX, FONT_CONSOLAS, COUNT };
 
 		// renaming vector<Sprite> to be HUD
 		// lazy programmers enjoy typing less
@@ -102,7 +102,7 @@ namespace ESG
 		Microsoft::WRL::ComPtr<ID3D11InputLayout>			vertexFormat;
 
 		// texuring related interface objects
-		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>	shaderResourceView[TEXTURE_ID::COUNT];
+		std::unordered_map<std::string, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>	shaderResourceView;
 		Microsoft::WRL::ComPtr<ID3D11SamplerState>			samplerState;
 
 		// blending related interface objects
@@ -152,6 +152,7 @@ namespace ESG
 		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
 		SPRITE_DATA UpdateSpriteConstantBufferData(const Sprite& s);
 		SPRITE_DATA UpdateTextConstantBufferData(const Text& s);
+		ID3D11ShaderResourceView** GetShaderResource(std::string spriteName);
 	public:
 		bool Rendering = true;//temporary public bool to disable rendering uis;
 		bool Init(std::shared_ptr<flecs::world> _game,
