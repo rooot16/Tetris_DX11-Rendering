@@ -33,7 +33,7 @@ bool Application::Init()
 bool Application::Run() 
 {
 	
-	float clr[] = { 10 / 255.0f, 130 / 255.0f, 200 / 255.0f, 1 };
+	float clr[] = { 0, 0, 0, 1 };
 	
 	while (+window.ProcessWindowEvents())
 	{
@@ -148,10 +148,11 @@ bool Application::InitEntities()
 bool Application::InitSystems()
  {
 	// connect systems to global ECS
+	uiRenderingSystem.Init(game, gameConfig, d3d11, window);
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
 	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 
-							gamePads, audioEngine, &levelSystem, &dxRenderingSystem) == false)
+							gamePads, audioEngine, &levelSystem, &dxRenderingSystem, &uiRenderingSystem) == false)
 		return false;
 	if (dxRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem) == false)
 		return false;

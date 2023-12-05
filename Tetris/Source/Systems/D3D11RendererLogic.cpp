@@ -251,10 +251,18 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
-	projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
-	projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+	//projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
+	//projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+	//projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+	//projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+	float multiplier = boardTest->GetColumnCount() > boardTest->GetRowCount() ?
+		(boardTest->GetColumnCount() + 2) * 2 / 84 :
+		(boardTest->GetRowCount() + 2) * 2 / 84;
+	projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
+	projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
 	projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
 	projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+
 
 	sun.NormalizeDirection();
 
@@ -450,12 +458,13 @@ void ESG::D3D11RendererLogic::InitializeGraphics()
 	shadowViewport.MaxDepth = 1.f;
 
 	ZeroMemory(&renderViewPort, sizeof(D3D11_VIEWPORT));
-	renderViewPort.Height = static_cast<float>(screenHeight);
-	renderViewPort.Width = static_cast<float>(screenWidth);
+	renderViewPort.Height = 0;
+	renderViewPort.Width = 0;
 	renderViewPort.TopLeftX = 0.0f;
 	renderViewPort.TopLeftY = 0.0f;
 	renderViewPort.MinDepth = 0.f;
 	renderViewPort.MaxDepth = 1.f;
+	UpdatePerspectiveRatio();
 	//---------------------------------------------------------------------------------------
 	InitializePipeline(creator);
 	// free temporary handle
@@ -771,6 +780,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		// run the rendering code just once!
 		// Copy data to this frame's buffer
 		PipelineHandles curHandles = GetCurrentPipelineHandles();
+	
 
 		DrawDynamicObjects(curHandles);
 
@@ -780,7 +790,6 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 
 		SetUpPipeline(curHandles);
 		//SetSkyBox(curHandles);
-
 		for (int i = 0; i < levelMeshInstances.size(); i++)
 		{
 			MeshInstanceData mesh = levelMeshInstances[i];
@@ -1080,11 +1089,32 @@ void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
 
-
 	window.GetClientWidth(screenWidth);
 	window.GetClientHeight(screenHeight);
-	renderViewPort.Width = screenWidth;
-	renderViewPort.Height = screenHeight;
+
+	float width = 0;
+	float height = 0;
+
+	if (screenWidth * 0.5625f <= screenHeight)
+	{
+		width = screenWidth;
+		height = screenWidth * 0.5625f;
+		renderViewPort.TopLeftX = 0;
+		renderViewPort.TopLeftY = (screenHeight - height) / 2;
+	}
+	else
+	{
+		height = screenHeight;
+		width = screenHeight * 1.778f;
+		renderViewPort.TopLeftX = (screenWidth - width) / 2;
+		renderViewPort.TopLeftY = 0;
+	}
+
+	renderViewPort.Height = height;
+	renderViewPort.Width = width;
+
+	//renderViewPort.Width = screenWidth;
+	//renderViewPort.Height = screenHeight;
 
 	if (isPerspective)
 	{
@@ -1092,8 +1122,18 @@ void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
 	}
 	else
 	{
-		sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
-		sceneData.projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+		//sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * ratio), 0, 0, 0 };
+		//sceneData.projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
+		//sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize), 0, 0, 0 };
+		//sceneData.projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * (9.0f / 16)), 0, 0 };
+		//sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+		//sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+
+		float multiplier = boardTest->GetColumnCount() > boardTest->GetRowCount() ?
+			(boardTest->GetColumnCount() + 2) * 2 / 84.0f :
+			(boardTest->GetRowCount() + 2) * 2 / 84.0f;
+		sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
+		sceneData.projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
 		sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
 		sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
 	}

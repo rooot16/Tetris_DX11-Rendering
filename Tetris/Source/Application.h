@@ -16,6 +16,7 @@
 #include "Systems/PhysicsLogic.h"
 #include "Systems/BulletLogic.h"
 #include "Systems/EnemyLogic.h"
+#include "UIs/UIRenderer.h"
 
 // Allocates and runs all sub-systems essential to operating the game
 class Application 
@@ -37,6 +38,7 @@ class Application
 	// specific ECS systems used to run the game
 	ESG::PlayerLogic playerSystem;
 	ESG::D3D11RendererLogic dxRenderingSystem;
+	ESG::UIRenderer uiRenderingSystem;
 	ESG::LevelLogic levelSystem;
 	ESG::PhysicsLogic physicsSystem;
 	ESG::BulletLogic bulletSystem;

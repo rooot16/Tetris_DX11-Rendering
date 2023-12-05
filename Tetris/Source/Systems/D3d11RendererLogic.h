@@ -122,7 +122,7 @@ namespace ESG
 		int cubeMapInstanceIndex = -1;
 		float zNear = 0.1;
 		float zFar = 256;
-		float orthogonalCamSize = 85;
+		float orthogonalCamSize = 150;
 		//-------------------------------------------
 
 		std::unordered_map<std::string, PrefabData> prefabs;

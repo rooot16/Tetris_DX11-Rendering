@@ -20,6 +20,7 @@
 #include "../flecs-3.1.4/flecs.h"
 // Library for processing .ini files
 #include "../inifile-cpp-master/include/inicpp.h"
+#include "../tinyxml2/tinyxml2.h"
 // used to compile shaders for Vulkan
 #include <d3dcompiler.h>	// required for compiling shaders on the fly, consider pre-compiling instead
 #pragma comment(lib, "d3dcompiler.lib") 
