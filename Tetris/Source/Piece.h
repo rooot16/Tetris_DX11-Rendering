@@ -3,11 +3,11 @@
 class Piece {
 private:
 
-	enum Type { O, T, I, L, J, S, Z, Default };
-	Type type;
 
 	int x;
 	int y;
+
+	bool canHold;
 
 	int floorKicks;
 
@@ -15,6 +15,8 @@ private:
 
 
 public:
+	enum Type { O, T, I, L, J, S, Z, Default };
+	Type type;
 
 	int offsetsX[4];
 	int offsetsY[4];
@@ -33,6 +35,9 @@ public:
 
 	void FloorKicked();
 	bool CanFloorKick();
+
+	void Held();
+	bool CanHold();
 
 	GW::MATH2D::GVECTOR3F GetColor();
 };

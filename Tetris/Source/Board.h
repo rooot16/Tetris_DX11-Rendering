@@ -15,6 +15,7 @@ private:
 	Bag bag;
 
 	Piece piece;
+	Piece heldPiece;
 	float fallSpeed;
 
 	GW::AUDIO::GAudio audioEngine;
@@ -41,6 +42,8 @@ public:
 
 	void ClearLines();
 	void PlacePiece();
+
+	void HoldPiece();
 
 	void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color);
 	void Board::SetTileColor(int row, int column, GW::MATH2D::GVECTOR3F color);

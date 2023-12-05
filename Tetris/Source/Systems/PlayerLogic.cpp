@@ -178,6 +178,10 @@ bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 				{
 					levelLogic->GetBoard()->RotatePieceCounterClockwise();
 				}
+				if(k_data.data == G_KEY_W)
+				{
+					levelLogic->GetBoard()->HoldPiece();
+				}
 
 				if (k_data.data == G_KEY_F3)
 				{

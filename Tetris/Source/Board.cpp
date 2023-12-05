@@ -39,6 +39,7 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	fallSpeed = 1.0f;
 
 	piece = Piece(bag.PullPiece());
+	heldPiece = Piece(7);
 
 	//audio initialization
 	audioEngine.Create();
@@ -103,7 +104,7 @@ bool Board::MovePieceDown(bool checkOnly) {
 	}
 	else {
 		CollideAudio();
-		PlacePiece();
+		//PlacePiece();
 	}
 
 	return moveable;
@@ -286,14 +287,11 @@ void Board::ClearLines() {
 
 		if (clear) {
 			linesCleared++;
-			for (int column = 0; column < columns; column++) {
-
+			for (int column = 0; column < columns; column++)
 				for (int rowsAbove = curRow; rowsAbove > 0; rowsAbove--) {
-
 					tiles[rowsAbove][column].SetColor(tiles[rowsAbove - 1][column].GetColor());
 					tiles[rowsAbove][column].SetState(tiles[rowsAbove - 1][column].GetState());
 				}
-			}
 		}
 	}
 
@@ -308,6 +306,20 @@ void Board::SetTileColor(int index, GW::MATH2D::GVECTOR3F color) {
 
 void Board::SetTileColor(int row, int column, GW::MATH2D::GVECTOR3F color) {
 	GetTile(row, column).SetColor(color);
+}
+
+void Board::HoldPiece() {
+	if (heldPiece.type == Piece::Default) {
+		heldPiece = piece;
+		piece = Piece(bag.PullPiece());
+	}
+	else if (heldPiece.type != Piece::Default && piece.CanHold()) {
+		piece.Held();
+		std::swap(heldPiece, piece);
+		piece.SetX(5);
+		piece.SetY(5);
+	}
+	Update();
 }
 
 void Board::SetTileState(int index, bool state) {

@@ -1,6 +1,6 @@
 #include "Piece.h"
 
-Piece::Piece(int type) : x(5), y(5), color({ 0,0,0 }) {
+Piece::Piece(int type) : x(5), y(5), color({ 0,0,0 }), canHold(true) {
 
 	switch (type) {
 	case Piece::O:
@@ -214,6 +214,14 @@ bool Piece::CanFloorKick() {
 		return true;
 	else
 		return false;
+}
+
+void Piece::Held() {
+	canHold = false;
+}
+
+bool Piece::CanHold() {
+	return canHold;
 }
 
 GW::MATH2D::GVECTOR3F Piece::GetColor() {
