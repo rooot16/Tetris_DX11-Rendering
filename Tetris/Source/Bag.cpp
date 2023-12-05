@@ -4,17 +4,17 @@ Bag::Bag() : pieceIndex(0) {
 
 	std::srand((unsigned)(std::time(nullptr)));
 
-	for (int i = 0; i < 7; i++) 
+	for (int i = 0; i < 7; i++)
 		pieceBag[i] = i;
-	
+
 	for (int i = 0; i < 7; i++) {
 		int j = std::rand() % (i + 1);
 		std::swap(pieceBag[i], pieceBag[j]);
 	}
 
-	for (int i = 7; i < 14; i++) 
+	for (int i = 7; i < 14; i++)
 		pieceBag[i] = i - 7;
-	
+
 	ShuffleBag();
 
 }
@@ -48,18 +48,25 @@ std::string* Bag::GetPieces() {
 		switch (pieceBag[i]) {
 		case 0:
 			result[i] = "I";
+			break;
 		case 1:
 			result[i] = "J";
+			break;
 		case 2:
 			result[i] = "L";
+			break;
 		case 3:
 			result[i] = "O";
+			break;
 		case 4:
 			result[i] = "S";
+			break;
 		case 5:
 			result[i] = "T";
+			break;
 		case 6:
 			result[i] = "Z";
+			break;
 		default:
 			result[i] = "Default";
 		}
