@@ -641,7 +641,7 @@ void ESG::D3D11RendererLogic::CreateVertexInputLayout(ID3D11Device* creator, Mic
 
 bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUCH SENSE NOW
 {
-	std::weak_ptr<const GameConfig> gameConfig;
+	//std::weak_ptr<const GameConfig> gameConfig;
 	GW::AUDIO::GAudio audioEngine;
 	// create a unique entity for the renderer (just a Tag)
 	// this only exists to ensure we can create systems that will run only once per frame. 
@@ -664,6 +664,20 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		auto now = std::chrono::steady_clock::now();
 		deltaTime = std::chrono::duration_cast<std::chrono::microseconds>(now - lastUpdate).count() / 1000000.0f;
 		lastUpdate = now;
+
+		frameElapsed++;
+		frameTimer += deltaTime;
+		if (frameTimer > 1.0f)
+		{
+			fps = frameElapsed / frameTimer;
+			frameTimer = 0;
+			frameElapsed = 0;
+
+			std::string s = gameConfig.lock()->at("Window").at("title").as<std::string>();
+			s = s.append(" | FPS: ");
+			s = s.append(std::to_string(fps));
+			window.SetWindowName(s.c_str());
+		}
 
 		if (GetAsyncKeyState(VK_F1) && inputTimer > 0.2f)
 		{

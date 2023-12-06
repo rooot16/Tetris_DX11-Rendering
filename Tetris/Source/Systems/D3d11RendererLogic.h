@@ -134,6 +134,10 @@ namespace ESG
 		float deltaTime = 0;
 		std::chrono::steady_clock::time_point lastUpdate;
 
+		int frameElapsed = 0;
+		float frameTimer = 0;
+		int fps = 0;
+
 		//-------------------------------------------
 		Board* boardTest;
 
