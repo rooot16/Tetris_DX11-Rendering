@@ -1,15 +1,17 @@
 #include "UIRenderer.h"
 
+
 bool ESG::UIRenderer::Init(std::shared_ptr<flecs::world> _game,
 	std::weak_ptr<const GameConfig> _gameConfig,
 	GW::GRAPHICS::GDirectX11Surface _d3d,
-	GW::SYSTEM::GWindow _window
-)
+	GW::SYSTEM::GWindow _window,
+	LevelLogic* _levelLogic
+)	
 {
 	// save a handle to the ECS & game settings
 	game = _game;
+	levelLogic = _levelLogic;
 	gameConfig = _gameConfig;
-
 	InitializeVars(_window, _d3d);
 	viewport = { 0.0f, 0.0f, 0, 0, 0.0f, 1.0f };
 	SetupDrawcalls();
@@ -442,14 +444,15 @@ void ESG::UIRenderer::Update()
 
 
 	float tempScore = std::stof(scoreTextDynamic.GetText());
-	if (GetAsyncKeyState(VK_LEFT))
-	{
-		tempScore = tempScore - 1 < 0 ? 0 : tempScore - 1;
-	}
-	if (GetAsyncKeyState(VK_RIGHT))
-	{
-		tempScore++;
-	}
+	//if (GetAsyncKeyState(VK_LEFT))
+	//{
+	//	tempScore = tempScore - 1 < 0 ? 0 : tempScore - 1;
+	//}
+	//if (GetAsyncKeyState(VK_RIGHT))
+	//{
+	//	tempScore++;
+	//}
+	tempScore = levelLogic->GetBoard()->score.value;
 
 	// update the viewport for the render target
 	//viewport = { 0.0f, 0.0f, (float)screenWidth, (float)screenHeight, 0.0f, 1.0f };

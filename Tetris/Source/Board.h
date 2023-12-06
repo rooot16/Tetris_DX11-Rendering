@@ -2,6 +2,7 @@
 #include "Tile.h"
 #include "Piece.h"
 #include "Bag.h"
+#include "Score.h"
 
 class Board {
 private:
@@ -27,6 +28,7 @@ public:
 	Board(int sizeX, int sizeY);
 	~Board();
 
+	Score score;
 	Tile& GetTile(int row, int column);
 	Tile& GetTile(int index);
 
