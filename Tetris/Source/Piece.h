@@ -4,7 +4,6 @@
 class Piece {
 private:
 
-	std::shared_ptr<GameConfig> gameConfig;
 
 	int x;
 	int y;
@@ -19,6 +18,7 @@ private:
 public:
 	enum Type { O, T, I, L, J, S, Z, Default };
 	Type type;
+	std::shared_ptr<GameConfig> gameConfig;
 
 	int rotation;
 

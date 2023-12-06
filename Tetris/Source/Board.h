@@ -11,6 +11,11 @@ private:
 	int columns;
 	int size;
 
+	bool timerStarted;
+	int piecePlaceDelay;
+	std::chrono::time_point<std::chrono::steady_clock> startTime;
+	std::chrono::time_point<std::chrono::steady_clock> endTime;
+
 	Bag bag;
 
 	Piece piece;

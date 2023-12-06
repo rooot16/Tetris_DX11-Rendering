@@ -25,7 +25,7 @@ void Board::Update() {
 
 }
 
-Board::Board(int rows, int columns) : rows(rows), columns(columns) {
+Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1), timerStarted(false) {
 
 	tiles = new Tile * [rows];
 	for (int i = 0; i < rows; ++i)
@@ -46,9 +46,6 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	collide.Create("../SoundFX/Collide.wav", audioEngine, .075f);
 	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
 
-	/*std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
-	x = (*readCfg).at("Board").at("col").as<int>();
-	y = (*readCfg).at("Board").at("row").as<int>();*/
 	score = {};
 
 	Update();
@@ -104,7 +101,7 @@ bool Board::MovePieceDown(bool checkOnly) {
 	}
 	else {
 		CollideAudio();
-		//TryPlacePiece();
+		TryPlacePiece();
 	}
 
 	return moveable;
@@ -117,7 +114,7 @@ bool Board::MovePieceLeft(bool checkOnly) {
 		int newX = piece.GetX() + piece.offsetsX[i] - 1;
 		int newY = piece.GetY() + piece.offsetsY[i];
 
-		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows) {
 			if (tiles[newY][newX].GetState())
 				moveable = false;
 		}
@@ -143,7 +140,7 @@ bool Board::MovePieceRight(bool checkOnly) {
 		int newX = piece.GetX() + piece.offsetsX[i] + 1;
 		int newY = piece.GetY() + piece.offsetsY[i];
 
-		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows) {
 			if (tiles[newY][newX].GetState())
 				moveable = false;
 		}
@@ -162,7 +159,7 @@ bool Board::MovePieceRight(bool checkOnly) {
 	return moveable;
 }
 
-//TODO: Wall kicks and Floor kicks
+//TODO: Floor kicks
 void Board::RotatePieceClockwise() {
 
 	if (piece.type == Piece::O)
@@ -239,8 +236,6 @@ void Board::RotatePieceClockwise() {
 			break;
 		}
 	}
-
-
 
 	if (piece.type != Piece::I)
 		for (int i = 0; i < 4; i++) {
@@ -407,10 +402,21 @@ void Board::RotatePieceCounterClockwise() {
 }
 
 void Board::TryPlacePiece() {
-	PlacePiece();
+	if (!timerStarted) {
+		startTime = std::chrono::steady_clock::now();
+		timerStarted = true;
+	}
+	else {
+		auto elapsedTime = std::chrono::steady_clock::now() - startTime;
+		if (elapsedTime >= std::chrono::seconds(piecePlaceDelay)) {
+			PlacePiece();
+		}
+	}
 }
 
 void Board::PlacePiece() {
+
+	timerStarted = false;
 
 	for (int i = 0; i < 4; i++) {
 		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetColor(piece.GetColor());
@@ -425,7 +431,7 @@ void Board::PlacePiece() {
 }
 
 void Board::HardDrop() {
-	while (MovePieceDown(true)) 
+	while (MovePieceDown(true))
 		MovePieceDown();
 	PlacePiece();
 }
@@ -450,7 +456,7 @@ void Board::ClearLines() {
 		}
 	}
 	//TODO: score stuff here
-	score.AddScore(linesCleared);	
+	score.AddScore(linesCleared);
 	Update();
 }
 
@@ -470,8 +476,8 @@ void Board::HoldPiece() {
 	else if (heldPiece.type != Piece::Default && piece.CanHold()) {
 		piece.Held();
 		std::swap(heldPiece, piece);
-		piece.SetX(5);
-		piece.SetY(5);
+		piece.SetX((piece.gameConfig->at("Board").at("col").as<float>() / 2));
+		piece.SetY(2);
 	}
 	Update();
 }
