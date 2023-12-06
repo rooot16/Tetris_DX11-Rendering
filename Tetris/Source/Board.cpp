@@ -45,10 +45,10 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	collide.Create("../SoundFX/Collide.wav", audioEngine, .075f);
 	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
 
-	/*std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
-	x = (*readCfg).at("Board").at("col").as<int>();
-	y = (*readCfg).at("Board").at("row").as<int>();*/
 
+	
+
+	
 
 	Update();
 
@@ -103,7 +103,7 @@ bool Board::MovePieceDown(bool checkOnly) {
 	}
 	else {
 		CollideAudio();
-		//PlacePiece();
+		//TryPlacePiece();
 	}
 
 	return moveable;
@@ -405,6 +405,10 @@ void Board::RotatePieceCounterClockwise() {
 
 }
 
+void Board::TryPlacePiece() {
+	PlacePiece();
+}
+
 void Board::PlacePiece() {
 
 	for (int i = 0; i < 4; i++) {
@@ -417,6 +421,12 @@ void Board::PlacePiece() {
 	ClearLines();
 
 	Update();
+}
+
+void Board::HardDrop() {
+	while (MovePieceDown(true)) 
+		MovePieceDown();
+	PlacePiece();
 }
 
 void Board::ClearLines() {

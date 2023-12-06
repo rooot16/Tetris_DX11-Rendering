@@ -1,8 +1,10 @@
 #pragma once
+#include "GameConfig.h"
 
 class Piece {
 private:
 
+	std::shared_ptr<GameConfig> gameConfig;
 
 	int x;
 	int y;

@@ -1,6 +1,6 @@
 #include "Piece.h"
 
-Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
+Piece::Piece(int type) : y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 
 	switch (type) {
 	case Piece::O:
@@ -164,10 +164,11 @@ Piece::Piece(int type) : x(4), y(2), color({ 0,0,0 }), canHold(true), rotation(0
 		break;
 	}
 
+	gameConfig = std::make_shared<GameConfig>();
+	float columns = gameConfig->at("Board").at("col").as<float>();
+	float rows = gameConfig->at("Board").at("row").as<float>();
 
-	/*std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
-	x = (*readCfg).at("Board").at("col").as<int>();
-	y = (*readCfg).at("Board").at("row").as<int>();*/
+	x = columns / 2;
 }
 
 //TODO: Set staring pos to top middle

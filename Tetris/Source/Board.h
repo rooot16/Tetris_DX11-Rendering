@@ -2,10 +2,8 @@
 #include "Tile.h"
 #include "Piece.h"
 #include "Bag.h"
-#include "GameConfig.h"
 
 class Board {
-	std::shared_ptr<GameConfig> gameConfig;
 private:
 	Tile** tiles;
 	int rows;
@@ -30,7 +28,7 @@ public:
 	~Board();
 
 	Tile& GetTile(int row, int column);
-	Tile& GetTile(int index);  
+	Tile& GetTile(int index);
 
 	bool MovePieceUp(bool checkOnly = false);
 	bool MovePieceDown(bool checkOnly = false);
@@ -41,7 +39,10 @@ public:
 	void RotatePieceCounterClockwise();
 
 	void ClearLines();
+
+	void TryPlacePiece();
 	void PlacePiece();
+	void HardDrop();
 
 	void HoldPiece();
 

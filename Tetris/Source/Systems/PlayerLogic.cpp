@@ -175,7 +175,7 @@ bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 				}
 				if (k_data.data == G_KEY_SPACE)
 				{
-					levelLogic->GetBoard()->PlacePiece();
+					levelLogic->GetBoard()->HardDrop();
 				}
 
 				if (k_data.data == G_KEY_E)
