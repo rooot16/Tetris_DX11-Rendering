@@ -148,7 +148,7 @@ bool Application::InitEntities()
 bool Application::InitSystems()
  {
 	// connect systems to global ECS
-	uiRenderingSystem.Init(game, gameConfig, d3d11, window);
+	uiRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem);
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
 	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 

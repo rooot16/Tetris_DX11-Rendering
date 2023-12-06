@@ -1,5 +1,6 @@
 #include "Board.h"
 #include "Application.h"
+#include "UIs/UIRenderer.h"
 
 void Board::Update() {
 
@@ -48,7 +49,7 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns) {
 	/*std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
 	x = (*readCfg).at("Board").at("col").as<int>();
 	y = (*readCfg).at("Board").at("row").as<int>();*/
-
+	score = {};
 
 	Update();
 
@@ -430,17 +431,16 @@ void Board::ClearLines() {
 				clear = false;
 
 		if (clear) {
-			linesCleared++;
 			for (int column = 0; column < columns; column++)
 				for (int rowsAbove = curRow; rowsAbove > 0; rowsAbove--) {
 					tiles[rowsAbove][column].SetColor(tiles[rowsAbove - 1][column].GetColor());
 					tiles[rowsAbove][column].SetState(tiles[rowsAbove - 1][column].GetState());
 				}
+			linesCleared++;
 		}
 	}
-
 	//TODO: score stuff here
-
+	score.AddScore(linesCleared);	
 	Update();
 }
 

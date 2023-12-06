@@ -8,6 +8,7 @@
 #include "../GameConfig.h"
 #include "sprite.h"
 #include "font.h"
+#include "../Systems/LevelLogic.h"
 #define TEXTURES_PATH "../Textures/"
 #define LTEXTURES_PATH L"../Textures/"
 #define XML_PATH "../xml/"
@@ -148,7 +149,7 @@ namespace ESG
 		flecs::system updateDraw;
 		flecs::system completeDraw;
 
-
+		LevelLogic* levelLogic;
 		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
 		SPRITE_DATA UpdateSpriteConstantBufferData(const Sprite& s);
 		SPRITE_DATA UpdateTextConstantBufferData(const Text& s);
@@ -158,7 +159,8 @@ namespace ESG
 		bool Init(std::shared_ptr<flecs::world> _game,
 			std::weak_ptr<const GameConfig> _gameConfig,
 			GW::GRAPHICS::GDirectX11Surface _d3d,
-			GW::SYSTEM::GWindow _window
+			GW::SYSTEM::GWindow _window,
+			LevelLogic* _levelLogic
 		);
 
 		void InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d);
@@ -168,5 +170,4 @@ namespace ESG
 		void Update();
 	};
 }
-
 #endif
