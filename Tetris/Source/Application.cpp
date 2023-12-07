@@ -76,6 +76,7 @@ bool Application::Shutdown()
 		return false;
 	if (enemySystem.Shutdown() == false)
 		return false;
+	hudSystem.Shutdown();
 
 	return true;
 }
@@ -150,7 +151,7 @@ bool Application::InitSystems()
  {
 	// connect systems to global ECS
 	uiRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem);
-	hudSystem.Init(game, &levelSystem);
+	hudSystem.Init(game, &levelSystem, immediateInput, bufferedInput, gamePads);
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
 	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 

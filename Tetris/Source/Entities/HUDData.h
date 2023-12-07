@@ -16,17 +16,22 @@ namespace ESG
 	private:
 
 		HUD gameHUD;
+		HUD pauseHUD;
 
 		// font object used for rendering text
-		Font												consolas32;
-
-		Text												scoreTextStatic;
-		Text												nextTextStatic;
-		Text												bagTextStatic;
-		Text												scoreTextDynamic;
+		Font consolas32;
+			 
+		Text scoreTextStatic;
+		Text nextTextStatic;
+		Text bagTextStatic;
+		Text scoreTextDynamic;
+			 
+		Text resumeTextStatic;
+		Text mainMenuTextStatic;
 
 		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
 		void LoadGameHUD();
+		void LoadPauseHUD();
 
 		int screenWidth, screenHeight;
 	public:

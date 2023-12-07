@@ -198,7 +198,11 @@ void ESG::UIRenderer::SetupDrawcalls()
 	updateDraw = game->system<HUD>().kind(flecs::OnUpdate)
 		.each([this](flecs::entity e, HUD& hud)
 			{
-				HUDS.push_back(hud);
+				if (e.has<Show>())
+				{
+					HUDS.push_back(hud);
+				}
+				
 			});
 	completeDraw = game->system<UISystem>().kind(flecs::PostFrame)
 		.each([this](flecs::entity e, UISystem& s)
@@ -243,10 +247,10 @@ void ESG::UIRenderer::SetupDrawcalls()
 					// loop through all of the hud items and draw each one
 					for (size_t i = 0; i < HUDS.size(); i++)
 					{
-						if (!HUDS[i].show)
+						/*if (!HUDS[i].show)
 						{
 							continue;
-						}
+						}*/
 						ID3D11Buffer* const buffs[] = { vertexBuffer.Get() };
 						con->IASetVertexBuffers(0, ARRAYSIZE(buffs), buffs, strides, offsets);
 						for (auto sprite : HUDS[i].sprites)
