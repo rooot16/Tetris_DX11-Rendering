@@ -37,7 +37,7 @@ void Board::Update() {
 }
 
 Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1),
-timerStarted(false), totalLinesCleared(0), level(0), gameLost(false) {
+timerStarted(false), totalLinesCleared(0), level(0), gameLost(false), gravity(0.8) {
 
 	tiles = new Tile * [rows];
 	for (int i = 0; i < rows; ++i)
@@ -617,6 +617,3 @@ void Board::SetColumnColor() {
 void Board::CollideAudio() {
 	collide.Play();
 }
-
-
-
