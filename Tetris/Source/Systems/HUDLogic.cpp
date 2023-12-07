@@ -40,6 +40,25 @@ void ESG::HUDLogic::Init(
 				{
 					hud.sprites["NextPiece"].SetTextureIndex(levelLogic->GetBoard()->GetHeldPieceType());
 					hud.dynamicTexts["SCORE"].SetText(std::to_string((int)round(levelLogic->GetBoard()->score.value)));
+
+					//std::vector<std::string> pieces;
+					//int n = sizeof(levelLogic->GetBoard()->GetBagPieces()) / sizeof(std::string);
+					//std::copy(levelLogic->GetBoard()->GetBagPieces(), levelLogic->GetBoard()->GetBagPieces() + n, std::back_inserter(pieces));
+
+					//for (int i = 0; i < pieces.size(); i++)
+					//{
+
+					//}
+					std::string* temp = levelLogic->GetBoard()->GetBagPieces();
+					hud.sprites["NextPiece0"].SetTextureIndex(temp[0]);
+					hud.sprites["NextPiece1"].SetTextureIndex(temp[1]);
+					hud.sprites["NextPiece2"].SetTextureIndex(temp[2]);
+					hud.sprites["NextPiece3"].SetTextureIndex(temp[3]);
+					hud.sprites["NextPiece4"].SetTextureIndex(temp[4]);
+					hud.sprites["NextPiece5"].SetTextureIndex(temp[5]);
+					hud.sprites["NextPiece6"].SetTextureIndex(temp[6]);
+
+					delete[] temp;
 				}
 				if (std::strcmp(hud.name.c_str(), "PauseHUD") == 0)
 				{

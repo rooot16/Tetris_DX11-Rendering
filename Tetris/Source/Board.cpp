@@ -19,7 +19,9 @@ void Board::Update() {
 
 		if (!tiles[newY][newX].GetState())
 			tiles[newY][newX].SetColor({ 0.3, 0.3, 0.3 });
-		//else GAME LOSE
+		else {
+			gameLost = true;
+		}
 	}
 
 	for (int i = 0; i < 4; i++) {
@@ -34,7 +36,8 @@ void Board::Update() {
 
 }
 
-Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1), timerStarted(false), totalLinesCleared(0), level(0) {
+Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1),
+timerStarted(false), totalLinesCleared(0), level(0), gameLost(false) {
 
 	tiles = new Tile * [rows];
 	for (int i = 0; i < rows; ++i)
@@ -495,6 +498,30 @@ void Board::ClearLines() {
 		break;
 	case 7:
 		gravity = 0.216;
+		break;
+	case 8:
+		gravity = 0.13;
+		break;
+	case 9:
+		gravity = 0.1;
+		break;
+	case 10:
+	case 11:
+	case 12:
+		gravity = 0.083;
+		break;
+	case 13:
+	case 14:
+	case 15:
+		gravity = 0.06;
+		break;
+	case 16:
+	case 17:
+	case 18:
+		gravity = 0.05;
+		break;
+	case 19:
+	case 20:
 	default:
 		gravity = 0.03;
 		break;
@@ -547,6 +574,10 @@ int Board::GetColumnCount() {
 
 float Board::GetGravity() {
 	return gravity;
+}
+
+bool Board::GetGameLost() {
+	return gameLost;
 }
 
 std::string Board::GetHeldPieceType() {

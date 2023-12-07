@@ -3,4 +3,12 @@
 	<element name="NextBox"			pos_x="-0.4" pos_y="0.6" scale_x="0.08" scale_y="0.14" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName ="Box"/>
 	<element name="NextBagBox"		pos_x="0.4" pos_y="0.25" scale_x="0.08" scale_y="0.5" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName ="Box"/>
 	<element name="NextPiece"		pos_x="-0.4" pos_y="0.6" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+
+	<element name="NextPiece0"		pos_x="0.4" pos_y="0.6" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+	<element name="NextPiece1"		pos_x="0.4" pos_y="0.4" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+	<element name="NextPiece2"		pos_x="0.4" pos_y="0.2" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+	<element name="NextPiece3"		pos_x="0.4" pos_y="0.0" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+	<element name="NextPiece4"		pos_x="0.4" pos_y="-0.2" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+	<element name="NextPiece5"		pos_x="0.4" pos_y="-0.4" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
+	<element name="NextPiece6"		pos_x="0.4" pos_y="-0.6" scale_x="0.15" scale_y="0.266" rotation="0.0" depth="0.02" sr_x="0"	  sr_y="0"	 sr_w="800" sr_h="600" textureName =""/>
 </hud>

@@ -256,6 +256,10 @@ void ESG::UIRenderer::SetupDrawcalls()
 						for (auto sprite : HUDS[i].sprites)
 						{
 							Sprite current = sprite.second;
+							if (current.GetTextureIndex().length() == 0)
+							{
+								continue;
+							}
 							constantBufferData = UpdateSpriteConstantBufferData(current);
 							// set the sprite's scissor rect
 							auto scissor = current.GetScissorRect();
