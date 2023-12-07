@@ -49,7 +49,7 @@ std::string* Bag::GetPieces() {
 	std::string* result = new std::string[7];
 
 	for (int i = 0; i < 7; i++) {
-		switch (pieceBag[i]) {
+		switch (pieceBag[pieceIndex + i]) {
 		case 0:
 			result[i] = "I";
 			break;
