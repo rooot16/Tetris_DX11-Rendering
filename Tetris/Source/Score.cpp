@@ -1,9 +1,6 @@
 #include "Score.h"
 
-Score::Score()
-{
-
-}
+Score::Score() {}
 
 
 float Score::AddScore(int linesCleared)

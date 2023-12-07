@@ -53,8 +53,12 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDe
 
 	//audio initialization
 	audioEngine.Create();
-	collide.Create("../SoundFX/Collide.wav", audioEngine, .075f);
+	rotate.Create("../SoundFX/Rotation.wav", audioEngine, .075f);
+	collide.Create("../SoundFX/BlockPlaced.wav", audioEngine, 1);
 	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
+	clear.Create("../SoundFX/LineClear.wav", audioEngine, .25f);
+	bagging.Create("../SoundFX/Bagging.wav", audioEngine, .15f);
+
 
 	score = {};
 
@@ -92,8 +96,6 @@ bool Board::MovePieceUp(bool checkOnly) {
 		curPiece.SetY(curPiece.GetY() - 1);
 		Update();
 	}
-	else
-		CollideAudio();
 
 	return moveable;
 }
@@ -110,7 +112,7 @@ bool Board::MovePieceDown(bool checkOnly) {
 		Update();
 	}
 	else {
-		CollideAudio();
+		collide.Play();
 		TryPlacePiece();
 	}
 
@@ -137,8 +139,6 @@ bool Board::MovePieceLeft(bool checkOnly) {
 		curPiece.SetX(curPiece.GetX() - 1);
 		Update();
 	}
-	else
-		CollideAudio();
 
 	return moveable;
 }
@@ -163,8 +163,6 @@ bool Board::MovePieceRight(bool checkOnly) {
 		curPiece.SetX(curPiece.GetX() + 1);
 		Update();
 	}
-	else
-		CollideAudio();
 
 	return moveable;
 }
@@ -284,6 +282,7 @@ void Board::RotatePieceClockwise() {
 	if (needsWallKick)
 		curPiece = copyPiece;
 
+	rotate.Play();
 	Update();
 
 }
@@ -442,6 +441,7 @@ void Board::PlacePiece() {
 }
 
 void Board::HardDrop() {
+	collide.Play();
 	while (MovePieceDown(true))
 		MovePieceDown();
 	PlacePiece();
@@ -468,7 +468,7 @@ void Board::ClearLines() {
 	}
 	//TODO: score stuff here
 	score.AddScore(linesCleared);
-	totalLinesCleared += linesCleared;
+	Update();
 	level = std::floor(totalLinesCleared / 10);
 
 	switch (level) {
@@ -499,7 +499,10 @@ void Board::ClearLines() {
 		gravity = 0.03;
 		break;
 	}
-
+	if (linesCleared > 0)
+	{
+		clear.Play();
+	}
 	Update();
 }
 
@@ -522,6 +525,7 @@ void Board::HoldPiece() {
 		curPiece.SetX((curPiece.gameConfig->at("Board").at("col").as<float>() / 2) - 1);
 		curPiece.SetY(2);
 	}
+	bagging.Play();
 	Update();
 }
 
@@ -581,10 +585,6 @@ void Board::SetColumnColor() {
 		GetTile(i, 5).SetColor({ 1,1,1 });
 		GetTile(i, 5).SetState(true);
 	}
-}
-
-void Board::CollideAudio() {
-	collide.Play();
 }
 
 

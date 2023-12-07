@@ -30,6 +30,10 @@ private:
 	GW::AUDIO::GAudio audioEngine;
 	GW::AUDIO::GSound move;
 	GW::AUDIO::GSound collide;
+	GW::AUDIO::GSound rotate;
+	GW::AUDIO::GSound clear;
+	GW::AUDIO::GSound bagging;
+
 
 	void Update();
 
