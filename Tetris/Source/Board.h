@@ -11,6 +11,9 @@ private:
 	int columns;
 	int size;
 
+	int gravity;
+	int level;
+
 	bool timerStarted;
 	int piecePlaceDelay;
 	std::chrono::time_point<std::chrono::steady_clock> startTime;
@@ -18,8 +21,9 @@ private:
 
 	Bag bag;
 
-	Piece piece;
+	Piece curPiece;
 	Piece heldPiece;
+	Piece nextPiece;
 	float fallSpeed;
 
 	GW::AUDIO::GAudio audioEngine;
@@ -63,6 +67,7 @@ public:
 	int GetColumnCount();
 
 	std::string GetHeldPieceType();
+	std::string* GetBagPieces();
 
 	void SetColumnColor();
 

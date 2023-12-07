@@ -65,26 +65,6 @@ Piece::Piece(int type) : y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 
 	case Piece::L:
 		this->type = Type::L;
-		color = { 0, 0, 1 };
-
-		offsetsX[0] = 0;
-		offsetsY[0] = 0;
-
-		offsetsX[1] = 0;
-		offsetsY[1] = 1;
-
-		offsetsX[2] = 0;
-		offsetsY[2] = -1;
-
-		offsetsX[3] = -1;
-		offsetsY[3] = 1;
-
-		floorKicks = 2;
-
-		break;
-
-	case Piece::J:
-		this->type = Type::J;
 		color = { 1, 0.6, 0 };
 
 		offsetsX[0] = 0;
@@ -103,28 +83,28 @@ Piece::Piece(int type) : y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 
 		break;
 
-	case Piece::S:
-		this->type = Type::S;
-		color = { 1, 0, 0 };
+	case Piece::J:
+		this->type = Type::J;
+		color = { 0, 0, 1 };
 
 		offsetsX[0] = 0;
 		offsetsY[0] = 0;
 
-		offsetsX[1] = -1;
-		offsetsY[1] = 0;
+		offsetsX[1] = 0;
+		offsetsY[1] = 1;
 
 		offsetsX[2] = 0;
-		offsetsY[2] = 1;
+		offsetsY[2] = -1;
 
-		offsetsX[3] = 1;
+		offsetsX[3] = -1;
 		offsetsY[3] = 1;
 
 		floorKicks = 2;
 
 		break;
 
-	case Piece::Z:
-		this->type = Type::Z;
+	case Piece::S:
+		this->type = Type::S;
 		color = { 0, 1, 0 };
 
 		offsetsX[0] = 0;
@@ -138,6 +118,27 @@ Piece::Piece(int type) : y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 
 		offsetsX[3] = 1;
 		offsetsY[3] = 0;
+
+		floorKicks = 2;
+
+		break;
+
+	case Piece::Z:
+		this->type = Type::Z;
+		color = { 1, 0, 0 };
+
+		offsetsX[0] = 0;
+		offsetsY[0] = 0;
+
+		offsetsX[1] = -1;
+		offsetsY[1] = 0;
+
+		offsetsX[2] = 0;
+		offsetsY[2] = 1;
+
+		offsetsX[3] = 1;
+		offsetsY[3] = 1;
+		
 
 		floorKicks = 2;
 
@@ -166,9 +167,8 @@ Piece::Piece(int type) : y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 
 	gameConfig = std::make_shared<GameConfig>();
 	float columns = gameConfig->at("Board").at("col").as<float>();
-	float rows = gameConfig->at("Board").at("row").as<float>();
 
-	x = columns / 2;
+	x = (columns / 2) - 1;
 }
 
 //TODO: Set staring pos to top middle

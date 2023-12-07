@@ -41,6 +41,10 @@ int Bag::PullPiece() {
 	return piece;
 }
 
+int Bag::GetNextPiece() {
+	return pieceBag[pieceIndex];
+}
+
 std::string* Bag::GetPieces() {
 	std::string result[7];
 

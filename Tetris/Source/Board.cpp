@@ -14,11 +14,20 @@ void Board::Update() {
 			tiles[5][column].SetColor({ 0.3, 0.3, 0.3 });
 
 	for (int i = 0; i < 4; i++) {
-		int newX = piece.GetX() + piece.offsetsX[i];
-		int newY = piece.GetY() + piece.offsetsY[i];
+		int newX = nextPiece.GetX() + nextPiece.offsetsX[i];
+		int newY = nextPiece.GetY() + nextPiece.offsetsY[i];
+
+		if (!tiles[newY][newX].GetState())
+			tiles[newY][newX].SetColor({ 0.3, 0.3, 0.3 });
+		//else GAME LOSE
+	}
+
+	for (int i = 0; i < 4; i++) {
+		int newX = curPiece.GetX() + curPiece.offsetsX[i];
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
 
 		if (newX >= 0 && newX < columns && newY >= 0 && newY < rows)
-			tiles[newY][newX].SetColor(piece.GetColor());
+			tiles[newY][newX].SetColor(curPiece.GetColor());
 	}
 
 	move.Play();
@@ -38,8 +47,9 @@ Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDe
 	size = rows * columns;
 	fallSpeed = 1.0f;
 
-	piece = Piece(bag.PullPiece());
+	curPiece = Piece(bag.PullPiece());
 	heldPiece = Piece(7);
+	nextPiece = Piece(bag.GetNextPiece());
 
 	//audio initialization
 	audioEngine.Create();
@@ -59,7 +69,7 @@ Board::~Board() {
 
 	delete[] tiles;
 
-	piece.~Piece();
+	curPiece.~Piece();
 }
 
 Tile& Board::GetTile(int row, int column) {
@@ -74,12 +84,12 @@ bool Board::MovePieceUp(bool checkOnly) {
 	bool moveable = true;
 
 	for (int i = 0; i < 4; i++)
-		if (!((piece.GetY() + piece.offsetsY[i]) > 0 && !tiles[piece.GetY() + piece.offsetsY[i] - 1][piece.GetX() + piece.offsetsX[i]].GetState()))
+		if (!((curPiece.GetY() + curPiece.offsetsY[i]) > 0 && !tiles[curPiece.GetY() + curPiece.offsetsY[i] - 1][curPiece.GetX() + curPiece.offsetsX[i]].GetState()))
 			moveable = false;
 
 
 	if (moveable && !checkOnly) {
-		piece.SetY(piece.GetY() - 1);
+		curPiece.SetY(curPiece.GetY() - 1);
 		Update();
 	}
 	else
@@ -92,11 +102,11 @@ bool Board::MovePieceDown(bool checkOnly) {
 	bool moveable = true;
 
 	for (int i = 0; i < 4; i++)
-		if (!((piece.GetY() + piece.offsetsY[i]) < rows - 1 && !tiles[piece.GetY() + piece.offsetsY[i] + 1][piece.GetX() + piece.offsetsX[i]].GetState()))
+		if (!((curPiece.GetY() + curPiece.offsetsY[i]) < rows - 1 && !tiles[curPiece.GetY() + curPiece.offsetsY[i] + 1][curPiece.GetX() + curPiece.offsetsX[i]].GetState()))
 			moveable = false;
 
 	if (moveable && !checkOnly) {
-		piece.SetY(piece.GetY() + 1);
+		curPiece.SetY(curPiece.GetY() + 1);
 		Update();
 	}
 	else {
@@ -111,8 +121,8 @@ bool Board::MovePieceLeft(bool checkOnly) {
 
 	bool moveable = true;
 	for (int i = 0; i < 4; i++) {
-		int newX = piece.GetX() + piece.offsetsX[i] - 1;
-		int newY = piece.GetY() + piece.offsetsY[i];
+		int newX = curPiece.GetX() + curPiece.offsetsX[i] - 1;
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
 
 		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows) {
 			if (tiles[newY][newX].GetState())
@@ -124,7 +134,7 @@ bool Board::MovePieceLeft(bool checkOnly) {
 	}
 
 	if (moveable && !checkOnly) {
-		piece.SetX(piece.GetX() - 1);
+		curPiece.SetX(curPiece.GetX() - 1);
 		Update();
 	}
 	else
@@ -137,8 +147,8 @@ bool Board::MovePieceRight(bool checkOnly) {
 
 	bool moveable = true;
 	for (int i = 0; i < 4; i++) {
-		int newX = piece.GetX() + piece.offsetsX[i] + 1;
-		int newY = piece.GetY() + piece.offsetsY[i];
+		int newX = curPiece.GetX() + curPiece.offsetsX[i] + 1;
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
 
 		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows) {
 			if (tiles[newY][newX].GetState())
@@ -150,7 +160,7 @@ bool Board::MovePieceRight(bool checkOnly) {
 	}
 
 	if (moveable && !checkOnly) {
-		piece.SetX(piece.GetX() + 1);
+		curPiece.SetX(curPiece.GetX() + 1);
 		Update();
 	}
 	else
@@ -162,91 +172,91 @@ bool Board::MovePieceRight(bool checkOnly) {
 //TODO: Floor kicks
 void Board::RotatePieceClockwise() {
 
-	if (piece.type == Piece::O)
+	if (curPiece.type == Piece::O)
 		return;
 
-	Piece copyPiece = piece;
+	Piece copyPiece = curPiece;
 
-	if (piece.type == Piece::I) {
-		switch (piece.rotation) {
+	if (curPiece.type == Piece::I) {
+		switch (curPiece.rotation) {
 		case 0:
-			piece.rotation = 3;
+			curPiece.rotation = 3;
 
-			piece.offsetsX[0] = 0;
-			piece.offsetsY[0] = 1;
+			curPiece.offsetsX[0] = 0;
+			curPiece.offsetsY[0] = 1;
 
-			piece.offsetsX[1] = 0;
-			piece.offsetsY[1] = 0;
+			curPiece.offsetsX[1] = 0;
+			curPiece.offsetsY[1] = 0;
 
-			piece.offsetsX[2] = 0;
-			piece.offsetsY[2] = -1;
+			curPiece.offsetsX[2] = 0;
+			curPiece.offsetsY[2] = -1;
 
-			piece.offsetsX[3] = 0;
-			piece.offsetsY[3] = -2;
+			curPiece.offsetsX[3] = 0;
+			curPiece.offsetsY[3] = -2;
 
 			break;
 		case 1:
-			piece.rotation = 0;
+			curPiece.rotation = 0;
 
-			piece.offsetsX[0] = -1;
-			piece.offsetsY[0] = 0;
+			curPiece.offsetsX[0] = -1;
+			curPiece.offsetsY[0] = 0;
 
-			piece.offsetsX[1] = 0;
-			piece.offsetsY[1] = 0;
+			curPiece.offsetsX[1] = 0;
+			curPiece.offsetsY[1] = 0;
 
-			piece.offsetsX[2] = 1;
-			piece.offsetsY[2] = 0;
+			curPiece.offsetsX[2] = 1;
+			curPiece.offsetsY[2] = 0;
 
-			piece.offsetsX[3] = 2;
-			piece.offsetsY[3] = 0;
+			curPiece.offsetsX[3] = 2;
+			curPiece.offsetsY[3] = 0;
 
 			break;
 		case 2:
-			piece.rotation = 1;
+			curPiece.rotation = 1;
 
-			piece.offsetsX[0] = 1;
-			piece.offsetsY[0] = 1;
+			curPiece.offsetsX[0] = 1;
+			curPiece.offsetsY[0] = 1;
 
-			piece.offsetsX[1] = 1;
-			piece.offsetsY[1] = 0;
+			curPiece.offsetsX[1] = 1;
+			curPiece.offsetsY[1] = 0;
 
-			piece.offsetsX[2] = 1;
-			piece.offsetsY[2] = -1;
+			curPiece.offsetsX[2] = 1;
+			curPiece.offsetsY[2] = -1;
 
-			piece.offsetsX[3] = 1;
-			piece.offsetsY[3] = -2;
+			curPiece.offsetsX[3] = 1;
+			curPiece.offsetsY[3] = -2;
 
 			break;
 		case 3:
-			piece.rotation = 2;
+			curPiece.rotation = 2;
 
-			piece.offsetsX[0] = 2;
-			piece.offsetsY[0] = -1;
+			curPiece.offsetsX[0] = 2;
+			curPiece.offsetsY[0] = -1;
 
-			piece.offsetsX[1] = 1;
-			piece.offsetsY[1] = -1;
+			curPiece.offsetsX[1] = 1;
+			curPiece.offsetsY[1] = -1;
 
-			piece.offsetsX[2] = 0;
-			piece.offsetsY[2] = -1;
+			curPiece.offsetsX[2] = 0;
+			curPiece.offsetsY[2] = -1;
 
-			piece.offsetsX[3] = -1;
-			piece.offsetsY[3] = -1;
+			curPiece.offsetsX[3] = -1;
+			curPiece.offsetsY[3] = -1;
 			break;
 		default:
 			break;
 		}
 	}
 
-	if (piece.type != Piece::I)
+	if (curPiece.type != Piece::I)
 		for (int i = 0; i < 4; i++) {
-			std::swap(piece.offsetsX[i], piece.offsetsY[i]);
-			piece.offsetsX[i] *= -1;
+			std::swap(curPiece.offsetsX[i], curPiece.offsetsY[i]);
+			curPiece.offsetsX[i] *= -1;
 		}
 
 	bool needsWallKick = false;
 	for (int i = 0; i < 4; i++) {
-		int newX = piece.GetX() + piece.offsetsX[i];
-		int newY = piece.GetY() + piece.offsetsY[i];
+		int newX = curPiece.GetX() + curPiece.offsetsX[i];
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
 
 		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
 			if (tiles[newY][newX].GetState())
@@ -272,7 +282,7 @@ void Board::RotatePieceClockwise() {
 		}*/
 
 	if (needsWallKick)
-		piece = copyPiece;
+		curPiece = copyPiece;
 
 	Update();
 
@@ -280,85 +290,85 @@ void Board::RotatePieceClockwise() {
 
 void Board::RotatePieceCounterClockwise() {
 
-	if (piece.type == Piece::O)
+	if (curPiece.type == Piece::O)
 		return;
 
-	Piece copyPiece = piece;
+	Piece copyPiece = curPiece;
 
-	if (piece.type != Piece::I)
+	if (curPiece.type != Piece::I)
 		for (int i = 0; i < 4; i++) {
-			std::swap(piece.offsetsX[i], piece.offsetsY[i]);
-			piece.offsetsY[i] *= -1;
+			std::swap(curPiece.offsetsX[i], curPiece.offsetsY[i]);
+			curPiece.offsetsY[i] *= -1;
 		}
 
-	if (piece.type == Piece::I) {
-		switch (piece.rotation) {
+	if (curPiece.type == Piece::I) {
+		switch (curPiece.rotation) {
 		case 0:
-			piece.rotation = 1;
+			curPiece.rotation = 1;
 
-			piece.offsetsX[0] = 1;
-			piece.offsetsY[0] = 1;
+			curPiece.offsetsX[0] = 1;
+			curPiece.offsetsY[0] = 1;
 
-			piece.offsetsX[1] = 1;
-			piece.offsetsY[1] = 0;
+			curPiece.offsetsX[1] = 1;
+			curPiece.offsetsY[1] = 0;
 
-			piece.offsetsX[2] = 1;
-			piece.offsetsY[2] = -1;
+			curPiece.offsetsX[2] = 1;
+			curPiece.offsetsY[2] = -1;
 
-			piece.offsetsX[3] = 1;
-			piece.offsetsY[3] = -2;
+			curPiece.offsetsX[3] = 1;
+			curPiece.offsetsY[3] = -2;
 
 
 
 			break;
 		case 1:
-			piece.rotation = 2;
+			curPiece.rotation = 2;
 
-			piece.offsetsX[0] = 2;
-			piece.offsetsY[0] = -1;
+			curPiece.offsetsX[0] = 2;
+			curPiece.offsetsY[0] = -1;
 
-			piece.offsetsX[1] = 1;
-			piece.offsetsY[1] = -1;
+			curPiece.offsetsX[1] = 1;
+			curPiece.offsetsY[1] = -1;
 
-			piece.offsetsX[2] = 0;
-			piece.offsetsY[2] = -1;
+			curPiece.offsetsX[2] = 0;
+			curPiece.offsetsY[2] = -1;
 
-			piece.offsetsX[3] = -1;
-			piece.offsetsY[3] = -1;
+			curPiece.offsetsX[3] = -1;
+			curPiece.offsetsY[3] = -1;
 
 
 
 			break;
 		case 2:
-			piece.rotation = 3;
+			curPiece.rotation = 3;
 
-			piece.offsetsX[0] = 0;
-			piece.offsetsY[0] = 1;
+			curPiece.offsetsX[0] = 0;
+			curPiece.offsetsY[0] = 1;
 
-			piece.offsetsX[1] = 0;
-			piece.offsetsY[1] = 0;
+			curPiece.offsetsX[1] = 0;
+			curPiece.offsetsY[1] = 0;
 
-			piece.offsetsX[2] = 0;
-			piece.offsetsY[2] = -1;
+			curPiece.offsetsX[2] = 0;
+			curPiece.offsetsY[2] = -1;
 
-			piece.offsetsX[3] = 0;
-			piece.offsetsY[3] = -2;
+			curPiece.offsetsX[3] = 0;
+			curPiece.offsetsY[3] = -2;
 
 			break;
 		case 3:
-			piece.rotation = 0;
+			curPiece.rotation = 0;
 
-			piece.offsetsX[0] = -1;
-			piece.offsetsY[0] = 0;
+			curPiece.offsetsX[0] = -1;
+			curPiece.offsetsY[0] = 0;
 
-			piece.offsetsX[1] = 0;
-			piece.offsetsY[1] = 0;
+			curPiece.offsetsX[1] = 0;
+			curPiece.offsetsY[1] = 0;
 
-			piece.offsetsX[2] = 1;
-			piece.offsetsY[2] = 0;
+			curPiece.offsetsX[2] = 1;
+			curPiece.offsetsY[2] = 0;
 
-			piece.offsetsX[3] = 2;
-			piece.offsetsY[3] = 0;
+			curPiece.offsetsX[3] = 2;
+			curPiece.offsetsY[3] = 0;
 
 			break;
 		default:
@@ -368,8 +378,8 @@ void Board::RotatePieceCounterClockwise() {
 
 	bool needsWallKick = false;
 	for (int i = 0; i < 4; i++) {
-		int newX = piece.GetX() + piece.offsetsX[i];
-		int newY = piece.GetY() + piece.offsetsY[i];
+		int newX = curPiece.GetX() + curPiece.offsetsX[i];
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
 
 		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows - 1) {
 			if (tiles[newY][newX].GetState())
@@ -395,7 +405,7 @@ void Board::RotatePieceCounterClockwise() {
 		}*/
 
 	if (needsWallKick)
-		piece = copyPiece;
+		curPiece = copyPiece;
 
 	Update();
 
@@ -419,11 +429,12 @@ void Board::PlacePiece() {
 	timerStarted = false;
 
 	for (int i = 0; i < 4; i++) {
-		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetColor(piece.GetColor());
-		tiles[piece.GetY() + piece.offsetsY[i]][piece.GetX() + piece.offsetsX[i]].SetState(true);
+		tiles[curPiece.GetY() + curPiece.offsetsY[i]][curPiece.GetX() + curPiece.offsetsX[i]].SetColor(curPiece.GetColor());
+		tiles[curPiece.GetY() + curPiece.offsetsY[i]][curPiece.GetX() + curPiece.offsetsX[i]].SetState(true);
 	}
 
-	piece = Piece(bag.PullPiece());
+	curPiece = Piece(bag.PullPiece());
+	nextPiece = Piece(bag.GetNextPiece());
 
 	ClearLines();
 
@@ -470,14 +481,14 @@ void Board::SetTileColor(int row, int column, GW::MATH2D::GVECTOR3F color) {
 
 void Board::HoldPiece() {
 	if (heldPiece.type == Piece::Default) {
-		heldPiece = piece;
-		piece = Piece(bag.PullPiece());
+		heldPiece = curPiece;
+		curPiece = Piece(bag.PullPiece());
 	}
-	else if (heldPiece.type != Piece::Default && piece.CanHold()) {
-		piece.Held();
-		std::swap(heldPiece, piece);
-		piece.SetX((piece.gameConfig->at("Board").at("col").as<float>() / 2));
-		piece.SetY(2);
+	else if (heldPiece.type != Piece::Default && curPiece.CanHold()) {
+		curPiece.Held();
+		std::swap(heldPiece, curPiece);
+		curPiece.SetX((curPiece.gameConfig->at("Board").at("col").as<float>() / 2) - 1);
+		curPiece.SetY(2);
 	}
 	Update();
 }
@@ -517,6 +528,10 @@ std::string Board::GetHeldPieceType() {
 	default:
 		return "Default";
 	}
+}
+
+std::string* Board::GetBagPieces() {
+	return bag.GetPieces();
 }
 
 //OBSOLETE DELETE WHEN DONE

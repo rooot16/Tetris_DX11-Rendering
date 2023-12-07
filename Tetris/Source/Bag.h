@@ -13,6 +13,7 @@ public:
 	~Bag();
 
 	int PullPiece();
+	int GetNextPiece();
 
 	std::string* GetPieces();
 };
