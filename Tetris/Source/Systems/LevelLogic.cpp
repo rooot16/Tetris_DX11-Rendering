@@ -39,7 +39,8 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 				deltaTime = game->time() - lastTime;
 				blockDropTimer += deltaTime;
 
-				if (blockDropTimer > 0.4f)
+				float temp = board->GetGravity();
+				if (blockDropTimer > temp)
 				{
 					board->MovePieceDown();
 					blockDropTimer = 0;
