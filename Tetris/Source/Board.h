@@ -69,6 +69,7 @@ public:
 	int GetRowCount();
 	int GetColumnCount();
 	float GetGravity();
+	bool GetGameLost();
 
 	std::string GetHeldPieceType();
 	std::string* GetBagPieces();
