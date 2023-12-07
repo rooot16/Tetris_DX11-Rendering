@@ -560,6 +560,10 @@ void Board::SetTileState(int row, int column, bool state) {
 	GetTile(row, column).SetState(state);
 }
 
+void Board::SetGravity(float speed) {
+	gravity = speed;
+}
+
 int Board::GetRowCount() {
 	return rows;
 }
@@ -574,6 +578,10 @@ float Board::GetGravity() {
 
 bool Board::GetGameLost() {
 	return gameLost;
+}
+
+int Board::GetLevel() {
+	return level;
 }
 
 std::string Board::GetHeldPieceType() {
