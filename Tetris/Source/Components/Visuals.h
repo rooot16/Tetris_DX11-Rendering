@@ -7,6 +7,11 @@
 // example space game (avoid name collisions)
 namespace ESG
 {
+	struct Button
+	{
+		std::string sprite;
+		std::string text;
+	};
 	struct HUD
 	{
 		std::unordered_map<std::string, Sprite> sprites;
@@ -15,8 +20,12 @@ namespace ESG
 		//std::vector<Sprite> sprites;
 		//std::vector<Text> staticTexts;
 		//std::vector<Text> dynamicTexts;
-		bool show = true;
+		std::string name;
+		int currentButtonIndex = -1;
+		std::vector<Button> buttons;
 	};
+	struct Show {};
+
 	struct Color { GW::MATH2D::GVECTOR3F value; };
 	struct SpeculaReflectivity { GW::MATH2D::GVECTOR3F value; };
 

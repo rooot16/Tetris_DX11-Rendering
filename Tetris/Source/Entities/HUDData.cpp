@@ -12,12 +12,17 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	bool success = consolas32.LoadFromXML(filepath);
 
 	LoadGameHUD();
+	LoadPauseHUD();
 
 	auto hudPrefab = _game->prefab()
-		.set<HUD>(gameHUD);
+		.set_override<HUD>(gameHUD);
+
+	auto pausePrefab = _game->prefab()
+		.set_override<HUD>(pauseHUD);
 
 	// register this prefab by name so other systems can use it
 	RegisterPrefab("GameHUD", hudPrefab);
+	RegisterPrefab("PauseHUD", pausePrefab);
 }
 
 void ESG::HUDData::LoadGameHUD()
@@ -80,6 +85,44 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextDynamic.SetDepth(0.01f);
 	scoreTextDynamic.Update(screenWidth, screenHeight);
 	gameHUD.dynamicTexts["SCORE"] = scoreTextDynamic;
+	gameHUD.name = std::string("GameHUD");
+}
+
+void ESG::HUDData::LoadPauseHUD()
+{
+	std::string filepath = XML_PATH;
+	filepath += "pauseHud.xml";
+	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
+	// insert the xml items into the hud vector
+	for (int i = 0; i < xml_items.size(); i++)
+	{
+		pauseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+	}
+
+	resumeTextStatic = Text();
+	resumeTextStatic.SetText("RESUME");
+	resumeTextStatic.SetFont(&consolas32);
+	resumeTextStatic.SetPosition(0.01f, 0.01f);
+	resumeTextStatic.SetScale(0.75f, 0.75f);
+	resumeTextStatic.SetRotation(0.0f);
+	resumeTextStatic.SetDepth(0.0004f);
+	resumeTextStatic.Update(screenWidth, screenHeight);
+	pauseHUD.staticTexts["RESUME"] = resumeTextStatic;
+
+	mainMenuTextStatic = Text();
+	mainMenuTextStatic.SetText("Main Menu");
+	mainMenuTextStatic.SetFont(&consolas32);
+	mainMenuTextStatic.SetPosition(0.01f, -0.19f);
+	mainMenuTextStatic.SetScale(0.75f, 0.75f);
+	mainMenuTextStatic.SetRotation(0.0f);
+	mainMenuTextStatic.SetDepth(0.0004f);
+	mainMenuTextStatic.Update(screenWidth, screenHeight);
+	pauseHUD.staticTexts["Main Menu"] = mainMenuTextStatic;
+
+	pauseHUD.buttons.push_back({ "ButtonResume", "RESUME" });
+	pauseHUD.buttons.push_back({ "ButtonMainMenu", "Main Menu" });
+
+	pauseHUD.name = std::string("PauseHUD");
 }
 
 std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)
