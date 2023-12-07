@@ -34,7 +34,7 @@ void Board::Update() {
 
 }
 
-Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1), timerStarted(false) {
+Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1), timerStarted(false), totalLinesCleared(0), level(0) {
 
 	tiles = new Tile * [rows];
 	for (int i = 0; i < rows; ++i)
@@ -468,6 +468,38 @@ void Board::ClearLines() {
 	}
 	//TODO: score stuff here
 	score.AddScore(linesCleared);
+	totalLinesCleared += linesCleared;
+	level = std::floor(totalLinesCleared / 10);
+
+	switch (level) {
+	case 0:
+		gravity = 0.8;
+		break;
+	case 1:
+		gravity = 0.716;
+		break;
+	case 2:
+		gravity = 0.63;
+		break;
+	case 3:
+		gravity = 0.55;
+		break;
+	case 4:
+		gravity = 0.46;
+		break;
+	case 5:
+		gravity = 0.383;
+		break;
+	case 6:
+		gravity = 0.3;
+		break;
+	case 7:
+		gravity = 0.216;
+	default:
+		gravity = 0.03;
+		break;
+	}
+
 	Update();
 }
 
@@ -507,6 +539,10 @@ int Board::GetRowCount() {
 
 int Board::GetColumnCount() {
 	return columns;
+}
+
+float Board::GetGravity() {
+	return gravity;
 }
 
 std::string Board::GetHeldPieceType() {

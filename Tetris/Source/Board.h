@@ -11,8 +11,9 @@ private:
 	int columns;
 	int size;
 
-	int gravity;
+	float gravity;
 	int level;
+	int totalLinesCleared;
 
 	bool timerStarted;
 	int piecePlaceDelay;
@@ -65,6 +66,7 @@ public:
 
 	int GetRowCount();
 	int GetColumnCount();
+	float GetGravity();
 
 	std::string GetHeldPieceType();
 	std::string* GetBagPieces();
