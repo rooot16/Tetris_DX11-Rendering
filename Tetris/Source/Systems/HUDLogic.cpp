@@ -43,7 +43,7 @@ void ESG::HUDLogic::Init(
 						hud.sprites["NextPiece"].SetTextureIndex(levelLogic->GetBoard()->GetHeldPieceType());
 					}
 					hud.dynamicTexts["SCORE"].SetText(std::to_string((int)round(levelLogic->GetBoard()->score.value)));
-
+					hud.dynamicTexts["LEVEL"].SetText(std::to_string((int)round(levelLogic->GetBoard()->GetLevel())));
 
 					std::string* temp = levelLogic->GetBoard()->GetBagPieces();
 					std::vector<std::string> tempVector;
