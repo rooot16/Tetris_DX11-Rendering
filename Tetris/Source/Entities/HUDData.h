@@ -1,0 +1,45 @@
+#pragma once
+#ifndef HUDDATA_H
+#define HUDDATA_H
+
+#include "../GameConfig.h"
+#include <DDSTextureLoader.h>
+#include "../Components/Visuals.h"
+#define TEXTURES_PATH "../Textures/"
+#define XML_PATH "../xml/"
+
+namespace ESG
+{
+
+	class HUDData
+	{
+	private:
+
+		HUD gameHUD;
+
+		// font object used for rendering text
+		Font												consolas32;
+
+		Text												scoreTextStatic;
+		Text												nextTextStatic;
+		Text												bagTextStatic;
+		Text												scoreTextDynamic;
+
+		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
+		void LoadGameHUD();
+
+		int screenWidth, screenHeight;
+	public:
+		// Load required entities and/or prefabs into the ECS 
+		void Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const GameConfig> _gameConfig);
+		// Unload the entities/prefabs from the ECS
+		//void Unload(std::shared_ptr<flecs::world> _game);
+	};
+}
+
+
+#endif // HUDDATA_H
+
+
+
+

@@ -133,6 +133,7 @@ bool Application::InitGraphics()
 bool Application::InitEntities()
 {
 	// Load bullet prefabs
+	huds.Load(game, gameConfig);
 	if (weapons.Load(game, gameConfig, audioEngine) == false)
 		return false;
 	// Load the player entities
@@ -149,6 +150,7 @@ bool Application::InitSystems()
  {
 	// connect systems to global ECS
 	uiRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem);
+	hudSystem.Init(game, &levelSystem);
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
 	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 

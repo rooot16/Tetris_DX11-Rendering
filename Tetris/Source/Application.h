@@ -9,6 +9,7 @@
 #include "Entities/BulletData.h"
 #include "Entities/PlayerData.h"
 #include "Entities/EnemyData.h"
+#include "Entities/HUDData.h"
 // Include all systems used by the game and their associated components
 #include "Systems/PlayerLogic.h"
 #include "Systems/D3d11RendererLogic.h"
@@ -16,6 +17,7 @@
 #include "Systems/PhysicsLogic.h"
 #include "Systems/BulletLogic.h"
 #include "Systems/EnemyLogic.h"
+#include "Systems/HUDLogic.h"
 #include "UIs/UIRenderer.h"
 
 // Allocates and runs all sub-systems essential to operating the game
@@ -35,6 +37,7 @@ class Application
 	ESG::BulletData weapons;
 	ESG::PlayerData players;
 	ESG::EnemyData enemies;
+	ESG::HUDData huds;
 	// specific ECS systems used to run the game
 	ESG::PlayerLogic playerSystem;
 	ESG::D3D11RendererLogic dxRenderingSystem;
@@ -43,6 +46,7 @@ class Application
 	ESG::PhysicsLogic physicsSystem;
 	ESG::BulletLogic bulletSystem;
 	ESG::EnemyLogic enemySystem;
+	ESG::HUDLogic hudSystem;
 	// EventGenerator for Game Events
 	GW::CORE::GEventGenerator eventPusher;
 	GW::CORE::GEventResponder msgs;

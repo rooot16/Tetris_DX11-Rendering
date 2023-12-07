@@ -4,14 +4,12 @@
 #ifndef UIRENDERERLOGIC_H
 #define UIRENDERERLOGIC_H
 
-#include <DDSTextureLoader.h>
 #include "../GameConfig.h"
-#include "sprite.h"
-#include "font.h"
 #include "../Systems/LevelLogic.h"
-#define TEXTURES_PATH "../Textures/"
+#include "../UIs/Sprite.h"
+#include "../UIs/font.h"
+#include "../Components/Visuals.h"
 #define LTEXTURES_PATH L"../Textures/"
-#define XML_PATH "../xml/"
 
 namespace ESG
 {
@@ -81,7 +79,6 @@ namespace ESG
 
 		// renaming vector<Sprite> to be HUD
 		// lazy programmers enjoy typing less
-		using HUD = std::vector<Sprite>;
 
 		// proxy handles
 		GW::SYSTEM::GWindow									win;
@@ -94,8 +91,8 @@ namespace ESG
 		Microsoft::WRL::ComPtr<ID3D11Buffer>				indexBuffer;
 		Microsoft::WRL::ComPtr<ID3D11Buffer>				constantBuffer;
 
-		Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBufferStaticText;
-		Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBufferDynamicText;
+		Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBufferText;
+		//Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBufferDynamicText;
 
 		// shader related interface objects
 		Microsoft::WRL::ComPtr<ID3D11VertexShader>			vertexShader;
@@ -112,21 +109,9 @@ namespace ESG
 		Microsoft::WRL::ComPtr<ID3D11RasterizerState>		rasterizerState;
 		D3D11_VIEWPORT viewport;
 
-
+		std::vector<HUD> HUDS;
 		// variables used to store the client's width and height
 		UINT												screenWidth = 0, screenHeight = 0;
-
-		// sprite objects 
-		// hud is just a collection of sprites
-		// organized in a specific order
-		HUD													hud;
-
-		// font object used for rendering text
-		Font												consolas32;
-		Text												scoreTextStatic;
-		Text												nextTextStatic;
-		Text												bagTextStatic;
-		Text												scoreTextDynamic;
 
 		// structure representing the constant data
 		// we will use for drawing our sprite
@@ -150,10 +135,11 @@ namespace ESG
 		flecs::system completeDraw;
 
 		LevelLogic* levelLogic;
-		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
 		SPRITE_DATA UpdateSpriteConstantBufferData(const Sprite& s);
 		SPRITE_DATA UpdateTextConstantBufferData(const Text& s);
 		ID3D11ShaderResourceView** GetShaderResource(std::string spriteName);
+
+		float viewPortWidth, viewPortHeight = 0;
 	public:
 		bool Rendering = true;//temporary public bool to disable rendering uis;
 		bool Init(std::shared_ptr<flecs::world> _game,

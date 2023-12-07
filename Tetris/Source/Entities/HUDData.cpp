@@ -1,0 +1,133 @@
+#include "HUDData.h"
+#include "Prefabs.h"
+
+void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const GameConfig> _gameConfig)
+{
+	std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
+	screenWidth = (*readCfg).at("Window").at("width").as<int>();
+	screenHeight = (*readCfg).at("Window").at("height").as<int>();
+
+	std::string filepath = XML_PATH;
+	filepath += "font_consolas_32.xml";
+	bool success = consolas32.LoadFromXML(filepath);
+
+	LoadGameHUD();
+
+	auto hudPrefab = _game->prefab()
+		.set<HUD>(gameHUD);
+
+	// register this prefab by name so other systems can use it
+	RegisterPrefab("GameHUD", hudPrefab);
+}
+
+void ESG::HUDData::LoadGameHUD()
+{
+	std::string filepath = XML_PATH;
+	filepath += "hud.xml";
+	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
+	// insert the xml items into the hud vector
+	for (int i = 0; i < xml_items.size(); i++)
+	{
+		gameHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+	}
+	
+
+	//// sorting lambda based on depth of sprites
+	//auto sortfunc = [=](const Sprite& a, const Sprite& b)
+	//{
+	//	return a.GetDepth() > b.GetDepth();
+	//};
+	//// sort the hud from furthest to closest
+	//std::sort(gameHUD.sprites.begin(), gameHUD.sprites.end(), sortfunc);
+
+	nextTextStatic = Text();
+	nextTextStatic.SetText("HELD");
+	nextTextStatic.SetFont(&consolas32);
+	nextTextStatic.SetPosition(-0.4f, 0.75f);
+	nextTextStatic.SetScale(0.85f, 0.85f);
+	nextTextStatic.SetRotation(0.0f);
+	nextTextStatic.SetDepth(0.01f);
+	nextTextStatic.Update(screenWidth, screenHeight);
+	gameHUD.staticTexts["HELD"] = nextTextStatic;
+
+	bagTextStatic = Text();
+	bagTextStatic.SetText("BAG");
+	bagTextStatic.SetFont(&consolas32);
+	bagTextStatic.SetPosition(0.4f, 0.75f);
+	bagTextStatic.SetScale(0.85f, 0.85f);
+	bagTextStatic.SetRotation(0.0f);
+	bagTextStatic.SetDepth(0.01f);
+	bagTextStatic.Update(screenWidth, screenHeight);
+	gameHUD.staticTexts["BAG"] = bagTextStatic;
+	//gameHUD.staticTexts.push_back(bagTextStatic);
+
+	scoreTextStatic = Text();
+	scoreTextStatic.SetText("SCORE");
+	scoreTextStatic.SetFont(&consolas32);
+	scoreTextStatic.SetPosition(-0.4f, 0.2f);
+	scoreTextStatic.SetScale(0.85f, 0.85f);
+	scoreTextStatic.SetRotation(0.0f);
+	scoreTextStatic.SetDepth(0.01f);
+	scoreTextStatic.Update(screenWidth, screenHeight);
+	gameHUD.staticTexts["SCORE"] = scoreTextStatic;
+
+	scoreTextDynamic = Text();
+	scoreTextDynamic.SetText("SCORE");
+	scoreTextDynamic.SetFont(&consolas32);
+	scoreTextDynamic.SetPosition(-0.4f, 0.1f);
+	scoreTextDynamic.SetScale(0.75f, 0.75f);
+	scoreTextDynamic.SetRotation(0.0f);
+	scoreTextDynamic.SetDepth(0.01f);
+	scoreTextDynamic.Update(screenWidth, screenHeight);
+	gameHUD.dynamicTexts["SCORE"] = scoreTextDynamic;
+}
+
+std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)
+{
+	std::vector<Sprite> result;
+
+	tinyxml2::XMLDocument document;
+	tinyxml2::XMLError error_message = document.LoadFile(filepath.c_str());
+	if (error_message != tinyxml2::XML_SUCCESS)
+	{
+		std::cout << "XML file [" + filepath + "] did not load properly." << std::endl;
+		return std::vector<Sprite>();
+	}
+
+	std::string name = document.FirstChildElement("hud")->FindAttribute("name")->Value();
+	GW::MATH2D::GVECTOR2F screen_size;
+	screen_size.x = atof(document.FirstChildElement("hud")->FindAttribute("width")->Value());
+	screen_size.y = atof(document.FirstChildElement("hud")->FindAttribute("height")->Value());
+
+	tinyxml2::XMLElement* current = document.FirstChildElement("hud")->FirstChildElement("element");
+	while (current)
+	{
+		Sprite s = Sprite();
+		name = current->FindAttribute("name")->Value();
+		FLOAT x = atof(current->FindAttribute("pos_x")->Value());
+		FLOAT y = atof(current->FindAttribute("pos_y")->Value());
+		FLOAT sx = atof(current->FindAttribute("scale_x")->Value());
+		FLOAT sy = atof(current->FindAttribute("scale_y")->Value());
+		FLOAT r = atof(current->FindAttribute("rotation")->Value());
+		FLOAT d = atof(current->FindAttribute("depth")->Value());
+		GW::MATH2D::GVECTOR2F s_min, s_max;
+		s_min.x = atof(current->FindAttribute("sr_x")->Value());
+		s_min.y = atof(current->FindAttribute("sr_y")->Value());
+		s_max.x = atof(current->FindAttribute("sr_w")->Value());
+		s_max.y = atof(current->FindAttribute("sr_h")->Value());
+		std::string tid = current->FindAttribute("textureName")->Value();
+
+		s.SetName(name);
+		s.SetScale(sx, sy);
+		s.SetPosition(x, y);
+		s.SetRotation(r);
+		s.SetDepth(d);
+		s.SetScissorRect({ s_min, s_max });
+		s.SetTextureIndex(tid);
+
+		result.push_back(s);
+
+		current = current->NextSiblingElement();
+	}
+	return result;
+}

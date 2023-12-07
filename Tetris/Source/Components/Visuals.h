@@ -1,10 +1,22 @@
 // define all ECS components related to drawing
+#include "../UIs/Sprite.h"
+#include "../UIs/Font.h"
 #ifndef VISUALS_H
 #define VISUALS_H
 
 // example space game (avoid name collisions)
 namespace ESG
 {
+	struct HUD
+	{
+		std::unordered_map<std::string, Sprite> sprites;
+		std::unordered_map<std::string, Text> staticTexts;
+		std::unordered_map<std::string, Text> dynamicTexts;
+		//std::vector<Sprite> sprites;
+		//std::vector<Text> staticTexts;
+		//std::vector<Text> dynamicTexts;
+		bool show = true;
+	};
 	struct Color { GW::MATH2D::GVECTOR3F value; };
 	struct SpeculaReflectivity { GW::MATH2D::GVECTOR3F value; };
 

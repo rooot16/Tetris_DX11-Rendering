@@ -170,94 +170,15 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 		// store the current width and height of the client's window
 		win.GetClientWidth(screenWidth);
 		win.GetClientHeight(screenHeight);
-
-		// intialize our sprite's information
-		//Sprite bgSprite;
-		//bgSprite.SetName("BG");
-		//bgSprite.SetPosition(-1.0f, 1.0f);
-		//bgSprite.SetScale(2.0f, 2.0f);
-		//bgSprite.SetDepth(1.0f);
-		//bgSprite.SetTextureIndex(TEXTURE_ID::BG);
-		//bgSprite.SetScissorRect({ 0, 0, (float)screenWidth, (float)screenHeight });
-		//hud.push_back(bgSprite);
-
-		//insert the greendragon sprite into the hud vector
-
-		// load a hud.xml file that contains all of the hud information
-		// [sprite data]
-		std::string filepath = XML_PATH;
-		filepath += "hud.xml";
-		HUD xml_items = LoadHudFromXML(filepath);
-		// insert the xml items into the hud vector
-		hud.insert(hud.end(), xml_items.begin(), xml_items.end());
-
-		// sorting lambda based on depth of sprites
-		auto sortfunc = [=](const Sprite& a, const Sprite& b)
-		{
-			return a.GetDepth() > b.GetDepth();
-		};
-		// sort the hud from furthest to closest
-		std::sort(hud.begin(), hud.end(), sortfunc);
+		
 	}
 
 	{
-		// font loading
-		// credit for generating font texture
-		// https://evanw.github.io/font-texture-generator/
-		std::string filepath = XML_PATH;
-		filepath += "font_consolas_32.xml";
-		bool success = consolas32.LoadFromXML(filepath);
+		CD3D11_BUFFER_DESC svbDesc(sizeof(TextVertex) * 6 * 5000, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+		hr = creator->CreateBuffer(&svbDesc, nullptr, vertexBufferText.GetAddressOf());
 
-		nextTextStatic = Text();
-		nextTextStatic.SetText("NEXT");
-		nextTextStatic.SetFont(&consolas32);
-		nextTextStatic.SetPosition(-0.4f, 0.75f);
-		nextTextStatic.SetScale(0.85f, 0.85f);
-		nextTextStatic.SetRotation(0.0f);
-		nextTextStatic.SetDepth(0.01f);
-		nextTextStatic.Update(screenWidth, screenHeight);
-
-		bagTextStatic = Text();
-		bagTextStatic.SetText("BAG");
-		bagTextStatic.SetFont(&consolas32);
-		bagTextStatic.SetPosition(0.4f, 0.75f);
-		bagTextStatic.SetScale(0.85f, 0.85f);
-		bagTextStatic.SetRotation(0.0f);
-		bagTextStatic.SetDepth(0.01f);
-		bagTextStatic.Update(screenWidth, screenHeight);
-
-		// setting up the static text object with information
-		// keep in mind the position will always be the center of the text
-		scoreTextStatic = Text();
-		scoreTextStatic.SetText("SCORE");
-		scoreTextStatic.SetFont(&consolas32);
-		scoreTextStatic.SetPosition(-0.4f, 0.2f);
-		scoreTextStatic.SetScale(0.85f, 0.85f);
-		scoreTextStatic.SetRotation(0.0f);
-		scoreTextStatic.SetDepth(0.01f);
-		// update will create the vertices so they will be ready to use
-		// for static text this only needs to be done one time
-		scoreTextStatic.Update(screenWidth, screenHeight);
-
-		// vertex buffer creation for the staticText
-		auto& staticVerts = scoreTextStatic.GetVertices();
-		D3D11_SUBRESOURCE_DATA svbData = { staticVerts.data(), 0, 0 };
-		CD3D11_BUFFER_DESC svbDesc(sizeof(TextVertex) * staticVerts.size(), D3D11_BIND_VERTEX_BUFFER);
-		hr = creator->CreateBuffer(&svbDesc, &svbData, vertexBufferStaticText.GetAddressOf());
-
-		// setting up the dynamic text object with information
-		// keep in mind the position will always be the center of the text
-		scoreTextDynamic = Text();
-		scoreTextDynamic.SetText("0");
-		scoreTextDynamic.SetFont(&consolas32);
-		scoreTextDynamic.SetPosition(-0.4f, 0.1f);
-		scoreTextDynamic.SetScale(0.75f, 0.75f);
-		scoreTextDynamic.SetRotation(0.0f);
-		scoreTextDynamic.SetDepth(0.01f);
-
-
-		CD3D11_BUFFER_DESC dvbDesc(sizeof(TextVertex) * 6 * 5000, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
-		hr = creator->CreateBuffer(&dvbDesc, nullptr, vertexBufferDynamicText.GetAddressOf());
+		//CD3D11_BUFFER_DESC dvbDesc(sizeof(TextVertex) * 6 * 5000, D3D11_BIND_VERTEX_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+		//hr = creator->CreateBuffer(&dvbDesc, nullptr, vertexBufferDynamicText.GetAddressOf());
 	}
 
 
@@ -272,13 +193,20 @@ void ESG::UIRenderer::SetupDrawcalls()
 	startDraw = game->system<UISystem>().kind(flecs::PreUpdate)
 		.each([this](flecs::entity e, UISystem& s)
 			{
-
+				HUDS.clear();
+			});
+	updateDraw = game->system<HUD>().kind(flecs::OnUpdate)
+		.each([this](flecs::entity e, HUD& hud)
+			{
+				HUDS.push_back(hud);
 			});
 	completeDraw = game->system<UISystem>().kind(flecs::PostFrame)
 		.each([this](flecs::entity e, UISystem& s)
 			{
 				if (Rendering)
 				{
+					ID3D11Device* creator = nullptr;
+					d3d.GetDevice((void**)&creator);
 					Update();
 					// grab the context & render target
 					ID3D11DeviceContext* con;
@@ -300,9 +228,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 
 					const UINT strides[] = { sizeof(float) * 4 };
 					const UINT offsets[] = { 0 };
-					ID3D11Buffer* const buffs[] = { vertexBuffer.Get() };
-					// set the vertex buffer to the pipeline
-					con->IASetVertexBuffers(0, ARRAYSIZE(buffs), buffs, strides, offsets);
+
 					con->IASetIndexBuffer(indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
 					con->VSSetShader(vertexShader.Get(), nullptr, 0);
 					con->PSSetShader(pixelShader.Get(), nullptr, 0);
@@ -315,77 +241,84 @@ void ESG::UIRenderer::SetupDrawcalls()
 					float ratio = 0;
 					d3d.GetAspectRatio(ratio);
 					// loop through all of the hud items and draw each one
-					for (size_t i = 0; i < hud.size(); i++)
+					for (size_t i = 0; i < HUDS.size(); i++)
 					{
-						// store a constant reference to the current hud item
-						//const Sprite& current = hud[i];
-						Sprite current = hud[i];
-						// update the constant buffer data with the sprite's information
-						//current.SetScale(current.GetScale().x , current.GetScale().y* ratio);/////////-------------------------------------------
-						//if (!std::strcmp(current.GetName().c_str(), "BG"))
-						//{
-						//	continue;
-						//}
-						constantBufferData = UpdateSpriteConstantBufferData(current);
-						// set the sprite's scissor rect
-						auto scissor = current.GetScissorRect();
-						D3D11_RECT rect = { (LONG)scissor.min.x, (LONG)scissor.min.y, (LONG)scissor.max.x, (LONG)scissor.max.y };
-						con->RSSetScissorRects(1, &rect);
-						// update the constant buffer with the current sprite's data
-						con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
-						// set a texture (srv) and sampler to the pixel shader
-						con->PSSetShaderResources(0, 1, GetShaderResource(current.GetTextureIndex()));
-						con->PSSetSamplers(0, 1, samplerState.GetAddressOf());
-						// now we can draw
-						con->DrawIndexed(6, 0, 0);
+						if (!HUDS[i].show)
+						{
+							continue;
+						}
+						ID3D11Buffer* const buffs[] = { vertexBuffer.Get() };
+						con->IASetVertexBuffers(0, ARRAYSIZE(buffs), buffs, strides, offsets);
+						for (auto sprite : HUDS[i].sprites)
+						{
+							Sprite current = sprite.second;
+							constantBufferData = UpdateSpriteConstantBufferData(current);
+							// set the sprite's scissor rect
+							auto scissor = current.GetScissorRect();
+							D3D11_RECT rect = { (LONG)scissor.min.x, (LONG)scissor.min.y, (LONG)scissor.max.x, (LONG)scissor.max.y };
+							con->RSSetScissorRects(1, &rect);
+							// update the constant buffer with the current sprite's data
+							con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
+							// set a texture (srv) and sampler to the pixel shader
+							con->PSSetShaderResources(0, 1, GetShaderResource(current.GetTextureIndex()));
+							con->PSSetSamplers(0, 1, samplerState.GetAddressOf());
+							// now we can draw
+							con->DrawIndexed(6, 0, 0);
+						}
+
+						con->IASetVertexBuffers(0, 1, vertexBufferText.GetAddressOf(), strides, offsets);
+						con->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+						for (auto text : HUDS[i].staticTexts)
+						{
+							D3D11_MAPPED_SUBRESOURCE subresource = { 0 };
+							con->Map(vertexBufferText.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, text.second.GetVertices().data(), sizeof(TextVertex) * text.second.GetVertices().size());
+							con->Unmap(vertexBufferText.Get(), 0);
+
+							// update the constant buffer data for the text
+							constantBufferData = UpdateTextConstantBufferData(text.second);
+							// bind the texture used for rendering the font
+							con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
+							// update the constant buffer with the text's data
+							con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
+							// draw the static text using the number of vertices
+							con->Draw(text.second.GetVertices().size(), 0);
+						}
+
+						for (auto text : HUDS[i].dynamicTexts)
+						{
+							text.second.Update(viewPortWidth * (800.0f / viewPortWidth), viewPortHeight * (450.0f / viewPortHeight));
+
+							D3D11_MAPPED_SUBRESOURCE subresource = { 0 };
+							con->Map(vertexBufferText.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, text.second.GetVertices().data(), sizeof(TextVertex) * text.second.GetVertices().size());
+							con->Unmap(vertexBufferText.Get(), 0);
+
+							float width = 0;
+							float height = 0;
+
+							if (screenWidth * 0.5625f <= screenHeight)
+							{
+								width = screenWidth;
+								height = screenWidth * 0.5625f;
+							}
+							else
+							{
+								height = screenHeight;
+								width = screenHeight * 1.778f;
+
+							}
+
+							// update the constant buffer data for the text
+							constantBufferData = UpdateTextConstantBufferData(text.second);
+							// bind the texture used for rendering the font
+							con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
+							// update the constant buffer with the text's data
+							con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
+							// draw the static text using the number of vertices
+							con->Draw(text.second.GetVertices().size(), 0);
+						}
 					}
-
-					con->UpdateSubresource(vertexBufferStaticText.Get(), 0, nullptr, scoreTextStatic.GetVertices().data(), 0, 0);
-					// set the vertex buffer for the static text
-					con->IASetVertexBuffers(0, 1, vertexBufferStaticText.GetAddressOf(), strides, offsets);
-					// change the topology to a triangle list
-					con->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-					// update the constant buffer data for the text
-					constantBufferData = UpdateTextConstantBufferData(scoreTextStatic);
-					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
-					// update the constant buffer with the text's data
-					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
-					// draw the static text using the number of vertices
-					con->Draw(scoreTextStatic.GetVertices().size(), 0);
-
-					con->UpdateSubresource(vertexBufferStaticText.Get(), 0, nullptr, nextTextStatic.GetVertices().data(), 0, 0);
-					constantBufferData = UpdateTextConstantBufferData(nextTextStatic);
-					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
-					// update the constant buffer with the text's data
-					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
-					// draw the static text using the number of vertices
-					con->Draw(nextTextStatic.GetVertices().size(), 0);
-
-					con->UpdateSubresource(vertexBufferStaticText.Get(), 0, nullptr, bagTextStatic.GetVertices().data(), 0, 0);
-					constantBufferData = UpdateTextConstantBufferData(bagTextStatic);
-					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
-					// update the constant buffer with the text's data
-					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
-					// draw the static text using the number of vertices
-					con->Draw(bagTextStatic.GetVertices().size(), 0);
-
-
-					// set the vertex buffer for the static text
-					con->IASetVertexBuffers(0, 1, vertexBufferDynamicText.GetAddressOf(), strides, offsets);
-					// change the topology to a triangle list
-					con->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-					// update the constant buffer data for the text
-					constantBufferData = UpdateTextConstantBufferData(scoreTextDynamic);
-					// bind the texture used for rendering the font
-					con->PSSetShaderResources(0, 1, GetShaderResource("font_consolas_32"));
-					// update the constant buffer with the text's data
-					con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
-					// draw the static text using the number of vertices
-					con->Draw(scoreTextDynamic.GetVertices().size(), 0);
-
 
 					// release temp handles
 					depth->Release();
@@ -410,127 +343,72 @@ void ESG::UIRenderer::Update()
 	win.GetClientWidth(screenWidth);
 	win.GetClientHeight(screenHeight);
 
-	float width = 0;
-	float height = 0;
-
 	if (screenWidth * 0.5625f <= screenHeight)
 	{
-		width = screenWidth;
-		height = screenWidth * 0.5625f;
+		viewPortWidth = screenWidth;
+		viewPortHeight = screenWidth * 0.5625f;
 		viewport.TopLeftX = 0;
-		viewport.TopLeftY = (screenHeight - height) / 2;
+		viewport.TopLeftY = (screenHeight - viewPortHeight) / 2;
 	}
 	else
 	{
-		height = screenHeight;
-		width = screenHeight * 1.778f;
-		viewport.TopLeftX = (screenWidth - width) / 2;
+		viewPortHeight = screenHeight;
+		viewPortWidth = screenHeight * 1.778f;
+		viewport.TopLeftX = (screenWidth - viewPortWidth) / 2;
 		viewport.TopLeftY = 0;
 	}
 
-	viewport.Height = height;
-	viewport.Width = width;
+	viewport.Height = viewPortHeight;
+	viewport.Width = viewPortWidth;
 
 	//Update all sprite scissor size
-	for (int i = 0; i < hud.size(); i++)
+	for (int i = 0; i < HUDS.size(); i++)
 	{
-		auto scissor_rect = hud[i].GetScissorRect();
-		scissor_rect.max.x = viewport.TopLeftX + width;
-		scissor_rect.max.y = viewport.TopLeftY + height;
-		scissor_rect.min.x = 0;
-		scissor_rect.min.y = 0;
-		hud[i].SetScissorRect(scissor_rect);
+		for (auto sprite : HUDS[i].sprites)
+		{
+			auto scissor_rect = sprite.second.GetScissorRect();
+			scissor_rect.max.x = viewport.TopLeftX + viewPortWidth;
+			scissor_rect.max.y = viewport.TopLeftY + viewPortHeight;
+			scissor_rect.min.x = 0;
+			scissor_rect.min.y = 0;
+			HUDS[i].sprites[sprite.second.GetName()].SetScissorRect(scissor_rect);
+		}
+		
 	}
 
 
-	float tempScore = std::stof(scoreTextDynamic.GetText());
-	//if (GetAsyncKeyState(VK_LEFT))
-	//{
-	//	tempScore = tempScore - 1 < 0 ? 0 : tempScore - 1;
-	//}
-	//if (GetAsyncKeyState(VK_RIGHT))
-	//{
-	//	tempScore++;
-	//}
-	tempScore = levelLogic->GetBoard()->score.value;
+	//float tempScore = std::stof(scoreTextDynamic.GetText());
+	//float tempScore = 0;
+	//tempScore = levelLogic->GetBoard()->score.value;
 
 	// update the viewport for the render target
 	//viewport = { 0.0f, 0.0f, (float)screenWidth, (float)screenHeight, 0.0f, 1.0f };
 	con->RSSetViewports(1, &viewport);
 	// store the total elapsed time
-	static auto start = std::chrono::steady_clock::now();
-	double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+	//static auto start = std::chrono::steady_clock::now();
+	//double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
 	// store the state of each key in an array of key states
-	float states[256] = { 0 };
-	for (size_t i = 0; i < ARRAYSIZE(states); i++)
-	{
-		// poll each key to see their states
-		inputProxy.GetState(G_KEY_UNKNOWN + i, states[i]);
-	}
+	//float states[256] = { 0 };
+	//for (size_t i = 0; i < ARRAYSIZE(states); i++)
+	//{
+	//	// poll each key to see their states
+	//	inputProxy.GetState(G_KEY_UNKNOWN + i, states[i]);
+	//}
 	
-	scoreTextDynamic.SetText(std::to_string((int)round(tempScore)));
-	// update the dynamic text so we create the vertices
-	scoreTextDynamic.Update(width * (800.0f / width), height * (450.0f / height));
-	// upload the new information to the vertex buffer using map / unmap
-	const auto& verts = scoreTextDynamic.GetVertices();
-	D3D11_MAPPED_SUBRESOURCE msr = { 0 };
-	con->Map(vertexBufferDynamicText.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msr);
-	memcpy(msr.pData, verts.data(), sizeof(TextVertex) * verts.size());
-	con->Unmap(vertexBufferDynamicText.Get(), 0);
+	//scoreTextDynamic.SetText(std::to_string((int)round(tempScore)));
+	//// update the dynamic text so we create the vertices
+	//scoreTextDynamic.Update(width * (800.0f / width), height * (450.0f / height));
+	//// upload the new information to the vertex buffer using map / unmap
+	//const auto& verts = scoreTextDynamic.GetVertices();
+	//D3D11_MAPPED_SUBRESOURCE msr = { 0 };
+	//con->Map(vertexBufferDynamicText.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msr);
+	//memcpy(msr.pData, verts.data(), sizeof(TextVertex) * verts.size());
+	//con->Unmap(vertexBufferDynamicText.Get(), 0);
 
 	con->Release();
 }
 
-std::vector<Sprite>	ESG::UIRenderer::LoadHudFromXML(std::string filepath)
-{
-	std::vector<Sprite> result;
-
-	tinyxml2::XMLDocument document;
-	tinyxml2::XMLError error_message = document.LoadFile(filepath.c_str());
-	if (error_message != tinyxml2::XML_SUCCESS)
-	{
-		std::cout << "XML file [" + filepath + "] did not load properly." << std::endl;
-		return std::vector<Sprite>();
-	}
-
-	std::string name = document.FirstChildElement("hud")->FindAttribute("name")->Value();
-	GW::MATH2D::GVECTOR2F screen_size;
-	screen_size.x = atof(document.FirstChildElement("hud")->FindAttribute("width")->Value());
-	screen_size.y = atof(document.FirstChildElement("hud")->FindAttribute("height")->Value());
-
-	tinyxml2::XMLElement* current = document.FirstChildElement("hud")->FirstChildElement("element");
-	while (current)
-	{
-		Sprite s = Sprite();
-		name = current->FindAttribute("name")->Value();
-		FLOAT x = atof(current->FindAttribute("pos_x")->Value());
-		FLOAT y = atof(current->FindAttribute("pos_y")->Value());
-		FLOAT sx = atof(current->FindAttribute("scale_x")->Value());
-		FLOAT sy = atof(current->FindAttribute("scale_y")->Value());
-		FLOAT r = atof(current->FindAttribute("rotation")->Value());
-		FLOAT d = atof(current->FindAttribute("depth")->Value());
-		GW::MATH2D::GVECTOR2F s_min, s_max;
-		s_min.x = atof(current->FindAttribute("sr_x")->Value());
-		s_min.y = atof(current->FindAttribute("sr_y")->Value());
-		s_max.x = atof(current->FindAttribute("sr_w")->Value());
-		s_max.y = atof(current->FindAttribute("sr_h")->Value());
-		std::string tid = current->FindAttribute("textureName")->Value();
-
-		s.SetName(name);
-		s.SetScale(sx, sy);
-		s.SetPosition(x, y);
-		s.SetRotation(r);
-		s.SetDepth(d);
-		s.SetScissorRect({ s_min, s_max });
-		s.SetTextureIndex(tid);
-
-		result.push_back(s);
-
-		current = current->NextSiblingElement();
-	}
-	return result;
-}
 
 ESG::UIRenderer::SPRITE_DATA ESG::UIRenderer::UpdateSpriteConstantBufferData(const Sprite& s)
 {
@@ -562,10 +440,10 @@ ID3D11ShaderResourceView** ESG::UIRenderer::GetShaderResource(std::string sprite
 	{
 		std::wstring texturePath = LTEXTURES_PATH;
 
-		spriteName = spriteName + ".dds";
-		int size_needed = MultiByteToWideChar(CP_UTF8, 0, &spriteName[0], (int)spriteName.size(), NULL, 0);
+		std::string tempName = spriteName + ".dds";
+		int size_needed = MultiByteToWideChar(CP_UTF8, 0, &tempName[0], (int)tempName.size(), NULL, 0);
 		std::wstring wstrTo(size_needed, 0);
-		MultiByteToWideChar(CP_UTF8, 0, &spriteName[0], (int)spriteName.size(), &wstrTo[0], size_needed);
+		MultiByteToWideChar(CP_UTF8, 0, &tempName[0], (int)tempName.size(), &wstrTo[0], size_needed);
 
 		texturePath += wstrTo;
 
