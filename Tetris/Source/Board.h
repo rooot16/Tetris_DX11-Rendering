@@ -15,6 +15,8 @@ private:
 	int level;
 	int totalLinesCleared;
 
+	bool gameLost;
+
 	bool timerStarted;
 	int piecePlaceDelay;
 	std::chrono::time_point<std::chrono::steady_clock> startTime;
