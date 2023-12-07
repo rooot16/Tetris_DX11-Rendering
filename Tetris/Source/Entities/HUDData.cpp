@@ -76,6 +76,16 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextStatic.Update(screenWidth, screenHeight);
 	gameHUD.staticTexts["SCORE"] = scoreTextStatic;
 
+	levelTextStatic = Text();
+	levelTextStatic.SetText("LEVEL");
+	levelTextStatic.SetFont(&consolas32);
+	levelTextStatic.SetPosition(-0.4f, -0.3f);
+	levelTextStatic.SetScale(0.85f, 0.85f);
+	levelTextStatic.SetRotation(0.0f);
+	levelTextStatic.SetDepth(0.01f);
+	levelTextStatic.Update(screenWidth, screenHeight);
+	gameHUD.staticTexts["LEVEL"] = levelTextStatic;
+
 	scoreTextDynamic = Text();
 	scoreTextDynamic.SetText("SCORE");
 	scoreTextDynamic.SetFont(&consolas32);
@@ -85,6 +95,17 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextDynamic.SetDepth(0.01f);
 	scoreTextDynamic.Update(screenWidth, screenHeight);
 	gameHUD.dynamicTexts["SCORE"] = scoreTextDynamic;
+
+	levelTextDynamic = Text();
+	levelTextDynamic.SetText("99999");
+	levelTextDynamic.SetFont(&consolas32);
+	levelTextDynamic.SetPosition(-0.4f, -0.4f);
+	levelTextDynamic.SetScale(0.75f, 0.75f);
+	levelTextDynamic.SetRotation(0.0f);
+	levelTextDynamic.SetDepth(0.01f);
+	levelTextDynamic.Update(screenWidth, screenHeight);
+	gameHUD.dynamicTexts["LEVEL"] = levelTextDynamic;
+
 	gameHUD.name = std::string("GameHUD");
 }
 

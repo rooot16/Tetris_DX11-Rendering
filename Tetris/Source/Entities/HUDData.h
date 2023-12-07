@@ -20,12 +20,17 @@ namespace ESG
 
 		// font object used for rendering text
 		Font consolas32;
-			 
+		
+
+		//Game HUD
 		Text scoreTextStatic;
 		Text nextTextStatic;
 		Text bagTextStatic;
+		Text levelTextStatic;
 		Text scoreTextDynamic;
-			 
+		Text levelTextDynamic;
+		
+		//Pause Menu
 		Text resumeTextStatic;
 		Text mainMenuTextStatic;
 
