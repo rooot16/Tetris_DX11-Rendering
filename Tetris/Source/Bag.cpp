@@ -46,7 +46,7 @@ int Bag::GetNextPiece() {
 }
 
 std::string* Bag::GetPieces() {
-	std::string result[7];
+	std::string* result = new std::string[7];
 
 	for (int i = 0; i < 7; i++) {
 		switch (pieceBag[i]) {
