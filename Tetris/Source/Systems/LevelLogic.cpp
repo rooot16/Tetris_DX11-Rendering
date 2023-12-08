@@ -17,6 +17,7 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 	game = _game;
 	gameConfig = _gameConfig;
 	audioEngine = _audioEngine;
+	char path;
 	// create an asynchronus version of the world
 	gameAsync = game->async_stage(); // just used for adding stuff, don't try to read data
 	gameLock.Create();
@@ -55,7 +56,17 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 			});
 
 	// Load and play level one's music
-	currentTrack.Create("../Music/TetrisPiano.wav", audioEngine, 0.15f);
+	switch (rand() % 2 + 1)
+	{ 
+	case 1:
+		currentTrack.Create("../Music/TetrisPiano.wav", audioEngine, 0.15f);
+			break;
+	case 2:
+		currentTrack.Create("../Music/PuzzleLoop.wav", audioEngine, 0.5f);
+			break;
+	default:
+		currentTrack.Create("../Music/TetrisPiano.wav", audioEngine, 0.15f);
+	}
 	currentTrack.Play(true);
 
 	return true;
