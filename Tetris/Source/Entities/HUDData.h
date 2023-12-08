@@ -39,10 +39,17 @@ namespace ESG
 		Text restartTextStatic;
 		Text youLoseTextStatic;
 
+		//Main Menu
+		Text titleTextStatic;
+		Text startTextStatic;
+		Text optionsTextStatic;
+		Text quitTextStatic;
+
 		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
 		void LoadGameHUD();
 		void LoadPauseHUD();
 		void LoadLoseHUD();
+		void LoadMainMenuHUD();
 
 		int screenWidth, screenHeight;
 	public:

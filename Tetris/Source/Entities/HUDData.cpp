@@ -198,6 +198,18 @@ void ESG::HUDData::LoadLoseHUD()
 	loseHUD.name = std::string("LoseHUD");
 }
 
+void ESG::HUDData::LoadMainMenuHUD()
+{
+	std::string filepath = XML_PATH;
+	filepath += "pauseHud.xml";
+	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
+	// insert the xml items into the hud vector
+	for (int i = 0; i < xml_items.size(); i++)
+	{
+		loseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+	}
+}
+
 std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)
 {
 	std::vector<Sprite> result;
