@@ -58,7 +58,7 @@ timerStarted(false), totalLinesCleared(0), level(0), gameLost(false) {
 	audioEngine.Create();
 	rotate.Create("../SoundFX/Rotation.wav", audioEngine, .075f);
 	collide.Create("../SoundFX/BlockPlaced.wav", audioEngine, 1);
-	move.Create("../SoundFX/movePling.wav", audioEngine, .075f);
+	move.Create("../SoundFX/MovePling.wav", audioEngine, .075f);
 	clear.Create("../SoundFX/LineClear.wav", audioEngine, .25f);
 	bagging.Create("../SoundFX/Bagging.wav", audioEngine, .15f);
 

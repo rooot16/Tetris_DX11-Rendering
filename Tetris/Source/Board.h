@@ -79,6 +79,4 @@ public:
 	std::string* GetBagPieces();
 
 	void SetColumnColor();
-
-	void CollideAudio();
 };
