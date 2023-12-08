@@ -50,22 +50,22 @@ std::string* Bag::GetPieces() {
 
 	for (int i = 0; i < 7; i++) {
 		switch (pieceBag[pieceIndex + i]) {
-		case 0:
+		case 2:
 			result[i] = "I";
 			break;
-		case 1:
+		case 4:
 			result[i] = "J";
 			break;
-		case 2:
+		case 3:
 			result[i] = "L";
 			break;
-		case 3:
+		case 0:
 			result[i] = "O";
 			break;
-		case 4:
+		case 5:
 			result[i] = "S";
 			break;
-		case 5:
+		case 1:
 			result[i] = "T";
 			break;
 		case 6:

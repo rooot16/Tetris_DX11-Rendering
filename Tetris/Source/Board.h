@@ -69,11 +69,13 @@ public:
 
 	void SetTileState(int index, bool state);
 	void SetTileState(int row, int column, bool state);
+	void SetGravity(float speed);
 
 	int GetRowCount();
 	int GetColumnCount();
 	float GetGravity();
 	bool GetGameLost();
+	int GetLevel();
 
 	std::string GetHeldPieceType();
 	std::string* GetBagPieces();
