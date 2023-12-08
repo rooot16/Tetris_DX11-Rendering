@@ -131,10 +131,15 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 						{
 							sprite.second.SetScale(1, 1);
 						}
+
+						stage.entity("Level System").enable();
+						stage.entity("Player System").enable();
 					}
 					else
 					{
 						stage.entity("PauseHUD").add<Show>();
+						stage.entity("Level System").disable();
+						stage.entity("Player System").disable();
 					}
 				}
 				if (k_data.data == G_KEY_NUMPAD_2 || k_data.data == G_KEY_NUMPAD_8)
@@ -162,6 +167,8 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 							{
 								sprite.second.SetScale(1, 1);
 							}
+							stage.entity("Level System").enable();
+							stage.entity("Player System").enable();
 							break;
 						case 0:
 							std::cout << "Main Menu Pressed" << std::endl;

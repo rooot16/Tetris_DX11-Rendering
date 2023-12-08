@@ -169,10 +169,10 @@ bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 				{
 					levelLogic->GetBoard()->MovePieceDown();
 				}
-				if (k_data.data == G_KEY_NUMPAD_8)
-				{
-					levelLogic->GetBoard()->MovePieceUp();
-				}
+				//if (k_data.data == G_KEY_NUMPAD_8)
+				//{
+				//	levelLogic->GetBoard()->MovePieceUp();
+				//}
 				if (k_data.data == G_KEY_SPACE)
 				{
 					levelLogic->GetBoard()->HardDrop();
