@@ -471,27 +471,27 @@ void Board::ClearLines() {
 	}
 	//TODO: score stuff here
 	score.AddScore(linesCleared);
-	Update();
-	level = std::floor(totalLinesCleared / 10);
+	totalLinesCleared += linesCleared;
+	level = std::floor(totalLinesCleared / 4); // 10
 
 	switch (level) {
 	case 0:
 		gravity = 0.8;
 		break;
-	case 1:
-		gravity = 0.716;
+	case 1: // 0.716
+		gravity = 0.6;
 		break;
-	case 2:
-		gravity = 0.63;
+	case 2: // 0.63
+		gravity = 0.4;
 		break;
-	case 3:
-		gravity = 0.55;
+	case 3: // 0.55
+		gravity = 0.2;
 		break;
-	case 4:
-		gravity = 0.46;
+	case 4: // 0.46
+		gravity = 0.06;
 		break;
-	case 5:
-		gravity = 0.383;
+	case 5: // 0.383
+		gravity = 0.02;
 		break;
 	case 6:
 		gravity = 0.3;
