@@ -17,6 +17,7 @@ namespace ESG
 
 		HUD gameHUD;
 		HUD pauseHUD;
+		HUD loseHUD;
 
 		// font object used for rendering text
 		Font consolas32;
@@ -34,9 +35,14 @@ namespace ESG
 		Text resumeTextStatic;
 		Text mainMenuTextStatic;
 
+		//Lose Menu
+		Text restartTextStatic;
+		Text youLoseTextStatic;
+
 		std::vector<Sprite>	LoadHudFromXML(std::string filepath);
 		void LoadGameHUD();
 		void LoadPauseHUD();
+		void LoadLoseHUD();
 
 		int screenWidth, screenHeight;
 	public:

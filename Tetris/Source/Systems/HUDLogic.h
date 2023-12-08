@@ -2,7 +2,9 @@
 #ifndef HUDLOGIC_H
 #define HUDLOGIC_H
 #include "../Components/Visuals.h"
+#include "../GameConfig.h"
 #include "LevelLogic.h"
+#include "D3d11RendererLogic.h"
 
 namespace ESG
 {
@@ -11,6 +13,8 @@ namespace ESG
 		// shared connection to the main ECS engine
 		std::shared_ptr<flecs::world> game;
 		LevelLogic* levelLogic;
+		D3D11RendererLogic* rendererLogic;
+		std::weak_ptr<const GameConfig> gameConfig;
 
 		GW::INPUT::GInput immediateInput;
 		GW::INPUT::GBufferedInput bufferedInput;
@@ -18,12 +22,15 @@ namespace ESG
 		GW::CORE::GEventCache pressEvents;
 
 		void ProcessInputEvents(flecs::world& stage);
+		void ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data);
 
 	public:
 		// attach the required logic to the ECS 
 		void Init(
 			std::shared_ptr<flecs::world> _game, 
+			std::weak_ptr<const GameConfig> _gameConfig,
 			LevelLogic* _levelLogic, 
+			D3D11RendererLogic* _rendererLogic,
 			GW::INPUT::GInput _immediateInput,
 			GW::INPUT::GBufferedInput _bufferedInput,
 			GW::INPUT::GController _controllerInput);

@@ -13,6 +13,7 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 
 	LoadGameHUD();
 	LoadPauseHUD();
+	LoadLoseHUD();
 
 	auto hudPrefab = _game->prefab()
 		.set_override<HUD>(gameHUD);
@@ -20,9 +21,13 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	auto pausePrefab = _game->prefab()
 		.set_override<HUD>(pauseHUD);
 
+	auto losePrefab = _game->prefab()
+		.set_override<HUD>(loseHUD);
+
 	// register this prefab by name so other systems can use it
 	RegisterPrefab("GameHUD", hudPrefab);
 	RegisterPrefab("PauseHUD", pausePrefab);
+	RegisterPrefab("LoseHUD", losePrefab);
 }
 
 void ESG::HUDData::LoadGameHUD()
@@ -144,6 +149,53 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseHUD.buttons.push_back({ "ButtonMainMenu", "Main Menu" });
 
 	pauseHUD.name = std::string("PauseHUD");
+}
+
+void ESG::HUDData::LoadLoseHUD()
+{
+	std::string filepath = XML_PATH;
+	filepath += "pauseHud.xml";
+	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
+	// insert the xml items into the hud vector
+	for (int i = 0; i < xml_items.size(); i++)
+	{
+		loseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+	}
+
+	restartTextStatic = Text();
+	restartTextStatic.SetText("Restart");
+	restartTextStatic.SetFont(&consolas32);
+	restartTextStatic.SetPosition(0.01f, 0.01f);
+	restartTextStatic.SetScale(0.75f, 0.75f);
+	restartTextStatic.SetRotation(0.0f);
+	restartTextStatic.SetDepth(0.0004f);
+	restartTextStatic.Update(screenWidth, screenHeight);
+	loseHUD.staticTexts["Restart"] = restartTextStatic;
+
+	mainMenuTextStatic = Text();
+	mainMenuTextStatic.SetText("Main Menu");
+	mainMenuTextStatic.SetFont(&consolas32);
+	mainMenuTextStatic.SetPosition(0.01f, -0.19f);
+	mainMenuTextStatic.SetScale(0.75f, 0.75f);
+	mainMenuTextStatic.SetRotation(0.0f);
+	mainMenuTextStatic.SetDepth(0.0004f);
+	mainMenuTextStatic.Update(screenWidth, screenHeight);
+	loseHUD.staticTexts["Main Menu"] = mainMenuTextStatic;
+
+	youLoseTextStatic = Text();
+	youLoseTextStatic.SetText("YOU LOSE!");
+	youLoseTextStatic.SetFont(&consolas32);
+	youLoseTextStatic.SetPosition(0.0f, 0.5f);
+	youLoseTextStatic.SetScale(1.75f, 1.75f);
+	youLoseTextStatic.SetRotation(0.0f);
+	youLoseTextStatic.SetDepth(0.0004f);
+	youLoseTextStatic.Update(screenWidth, screenHeight);
+	loseHUD.staticTexts["YOU LOSE!"] = youLoseTextStatic;
+
+	loseHUD.buttons.push_back({ "ButtonResume", "RESTART" });
+	loseHUD.buttons.push_back({ "ButtonMainMenu", "Main Menu" });
+
+	loseHUD.name = std::string("LoseHUD");
 }
 
 std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)
