@@ -6,6 +6,7 @@ void ESG::HUDLogic::Init(
 	std::weak_ptr<const GameConfig> _gameConfig,
 	LevelLogic* _levelLogic, 
 	D3D11RendererLogic* _rendererLogic,
+	PlayerLogic* _playerLogic,
 	GW::INPUT::GInput _immediateInput, 
 	GW::INPUT::GBufferedInput _bufferedInput,
 	GW::INPUT::GController _controllerInput)
@@ -14,6 +15,7 @@ void ESG::HUDLogic::Init(
 	gameConfig = _gameConfig;
 	levelLogic = _levelLogic;
 	rendererLogic = _rendererLogic;
+	playerLogic = _playerLogic;
 
 	immediateInput = _immediateInput;
 	bufferedInput = _bufferedInput;
@@ -51,14 +53,23 @@ void ESG::HUDLogic::Init(
 						if (!game->entity("LoseHUD").has<Show>())
 						{
 							game->entity("LoseHUD").add<Show>();
+							game->entity("Level System").disable();
+							game->entity("Player System").disable();
 						}
 					}
 					if (std::strcmp(levelLogic->GetBoard()->GetHeldPieceType().c_str(), "Default") != 0)
 					{
 						hud.sprites["NextPiece"].SetTextureIndex(levelLogic->GetBoard()->GetHeldPieceType());
 					}
+					else
+					{
+						hud.sprites["NextPiece"].SetTextureIndex("");
+					}
 					hud.dynamicTexts["SCORE"].SetText(std::to_string((int)round(levelLogic->GetBoard()->score.value)));
 					hud.dynamicTexts["LEVEL"].SetText(std::to_string((int)round(levelLogic->GetBoard()->GetLevel())));
+					std::string minute = levelLogic->GetTimer().y < 10 ? "0" + std::to_string((int)round(levelLogic->GetTimer().y)) : std::to_string((int)round(levelLogic->GetTimer().y));
+					std::string second = levelLogic->GetTimer().x < 10 ? "0" + std::to_string((int)round(levelLogic->GetTimer().x)) : std::to_string((int)round(levelLogic->GetTimer().x));
+					hud.dynamicTexts["TIME"].SetText(minute + " : " + second);
 
 					std::string* temp = levelLogic->GetBoard()->GetBagPieces();
 					std::vector<std::string> tempVector;
@@ -125,15 +136,7 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 				{
 					if (stage.entity("PauseHUD").has<Show>())
 					{
-						stage.entity("PauseHUD").remove<Show>();
-						stage.entity("PauseHUD").get_mut<HUD>()->currentButtonIndex = -1;
-						for (auto& sprite : stage.entity("PauseHUD").get_mut<HUD>()->sprites)
-						{
-							sprite.second.SetScale(1, 1);
-						}
-
-						stage.entity("Level System").enable();
-						stage.entity("Player System").enable();
+						ResetPauseHUD();
 					}
 					else
 					{
@@ -155,46 +158,39 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 				}
 				if (k_data.data == G_KEY_ENTER)
 				{
+					//pause hud selection-------------------------------------------
+
+					int index = stage.entity("LoseHUD").get<HUD>()->currentButtonIndex;
 					if (stage.entity("PauseHUD").has<Show>())
 					{
 						int index = stage.entity("PauseHUD").get<HUD>()->currentButtonIndex;
 						switch (index)
 						{
+						case 2:
+							std::cout << "Main Menu Pressed" << std::endl;
+							break;
 						case 1:
-							stage.entity("PauseHUD").remove<Show>();
-							stage.entity("PauseHUD").get_mut<HUD>()->currentButtonIndex = -1;
-							for (auto& sprite : stage.entity("PauseHUD").get_mut<HUD>()->sprites)
-							{
-								sprite.second.SetScale(1, 1);
-							}
-							stage.entity("Level System").enable();
-							stage.entity("Player System").enable();
+							ResetPauseHUD();
+							Restart();
 							break;
 						case 0:
-							std::cout << "Main Menu Pressed" << std::endl;
+							ResetPauseHUD();
 							break;
 
 						default:
 							break;
 						}
 					}
+					//lose hud selection-------------------------------------------
 					if (stage.entity("LoseHUD").has<Show>())
 					{
-						std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
-						int row = (*readCfg).at("Board").at("row").as<int>();
-						int col = (*readCfg).at("Board").at("col").as<int>();
-						int index = stage.entity("LoseHUD").get<HUD>()->currentButtonIndex;
 						switch (index)
 						{
-						case 1:
-							stage.entity("LoseHUD").remove<Show>();
-
-							levelLogic->ClearBoard();
-							levelLogic->InitBoard(row, col);
-							rendererLogic->UpdateBoard();
-							rendererLogic->UpdatePerspectiveRatio();
-							break;
 						case 0:
+							stage.entity("LoseHUD").remove<Show>();
+							Restart();
+							break;
+						case 1:
 							std::cout << "Main Menu Pressed" << std::endl;
 							break;
 
@@ -208,32 +204,74 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 	}
 }
 
+void ESG::HUDLogic::ResetPauseHUD()
+{
+	game->entity("PauseHUD").remove<Show>();
+	game->entity("PauseHUD").get_mut<HUD>()->currentButtonIndex = -1;
+	for (auto& sprite : game->entity("PauseHUD").get_mut<HUD>()->sprites)
+	{
+		sprite.second.SetScale(1, 1);
+	}
+	game->entity("Level System").enable();
+	game->entity("Player System").enable();
+	playerLogic->GetCache()->Clear();
+}
+
+void ESG::HUDLogic::Restart()
+{
+	std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
+	int row = (*readCfg).at("Board").at("row").as<int>();
+	int col = (*readCfg).at("Board").at("col").as<int>();
+	game->entity("Level System").enable();
+	game->entity("Player System").enable();
+
+	levelLogic->ClearBoard();
+	levelLogic->InitBoard(row, col);
+	rendererLogic->UpdateBoard();
+	rendererLogic->UpdatePerspectiveRatio();
+	playerLogic->GetCache()->Clear();
+	game->entity("LoseHUD").get_mut<HUD>()->currentButtonIndex = -1;
+	for (auto& sprite : game->entity("LoseHUD").get_mut<HUD>()->sprites)
+	{
+		sprite.second.SetScale(1, 1);
+	}
+}
 
 void ESG::HUDLogic::ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data)
 {
 	int res = 0;
 	if (k_data.data == G_KEY_NUMPAD_2)
 	{
-		res = -1;
+		res = 1;
 	}
 	else
 	{
-		res = 1;
+		res = -1;
 	}
+	//int index = entity.get<HUD>()->currentButtonIndex;
+	//index = std::clamp(index + res, 0, (int)entity.get<HUD>()->buttons.size() - 1);
+	////index = index + res >= stage.entity("PauseHUD").get<HUD>()->buttons.size() ? 0 : index + res;
+	//entity.get_mut<HUD>()->currentButtonIndex = index;
+	//for (auto& sprite : entity.get_mut<HUD>()->sprites)
+	//{
+	//	if (std::strcmp(sprite.second.GetName().c_str(),
+	//		entity.get<HUD>()->buttons[index].sprite.c_str()) == 0)
+	//	{
+	//		sprite.second.SetScale(1.2f, 1.2f);
+	//	}
+	//	else
+	//	{
+	//		sprite.second.SetScale(1.0f, 1.0f);
+	//	}
+	//}
+
+
 	int index = entity.get<HUD>()->currentButtonIndex;
+	int lastIndex = index < 0 ? 0 : index;
 	index = std::clamp(index + res, 0, (int)entity.get<HUD>()->buttons.size() - 1);
 	//index = index + res >= stage.entity("PauseHUD").get<HUD>()->buttons.size() ? 0 : index + res;
 	entity.get_mut<HUD>()->currentButtonIndex = index;
-	for (auto& sprite : entity.get_mut<HUD>()->sprites)
-	{
-		if (std::strcmp(sprite.second.GetName().c_str(),
-			entity.get<HUD>()->buttons[index].sprite.c_str()))
-		{
-			sprite.second.SetScale(1.2f, 1.2f);
-		}
-		else
-		{
-			sprite.second.SetScale(1.0f, 1.0f);
-		}
-	}
+
+	entity.get_mut<HUD>()->sprites[entity.get<HUD>()->buttons[lastIndex].sprite].SetScale(1.0f, 1.0f);
+	entity.get_mut<HUD>()->sprites[entity.get<HUD>()->buttons[index].sprite].SetScale(1.2f, 1.2f);
 }

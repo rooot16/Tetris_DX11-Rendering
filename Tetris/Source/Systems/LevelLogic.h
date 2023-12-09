@@ -32,6 +32,9 @@ namespace ESG
 		float deltaTime = 0;
 		float lastTime = 0;
 
+		float timerSecond = 0;
+		float timerMinute = 0;
+
 		float blockDropTimer = 0;
 	public:
 		// attach the required logic to the ECS 
@@ -45,6 +48,7 @@ namespace ESG
 		bool Shutdown();
 
 		void ClearBoard();
+		GW::MATH2D::GVECTOR2F GetTimer();
 		Board* GetBoard()
 		{
 			return board;

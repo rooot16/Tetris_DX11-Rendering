@@ -5,6 +5,7 @@
 #include "../GameConfig.h"
 #include "LevelLogic.h"
 #include "D3d11RendererLogic.h"
+#include "PlayerLogic.h"
 
 namespace ESG
 {
@@ -14,6 +15,7 @@ namespace ESG
 		std::shared_ptr<flecs::world> game;
 		LevelLogic* levelLogic;
 		D3D11RendererLogic* rendererLogic;
+		PlayerLogic* playerLogic;
 		std::weak_ptr<const GameConfig> gameConfig;
 
 		GW::INPUT::GInput immediateInput;
@@ -24,6 +26,8 @@ namespace ESG
 		void ProcessInputEvents(flecs::world& stage);
 		void ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data);
 
+		void Restart();
+		void ResetPauseHUD();
 	public:
 		// attach the required logic to the ECS 
 		void Init(
@@ -31,6 +35,7 @@ namespace ESG
 			std::weak_ptr<const GameConfig> _gameConfig,
 			LevelLogic* _levelLogic, 
 			D3D11RendererLogic* _rendererLogic,
+			PlayerLogic* _playerLogic,
 			GW::INPUT::GInput _immediateInput,
 			GW::INPUT::GBufferedInput _bufferedInput,
 			GW::INPUT::GController _controllerInput);

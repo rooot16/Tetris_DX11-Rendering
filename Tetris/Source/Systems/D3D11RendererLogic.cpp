@@ -237,7 +237,7 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 		sun =
 		{
 			{ 0.9f, 0.9f, 1.0f, 1.0f },
-			{ 0.1, -0.3, 1 },
+			{ 0.1, -0.2, 1 },
 			{ 0.1f, 0.1f, 0.1f, 1.0f },
 			1, true
 		};
@@ -728,7 +728,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 				tempMesh.worldMatrix = prefabs[name].meshInfo[j].worldMatrix;
 				tempMesh.worldMatrix.row4.x = p.value.x;
 				tempMesh.worldMatrix.row4.y = p.value.y;
-				tempMesh.worldMatrix.row4.z = 1;
+				tempMesh.worldMatrix.row4.z = p.value.z;
 				//tempMesh.color = prefabs[name].meshInfo[j].color;
 				if (name == "Block")
 				{

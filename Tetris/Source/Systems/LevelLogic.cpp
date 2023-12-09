@@ -25,11 +25,6 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 
 	InitBoard();
 
-	timedEvents.Create(1 * 1000, [this]()
-		{
-			//board->SetTileColor(
-		}, 2); // wait 5 seconds to start enemy wave
-
 	// create a system the runs at the end of the frame only once to merge async changes
 	struct LevelSystem {}; // local definition so we control iteration counts
 	game->entity("Level System").add<LevelSystem>();
@@ -54,7 +49,21 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 
 				lastTime = game->time();
 			});
-
+	timedEvents.Create(1000, [this]()
+		{
+			if (game->entity("Level System").enabled())
+			{
+				if (timerSecond + 1 >= 60)
+				{
+					timerSecond = 0;
+					timerMinute++;
+				}
+				else
+				{
+					timerSecond++;
+				}
+			}
+		}, 1000); // wait 5 seconds to start enemy wave
 	// Load and play level one's music
 	switch (rand() % 2 + 1)
 	{ 
@@ -100,6 +109,8 @@ bool ESG::LevelLogic::Activate(bool runSystem)
 
 void ESG::LevelLogic::InitBoard(int _row, int _col)
 {
+	timerSecond = 0;
+	timerMinute = 0;
 	gameLock.LockSyncWrite();
 	if (board != nullptr)
 	{
@@ -175,7 +186,7 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 			if (RetreivePrefab("Block", et1))
 			{
 				gameAsync.entity().is_a(et1)
-					.set<Position>({ -(width - 1) + j * 2.0f, (height - 1) + i * -2.0f })
+					.set<Position>({ -(width - 1) + j * 2.0f, (height - 1) + i * -2.0f , -5})
 					.set<Coordinate>({ j, i });
 			}
 		}
@@ -190,6 +201,11 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 void ESG::LevelLogic::ClearBoard()
 {
 	//delete board;
+}
+
+GW::MATH2D::GVECTOR2F ESG::LevelLogic::GetTimer()
+{
+	return { timerSecond, timerMinute };
 }
 // **** SAMPLE OF MULTI_THREADED USE ****
 //flecs::world world; // main world

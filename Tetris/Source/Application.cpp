@@ -151,7 +151,7 @@ bool Application::InitSystems()
  {
 	// connect systems to global ECS
 	uiRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem);
-	hudSystem.Init(game, gameConfig, &levelSystem, &dxRenderingSystem, immediateInput, bufferedInput, gamePads);
+	hudSystem.Init(game, gameConfig, &levelSystem, &dxRenderingSystem, &playerSystem, immediateInput, bufferedInput, gamePads);
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
 	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 

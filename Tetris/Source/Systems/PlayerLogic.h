@@ -56,6 +56,11 @@ namespace ESG
 		bool Activate(bool runSystem);
 		// release any resources allocated by the system
 		bool Shutdown(); 
+
+		GW::CORE::GEventCache* GetCache()
+		{
+			return &pressEvents;
+		}
 	private:
 		// how big the input cache can be each frame
 		static constexpr unsigned int Max_Frame_Events = 32;

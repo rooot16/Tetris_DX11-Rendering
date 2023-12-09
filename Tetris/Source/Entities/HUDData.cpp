@@ -69,7 +69,6 @@ void ESG::HUDData::LoadGameHUD()
 	bagTextStatic.SetDepth(0.01f);
 	bagTextStatic.Update(screenWidth, screenHeight);
 	gameHUD.staticTexts["BAG"] = bagTextStatic;
-	//gameHUD.staticTexts.push_back(bagTextStatic);
 
 	scoreTextStatic = Text();
 	scoreTextStatic.SetText("SCORE");
@@ -91,6 +90,18 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextStatic.Update(screenWidth, screenHeight);
 	gameHUD.staticTexts["LEVEL"] = levelTextStatic;
 
+	timerTextStatic = Text();
+	timerTextStatic.SetText("TIME");
+	timerTextStatic.SetFont(&consolas32);
+	timerTextStatic.SetPosition(-0.4f, -0.7f);
+	timerTextStatic.SetScale(0.85f, 0.85f);
+	timerTextStatic.SetRotation(0.0f);
+	timerTextStatic.SetDepth(0.01f);
+	timerTextStatic.Update(screenWidth, screenHeight);
+	gameHUD.staticTexts["TIME"] = timerTextStatic;
+
+	//dynamic texts------------------------------------
+
 	scoreTextDynamic = Text();
 	scoreTextDynamic.SetText("SCORE");
 	scoreTextDynamic.SetFont(&consolas32);
@@ -111,6 +122,16 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextDynamic.Update(screenWidth, screenHeight);
 	gameHUD.dynamicTexts["LEVEL"] = levelTextDynamic;
 
+	timerTextDynamic = Text();
+	timerTextDynamic.SetText("999:99");
+	timerTextDynamic.SetFont(&consolas32);
+	timerTextDynamic.SetPosition(-0.4f, -0.8f);
+	timerTextDynamic.SetScale(0.75f, 0.75f);
+	timerTextDynamic.SetRotation(0.0f);
+	timerTextDynamic.SetDepth(0.01f);
+	timerTextDynamic.Update(screenWidth, screenHeight);
+	gameHUD.dynamicTexts["TIME"] = timerTextDynamic;
+
 	gameHUD.name = std::string("GameHUD");
 }
 
@@ -128,17 +149,27 @@ void ESG::HUDData::LoadPauseHUD()
 	resumeTextStatic = Text();
 	resumeTextStatic.SetText("RESUME");
 	resumeTextStatic.SetFont(&consolas32);
-	resumeTextStatic.SetPosition(0.01f, 0.01f);
+	resumeTextStatic.SetPosition(0.01f, 0.11f);
 	resumeTextStatic.SetScale(0.75f, 0.75f);
 	resumeTextStatic.SetRotation(0.0f);
 	resumeTextStatic.SetDepth(0.0004f);
 	resumeTextStatic.Update(screenWidth, screenHeight);
 	pauseHUD.staticTexts["RESUME"] = resumeTextStatic;
 
+	pauseRestartTextStatic = Text();
+	pauseRestartTextStatic.SetText("RESTART");
+	pauseRestartTextStatic.SetFont(&consolas32);
+	pauseRestartTextStatic.SetPosition(0.01f, -0.09f);
+	pauseRestartTextStatic.SetScale(0.75f, 0.75f);
+	pauseRestartTextStatic.SetRotation(0.0f);
+	pauseRestartTextStatic.SetDepth(0.0004f);
+	pauseRestartTextStatic.Update(screenWidth, screenHeight);
+	pauseHUD.staticTexts["RESTART"] = pauseRestartTextStatic;
+
 	mainMenuTextStatic = Text();
 	mainMenuTextStatic.SetText("Main Menu");
 	mainMenuTextStatic.SetFont(&consolas32);
-	mainMenuTextStatic.SetPosition(0.01f, -0.19f);
+	mainMenuTextStatic.SetPosition(0.01f, -0.29f);
 	mainMenuTextStatic.SetScale(0.75f, 0.75f);
 	mainMenuTextStatic.SetRotation(0.0f);
 	mainMenuTextStatic.SetDepth(0.0004f);
@@ -146,6 +177,7 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseHUD.staticTexts["Main Menu"] = mainMenuTextStatic;
 
 	pauseHUD.buttons.push_back({ "ButtonResume", "RESUME" });
+	pauseHUD.buttons.push_back({ "ButtonRestart", "RESTART" });
 	pauseHUD.buttons.push_back({ "ButtonMainMenu", "Main Menu" });
 
 	pauseHUD.name = std::string("PauseHUD");
@@ -154,7 +186,7 @@ void ESG::HUDData::LoadPauseHUD()
 void ESG::HUDData::LoadLoseHUD()
 {
 	std::string filepath = XML_PATH;
-	filepath += "pauseHud.xml";
+	filepath += "loseHud.xml";
 	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
 	// insert the xml items into the hud vector
 	for (int i = 0; i < xml_items.size(); i++)
@@ -192,7 +224,7 @@ void ESG::HUDData::LoadLoseHUD()
 	youLoseTextStatic.Update(screenWidth, screenHeight);
 	loseHUD.staticTexts["YOU LOSE!"] = youLoseTextStatic;
 
-	loseHUD.buttons.push_back({ "ButtonResume", "RESTART" });
+	loseHUD.buttons.push_back({ "ButtonRestart", "RESTART" });
 	loseHUD.buttons.push_back({ "ButtonMainMenu", "Main Menu" });
 
 	loseHUD.name = std::string("LoseHUD");

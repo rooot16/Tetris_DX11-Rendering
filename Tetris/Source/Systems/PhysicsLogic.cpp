@@ -21,7 +21,9 @@ bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game,
 		GW::MATH2D::GVECTOR2F speed;
 		GW::MATH2D::GVector2D::Scale2F(v.value, e.delta_time(), speed);
 		// adding is simple but doesn't account for orientation
-		GW::MATH2D::GVector2D::Add2F(speed, p.value, p.value);
+		//GW::MATH2D::GVector2D::Add2F(speed, p.value, p.value);
+		p.value.x += speed.x;
+		p.value.y += speed.y;
 	});
 	// **** CLEANUP ****
 	// clean up any objects that end up offscreen

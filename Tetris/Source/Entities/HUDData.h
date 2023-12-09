@@ -28,11 +28,14 @@ namespace ESG
 		Text nextTextStatic;
 		Text bagTextStatic;
 		Text levelTextStatic;
+		Text timerTextStatic;
 		Text scoreTextDynamic;
 		Text levelTextDynamic;
+		Text timerTextDynamic;
 		
 		//Pause Menu
 		Text resumeTextStatic;
+		Text pauseRestartTextStatic;
 		Text mainMenuTextStatic;
 
 		//Lose Menu
