@@ -60,7 +60,7 @@ namespace ESG
 		void LoadMainMenuHUD();
 		void LoadLogoHUD();
 
-		int screenWidth, screenHeight;
+		int widthConstant = 800, heightConstant = 450;
 	public:
 		// Load required entities and/or prefabs into the ECS 
 		void Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const GameConfig> _gameConfig);

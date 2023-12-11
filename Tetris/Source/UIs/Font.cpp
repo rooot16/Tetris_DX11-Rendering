@@ -163,6 +163,7 @@ ESG::Text::Text()
 	rot = { 0.0f, 0.0f };
 	texture_index = -1;
 	alpha = 1;
+	color = { 1, 1, 1 };
 }
 
 ESG::Text::~Text()
@@ -176,6 +177,7 @@ ESG::Text::~Text()
 	rot = { 0.0f, 0.0f };
 	texture_index = -1;
 	alpha = 1;
+	color = { 1, 1, 1 };
 }
 
 ESG::Text::Text(const Text& that)
@@ -196,6 +198,7 @@ ESG::Text& ESG::Text::operator=(const ESG::Text& that)
 		rot = that.rot;
 		texture_index = that.texture_index;
 		alpha = that.alpha;
+		color = that.color;
 	}
 	return *this;
 }
@@ -252,6 +255,11 @@ void ESG::Text::SetDirtyFlag(bool d)
 void ESG::Text::SetAlpha(float _alpha)
 {
 	alpha = _alpha;
+}
+
+void ESG::Text::SetColor(GW::MATH2D::GVECTOR3F _color)
+{
+	color = _color;
 }
 
 void ESG::Text::Update(unsigned int w, unsigned int h)
@@ -375,4 +383,9 @@ bool ESG::Text::GetDirtyFlag() const
 float ESG::Text::GetAlpha() const
 {
 	return alpha;
+}
+
+GW::MATH2D::GVECTOR3F ESG::Text::GetColor() const
+{
+	return color;
 }

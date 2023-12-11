@@ -3,9 +3,9 @@
 
 void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const GameConfig> _gameConfig)
 {
-	std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
-	screenWidth = (*readCfg).at("Window").at("width").as<int>();
-	screenHeight = (*readCfg).at("Window").at("height").as<int>();
+	//std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
+	//screenWidth = (*readCfg).at("Window").at("width").as<int>();
+	//screenHeight = (*readCfg).at("Window").at("height").as<int>();
 
 	std::string filepath = XML_PATH;
 	filepath += "font_consolas_32.xml";
@@ -45,7 +45,7 @@ void ESG::HUDData::LoadGameHUD()
 	{
 		gameHUD.sprites[xml_items[i].GetName()] = xml_items[i];
 	}
-	
+	//gameHUD.sprites["BG"].SetColor({ 1.0f, 0.5f, 0.5f });
 
 	//// sorting lambda based on depth of sprites
 	//auto sortfunc = [=](const Sprite& a, const Sprite& b)
@@ -62,7 +62,8 @@ void ESG::HUDData::LoadGameHUD()
 	nextTextStatic.SetScale(0.85f, 0.85f);
 	nextTextStatic.SetRotation(0.0f);
 	nextTextStatic.SetDepth(0.01f);
-	nextTextStatic.Update(screenWidth, screenHeight);
+	nextTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
+	nextTextStatic.Update(widthConstant, heightConstant);
 	gameHUD.staticTexts["HELD"] = nextTextStatic;
 
 	bagTextStatic = Text();
@@ -72,7 +73,8 @@ void ESG::HUDData::LoadGameHUD()
 	bagTextStatic.SetScale(0.85f, 0.85f);
 	bagTextStatic.SetRotation(0.0f);
 	bagTextStatic.SetDepth(0.01f);
-	bagTextStatic.Update(screenWidth, screenHeight);
+	bagTextStatic.Update(widthConstant, heightConstant);
+	bagTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["BAG"] = bagTextStatic;
 
 	scoreTextStatic = Text();
@@ -82,7 +84,8 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextStatic.SetScale(0.85f, 0.85f);
 	scoreTextStatic.SetRotation(0.0f);
 	scoreTextStatic.SetDepth(0.01f);
-	scoreTextStatic.Update(screenWidth, screenHeight);
+	scoreTextStatic.Update(widthConstant, heightConstant);
+	scoreTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["SCORE"] = scoreTextStatic;
 
 	levelTextStatic = Text();
@@ -92,7 +95,8 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextStatic.SetScale(0.85f, 0.85f);
 	levelTextStatic.SetRotation(0.0f);
 	levelTextStatic.SetDepth(0.01f);
-	levelTextStatic.Update(screenWidth, screenHeight);
+	levelTextStatic.Update(widthConstant, heightConstant);
+	levelTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["LEVEL"] = levelTextStatic;
 
 	timerTextStatic = Text();
@@ -102,7 +106,8 @@ void ESG::HUDData::LoadGameHUD()
 	timerTextStatic.SetScale(0.85f, 0.85f);
 	timerTextStatic.SetRotation(0.0f);
 	timerTextStatic.SetDepth(0.01f);
-	timerTextStatic.Update(screenWidth, screenHeight);
+	timerTextStatic.Update(widthConstant, heightConstant);
+	timerTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["TIME"] = timerTextStatic;
 
 	//dynamic texts------------------------------------
@@ -114,7 +119,7 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextDynamic.SetScale(0.75f, 0.75f);
 	scoreTextDynamic.SetRotation(0.0f);
 	scoreTextDynamic.SetDepth(0.01f);
-	scoreTextDynamic.Update(screenWidth, screenHeight);
+	scoreTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["SCORE"] = scoreTextDynamic;
 
 	levelTextDynamic = Text();
@@ -124,7 +129,7 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextDynamic.SetScale(0.75f, 0.75f);
 	levelTextDynamic.SetRotation(0.0f);
 	levelTextDynamic.SetDepth(0.01f);
-	levelTextDynamic.Update(screenWidth, screenHeight);
+	levelTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["LEVEL"] = levelTextDynamic;
 
 	timerTextDynamic = Text();
@@ -134,7 +139,7 @@ void ESG::HUDData::LoadGameHUD()
 	timerTextDynamic.SetScale(0.75f, 0.75f);
 	timerTextDynamic.SetRotation(0.0f);
 	timerTextDynamic.SetDepth(0.01f);
-	timerTextDynamic.Update(screenWidth, screenHeight);
+	timerTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["TIME"] = timerTextDynamic;
 
 	gameHUD.name = std::string("GameHUD");
@@ -158,7 +163,7 @@ void ESG::HUDData::LoadPauseHUD()
 	resumeTextStatic.SetScale(0.75f, 0.75f);
 	resumeTextStatic.SetRotation(0.0f);
 	resumeTextStatic.SetDepth(0.0004f);
-	resumeTextStatic.Update(screenWidth, screenHeight);
+	resumeTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["RESUME"] = resumeTextStatic;
 
 	pauseRestartTextStatic = Text();
@@ -168,7 +173,7 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseRestartTextStatic.SetScale(0.75f, 0.75f);
 	pauseRestartTextStatic.SetRotation(0.0f);
 	pauseRestartTextStatic.SetDepth(0.0004f);
-	pauseRestartTextStatic.Update(screenWidth, screenHeight);
+	pauseRestartTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["RESTART"] = pauseRestartTextStatic;
 
 	screenTypeTextStatic = Text();
@@ -178,7 +183,7 @@ void ESG::HUDData::LoadPauseHUD()
 	screenTypeTextStatic.SetScale(0.73f, 0.73f);
 	screenTypeTextStatic.SetRotation(0.0f);
 	screenTypeTextStatic.SetDepth(0.0004f);
-	screenTypeTextStatic.Update(screenWidth, screenHeight);
+	screenTypeTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["Full Screen"] = screenTypeTextStatic;
 
 	mainMenuTextStatic = Text();
@@ -188,7 +193,7 @@ void ESG::HUDData::LoadPauseHUD()
 	mainMenuTextStatic.SetScale(0.75f, 0.75f);
 	mainMenuTextStatic.SetRotation(0.0f);
 	mainMenuTextStatic.SetDepth(0.0004f);
-	mainMenuTextStatic.Update(screenWidth, screenHeight);
+	mainMenuTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["Main Menu"] = mainMenuTextStatic;
 
 	pauseHUD.buttons.push_back({ "ButtonResume", "RESUME" });
@@ -217,7 +222,7 @@ void ESG::HUDData::LoadLoseHUD()
 	restartTextStatic.SetScale(0.75f, 0.75f);
 	restartTextStatic.SetRotation(0.0f);
 	restartTextStatic.SetDepth(0.0004f);
-	restartTextStatic.Update(screenWidth, screenHeight);
+	restartTextStatic.Update(widthConstant, heightConstant);
 	loseHUD.staticTexts["Restart"] = restartTextStatic;
 
 	mainMenuTextStatic = Text();
@@ -227,7 +232,7 @@ void ESG::HUDData::LoadLoseHUD()
 	mainMenuTextStatic.SetScale(0.75f, 0.75f);
 	mainMenuTextStatic.SetRotation(0.0f);
 	mainMenuTextStatic.SetDepth(0.0004f);
-	mainMenuTextStatic.Update(screenWidth, screenHeight);
+	mainMenuTextStatic.Update(widthConstant, heightConstant);
 	loseHUD.staticTexts["Main Menu"] = mainMenuTextStatic;
 
 	youLoseTextStatic = Text();
@@ -237,7 +242,7 @@ void ESG::HUDData::LoadLoseHUD()
 	youLoseTextStatic.SetScale(1.75f, 1.75f);
 	youLoseTextStatic.SetRotation(0.0f);
 	youLoseTextStatic.SetDepth(0.0004f);
-	youLoseTextStatic.Update(screenWidth, screenHeight);
+	youLoseTextStatic.Update(widthConstant, heightConstant);
 	loseHUD.staticTexts["YOU LOSE!"] = youLoseTextStatic;
 
 	loseHUD.buttons.push_back({ "ButtonRestart", "RESTART" });
@@ -278,7 +283,8 @@ void ESG::HUDData::LoadLogoHUD()
 	teamName.SetRotation(0.0f);
 	teamName.SetDepth(0.0004f);
 	teamName.SetAlpha(0);
-	teamName.Update(screenWidth, screenHeight);
+	teamName.SetColor({ 1.0f, 0.1f, 0.1f });
+	teamName.Update(widthConstant, heightConstant);
 	logoHUD.staticTexts["TeamName"] = teamName;
 }
 

@@ -72,6 +72,7 @@ namespace ESG
 		bool					dirty;
 
 		float alpha;
+		GW::MATH2D::GVECTOR3F color;
 
 		TextVertex SCRtoNDC(const TextVertex& v, unsigned int w, unsigned int h);
 
@@ -92,7 +93,7 @@ namespace ESG
 		float GetDepth() const;
 		bool GetDirtyFlag() const;
 		float GetAlpha() const;
-
+		GW::MATH2D::GVECTOR3F GetColor() const;
 
 		void SetText(std::string t);
 		void SetFont(Font* f);
@@ -104,5 +105,6 @@ namespace ESG
 		void SetDepth(float depth);
 		void SetDirtyFlag(bool d);
 		void SetAlpha(float _alpha);
+		void SetColor(GW::MATH2D::GVECTOR3F _color);
 	};
 }

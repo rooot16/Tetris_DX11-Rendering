@@ -10,6 +10,7 @@ Sprite::Sprite()
 	scissor_rect = { 0.0f, 0.0f, 0.0f, 0.0f };
 	texture_index = -1;
 	alpha = 1;
+	color = { 1, 1, 1 };
 }
 
 Sprite::~Sprite()
@@ -33,6 +34,7 @@ Sprite& Sprite::operator=(const Sprite& that)
 		scissor_rect = that.scissor_rect;
 		texture_index = that.texture_index;
 		alpha = that.alpha;
+		color = that.color;
 	}
 	return *this;
 }
@@ -80,6 +82,11 @@ std::string Sprite::GetTextureIndex() const
 float Sprite::GetAlpha() const
 {
 	return alpha;
+}
+
+GW::MATH2D::GVECTOR3F Sprite::GetColor() const
+{
+	return color;
 }
 
 void Sprite::SetName(std::string n)
@@ -135,4 +142,9 @@ void Sprite::SetTextureIndex(std::string id)
 void Sprite::SetAlpha(float _alpha)
 {
 	alpha = _alpha;
+}
+
+void Sprite::SetColor(GW::MATH2D::GVECTOR3F _color)
+{
+	color = _color;
 }

@@ -166,9 +166,9 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 		CD3D11_BUFFER_DESC cbDesc(sizeof(constantBufferData), D3D11_BIND_CONSTANT_BUFFER);
 		hr = creator->CreateBuffer(&cbDesc, &cbData, constantBuffer.GetAddressOf());
 
-		D3D11_SUBRESOURCE_DATA bData1 = { &alphaData, 0, 0 };
-		CD3D11_BUFFER_DESC bDesc1(sizeof(alphaData), D3D11_BIND_CONSTANT_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
-		hr = creator->CreateBuffer(&bDesc1, &bData1, alphaBuffer.GetAddressOf());
+		D3D11_SUBRESOURCE_DATA bData1 = { &materialData, 0, 0 };
+		CD3D11_BUFFER_DESC bDesc1(sizeof(materialData), D3D11_BIND_CONSTANT_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+		hr = creator->CreateBuffer(&bDesc1, &bData1, materialBuffer.GetAddressOf());
 	}
 
 	{
@@ -260,7 +260,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 					con->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 					// set and update the constant buffer (cb)
 					con->VSSetConstantBuffers(0, 1, constantBuffer.GetAddressOf());
-					con->PSSetConstantBuffers(0, 1, alphaBuffer.GetAddressOf());
+					con->PSSetConstantBuffers(0, 1, materialBuffer.GetAddressOf());
 
 					float ratio = 0;
 					d3d.GetAspectRatio(ratio);
@@ -288,11 +288,11 @@ void ESG::UIRenderer::SetupDrawcalls()
 							// update the constant buffer with the current sprite's data
 							con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
 
-							GW::MATH::GVECTORF alpha{ sprite.second.GetAlpha(), 0, 0, 0 };
+							GW::MATH::GVECTORF material{ current.GetColor().x, current.GetColor().y, current.GetColor().z, current.GetAlpha() };
 							D3D11_MAPPED_SUBRESOURCE subresource = { 0 };
-							con->Map(alphaBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
-							memcpy(subresource.pData, &alpha, sizeof(alpha));
-							con->Unmap(alphaBuffer.Get(), 0);
+							con->Map(materialBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, &material, sizeof(material));
+							con->Unmap(materialBuffer.Get(), 0);
 
 							// set a texture (srv) and sampler to the pixel shader
 							con->PSSetShaderResources(0, 1, GetShaderResource(current.GetTextureIndex()));
@@ -310,10 +310,10 @@ void ESG::UIRenderer::SetupDrawcalls()
 							memcpy(subresource.pData, text.second.GetVertices().data(), sizeof(TextVertex) * text.second.GetVertices().size());
 							con->Unmap(vertexBufferText.Get(), 0);
 
-							GW::MATH::GVECTORF alpha{ text.second.GetAlpha(), 0, 0, 0 };
-							con->Map(alphaBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
-							memcpy(subresource.pData, &alpha, sizeof(alpha));
-							con->Unmap(alphaBuffer.Get(), 0);
+							GW::MATH::GVECTORF material{ text.second.GetColor().x, text.second.GetColor().y, text.second.GetColor().z, text.second.GetAlpha() };
+							con->Map(materialBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, &material, sizeof(material));
+							con->Unmap(materialBuffer.Get(), 0);
 
 							// update the constant buffer data for the text
 							constantBufferData = UpdateTextConstantBufferData(text.second);
@@ -334,25 +334,10 @@ void ESG::UIRenderer::SetupDrawcalls()
 							memcpy(subresource.pData, text.second.GetVertices().data(), sizeof(TextVertex) * text.second.GetVertices().size());
 							con->Unmap(vertexBufferText.Get(), 0);
 
-							GW::MATH::GVECTORF alpha{ text.second.GetAlpha(), 0, 0, 0 };
-							con->Map(alphaBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
-							memcpy(subresource.pData, &alpha, sizeof(alpha));
-							con->Unmap(alphaBuffer.Get(), 0);
-
-							float width = 0;
-							float height = 0;
-
-							if (screenWidth * 0.5625f <= screenHeight)
-							{
-								width = screenWidth;
-								height = screenWidth * 0.5625f;
-							}
-							else
-							{
-								height = screenHeight;
-								width = screenHeight * 1.778f;
-
-							}
+							GW::MATH::GVECTORF material{ text.second.GetColor().x, text.second.GetColor().y, text.second.GetColor().z, text.second.GetAlpha() };
+							con->Map(materialBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, &material, sizeof(material));
+							con->Unmap(materialBuffer.Get(), 0);
 
 							// update the constant buffer data for the text
 							constantBufferData = UpdateTextConstantBufferData(text.second);
