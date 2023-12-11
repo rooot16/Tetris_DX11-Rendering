@@ -171,7 +171,6 @@ Piece::Piece(int type) : y(2), color({ 0,0,0 }), canHold(true), rotation(0) {
 	x = (columns / 2) - 1;
 }
 
-//TODO: Set staring pos to top middle
 Piece::Piece() : x(0), y(0), type(Type::Default), color({ 1,1,1 }), rotation(0) {
 
 	for (int i = 0; i < 4; i++) {
