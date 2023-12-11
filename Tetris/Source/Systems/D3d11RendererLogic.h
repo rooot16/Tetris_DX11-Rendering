@@ -143,6 +143,8 @@ namespace ESG
 
 		LevelLogic* level;
 
+		PipelineHandles curHandles;
+
 		// used to trigger clean up of vulkan resources
 		GW::CORE::GEventReceiver shutdown;
 	public:
@@ -159,6 +161,8 @@ namespace ESG
 		bool Shutdown();
 
 		void UpdateBoard();
+		int WindowStyle = 0;
+		bool Render = true;
 	private:
 		std::string texturePath = "../Textures/";
 		void InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file = "../GameLevel.txt");

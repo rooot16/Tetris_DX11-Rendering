@@ -9,6 +9,7 @@ Sprite::Sprite()
 	texcoord_rect = { 0.0f, 0.0f, 1.0f, 1.0f };
 	scissor_rect = { 0.0f, 0.0f, 0.0f, 0.0f };
 	texture_index = -1;
+	alpha = 1;
 }
 
 Sprite::~Sprite()
@@ -31,6 +32,7 @@ Sprite& Sprite::operator=(const Sprite& that)
 		texcoord_rect = that.texcoord_rect;
 		scissor_rect = that.scissor_rect;
 		texture_index = that.texture_index;
+		alpha = that.alpha;
 	}
 	return *this;
 }
@@ -73,6 +75,11 @@ GW::MATH2D::GRECTANGLE2F Sprite::GetScissorRect() const
 std::string Sprite::GetTextureIndex() const
 {
 	return texture_index;
+}
+
+float Sprite::GetAlpha() const
+{
+	return alpha;
 }
 
 void Sprite::SetName(std::string n)
@@ -123,4 +130,9 @@ void Sprite::SetScissorRect(GW::MATH2D::GRECTANGLE2F rect)
 void Sprite::SetTextureIndex(std::string id)
 {
 	texture_index = id;
+}
+
+void Sprite::SetAlpha(float _alpha)
+{
+	alpha = _alpha;
 }

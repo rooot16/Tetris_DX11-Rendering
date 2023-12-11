@@ -14,6 +14,7 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	LoadGameHUD();
 	LoadPauseHUD();
 	LoadLoseHUD();
+	LoadLogoHUD();
 
 	auto hudPrefab = _game->prefab()
 		.set_override<HUD>(gameHUD);
@@ -24,10 +25,14 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	auto losePrefab = _game->prefab()
 		.set_override<HUD>(loseHUD);
 
+	auto logoPrefab = _game->prefab()
+		.set_override<HUD>(logoHUD);
+
 	// register this prefab by name so other systems can use it
 	RegisterPrefab("GameHUD", hudPrefab);
 	RegisterPrefab("PauseHUD", pausePrefab);
 	RegisterPrefab("LoseHUD", losePrefab);
+	RegisterPrefab("LogoHUD", logoPrefab);
 }
 
 void ESG::HUDData::LoadGameHUD()
@@ -166,10 +171,20 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseRestartTextStatic.Update(screenWidth, screenHeight);
 	pauseHUD.staticTexts["RESTART"] = pauseRestartTextStatic;
 
+	screenTypeTextStatic = Text();
+	screenTypeTextStatic.SetText("Screen Style");
+	screenTypeTextStatic.SetFont(&consolas32);
+	screenTypeTextStatic.SetPosition(0.01f, -0.29f);
+	screenTypeTextStatic.SetScale(0.73f, 0.73f);
+	screenTypeTextStatic.SetRotation(0.0f);
+	screenTypeTextStatic.SetDepth(0.0004f);
+	screenTypeTextStatic.Update(screenWidth, screenHeight);
+	pauseHUD.staticTexts["Full Screen"] = screenTypeTextStatic;
+
 	mainMenuTextStatic = Text();
 	mainMenuTextStatic.SetText("Main Menu");
 	mainMenuTextStatic.SetFont(&consolas32);
-	mainMenuTextStatic.SetPosition(0.01f, -0.29f);
+	mainMenuTextStatic.SetPosition(0.01f, -0.49f);
 	mainMenuTextStatic.SetScale(0.75f, 0.75f);
 	mainMenuTextStatic.SetRotation(0.0f);
 	mainMenuTextStatic.SetDepth(0.0004f);
@@ -178,6 +193,7 @@ void ESG::HUDData::LoadPauseHUD()
 
 	pauseHUD.buttons.push_back({ "ButtonResume", "RESUME" });
 	pauseHUD.buttons.push_back({ "ButtonRestart", "RESTART" });
+	pauseHUD.buttons.push_back({ "ButtonScreenType", "Full Screen" });
 	pauseHUD.buttons.push_back({ "ButtonMainMenu", "Main Menu" });
 
 	pauseHUD.name = std::string("PauseHUD");
@@ -240,6 +256,30 @@ void ESG::HUDData::LoadMainMenuHUD()
 	{
 		loseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
 	}
+}
+
+void ESG::HUDData::LoadLogoHUD()
+{
+	std::string filepath = XML_PATH;
+	filepath += "logoHud.xml";
+	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
+	// insert the xml items into the hud vector
+	for (int i = 0; i < xml_items.size(); i++)
+	{
+		logoHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+		logoHUD.sprites[xml_items[i].GetName()].SetAlpha(0);
+	}
+
+	teamName = Text();
+	teamName.SetText("Team Red Present");
+	teamName.SetFont(&consolas32);
+	teamName.SetPosition(0.0f, -0.2f);
+	teamName.SetScale(2.0f, 2.0f);
+	teamName.SetRotation(0.0f);
+	teamName.SetDepth(0.0004f);
+	teamName.SetAlpha(0);
+	teamName.Update(screenWidth, screenHeight);
+	logoHUD.staticTexts["TeamName"] = teamName;
 }
 
 std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)

@@ -37,25 +37,26 @@ bool Application::Run()
 	
 	while (+window.ProcessWindowEvents())
 	{
-		IDXGISwapChain* swap;
-		ID3D11DeviceContext* con;
-		ID3D11RenderTargetView* view;
-		ID3D11DepthStencilView* depth;
-		if (+d3d11.GetImmediateContext((void**)&con) &&
-			+d3d11.GetRenderTargetView((void**)&view) &&
-			+d3d11.GetDepthStencilView((void**)&depth) &&
-			+d3d11.GetSwapchain((void**)&swap))
-		{
-			con->ClearRenderTargetView(view, clr);
-			con->ClearDepthStencilView(depth, D3D11_CLEAR_DEPTH, 1, 0);
-			GameLoop();
-			swap->Present(1, 0);
-			// release incremented COM reference counts
-			swap->Release();
-			view->Release();
-			depth->Release();
-			con->Release();
-		}
+		//IDXGISwapChain* swap;
+		//ID3D11DeviceContext* con;
+		//ID3D11RenderTargetView* view;
+		//ID3D11DepthStencilView* depth;
+		//if (+d3d11.GetImmediateContext((void**)&con) &&
+		//	+d3d11.GetRenderTargetView((void**)&view) &&
+		//	+d3d11.GetDepthStencilView((void**)&depth) &&
+		//	+d3d11.GetSwapchain((void**)&swap))
+		//{
+		//	con->ClearRenderTargetView(view, clr);
+		//	con->ClearDepthStencilView(depth, D3D11_CLEAR_DEPTH, 1, 0);
+		//	GameLoop();
+		//	swap->Present(1, 0);
+		//	// release incremented COM reference counts
+		//	swap->Release();
+		//	view->Release();
+		//	depth->Release();
+		//	con->Release();
+		//}
+		GameLoop();
 	}
 	
 	return true;
@@ -151,7 +152,7 @@ bool Application::InitSystems()
  {
 	// connect systems to global ECS
 	uiRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem);
-	hudSystem.Init(game, gameConfig, &levelSystem, &dxRenderingSystem, &playerSystem, immediateInput, bufferedInput, gamePads);
+	hudSystem.Init(game, gameConfig, &levelSystem, &dxRenderingSystem, &playerSystem, immediateInput, bufferedInput, gamePads, window, d3d11);
 	if (levelSystem.Init(game, gameConfig, audioEngine) == false)
 		return false;
 	if (playerSystem.Init(	game, gameConfig, immediateInput, bufferedInput, 

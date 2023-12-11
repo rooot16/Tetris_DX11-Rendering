@@ -14,6 +14,7 @@ bool ESG::UIRenderer::Init(std::shared_ptr<flecs::world> _game,
 	gameConfig = _gameConfig;
 	InitializeVars(_window, _d3d);
 	viewport = { 0.0f, 0.0f, 0, 0, 0.0f, 1.0f };
+
 	SetupDrawcalls();
 	// GVulkanSurface will inform us when to release any allocated resources
 	//shutdown.Create(d3d, [&]() {
@@ -164,6 +165,10 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 		// DYNAMIC usage lets us use Map / Unmap
 		CD3D11_BUFFER_DESC cbDesc(sizeof(constantBufferData), D3D11_BIND_CONSTANT_BUFFER);
 		hr = creator->CreateBuffer(&cbDesc, &cbData, constantBuffer.GetAddressOf());
+
+		D3D11_SUBRESOURCE_DATA bData1 = { &alphaData, 0, 0 };
+		CD3D11_BUFFER_DESC bDesc1(sizeof(alphaData), D3D11_BIND_CONSTANT_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+		hr = creator->CreateBuffer(&bDesc1, &bData1, alphaBuffer.GetAddressOf());
 	}
 
 	{
@@ -216,9 +221,23 @@ void ESG::UIRenderer::SetupDrawcalls()
 					ID3D11DeviceContext* con;
 					ID3D11RenderTargetView* view;
 					ID3D11DepthStencilView* depth;
+					IDXGISwapChain* swap;
+
 					d3d.GetImmediateContext((void**)&con);
 					d3d.GetRenderTargetView((void**)&view);
 					d3d.GetDepthStencilView((void**)&depth);
+					d3d.GetSwapchain((void**)&swap);
+
+					//const void* address = static_cast<const void*>(view);
+					//std::stringstream ss;
+					//ss << address;
+					//std::string addressValue = ss.str();
+					//if (std::strcmp("CCCCCCCCCCCCCCCC", addressValue.c_str()) == 0)
+					//{
+					//	con->Release();
+					//	depth->Release();
+					//	return;
+					//}
 
 					// setup the pipeline
 					ID3D11RenderTargetView* const views[] = { view };
@@ -241,6 +260,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 					con->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 					// set and update the constant buffer (cb)
 					con->VSSetConstantBuffers(0, 1, constantBuffer.GetAddressOf());
+					con->PSSetConstantBuffers(0, 1, alphaBuffer.GetAddressOf());
 
 					float ratio = 0;
 					d3d.GetAspectRatio(ratio);
@@ -267,6 +287,13 @@ void ESG::UIRenderer::SetupDrawcalls()
 							con->RSSetScissorRects(1, &rect);
 							// update the constant buffer with the current sprite's data
 							con->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &constantBufferData, 0, 0);
+
+							GW::MATH::GVECTORF alpha{ sprite.second.GetAlpha(), 0, 0, 0 };
+							D3D11_MAPPED_SUBRESOURCE subresource = { 0 };
+							con->Map(alphaBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, &alpha, sizeof(alpha));
+							con->Unmap(alphaBuffer.Get(), 0);
+
 							// set a texture (srv) and sampler to the pixel shader
 							con->PSSetShaderResources(0, 1, GetShaderResource(current.GetTextureIndex()));
 							con->PSSetSamplers(0, 1, samplerState.GetAddressOf());
@@ -282,6 +309,11 @@ void ESG::UIRenderer::SetupDrawcalls()
 							con->Map(vertexBufferText.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
 							memcpy(subresource.pData, text.second.GetVertices().data(), sizeof(TextVertex) * text.second.GetVertices().size());
 							con->Unmap(vertexBufferText.Get(), 0);
+
+							GW::MATH::GVECTORF alpha{ text.second.GetAlpha(), 0, 0, 0 };
+							con->Map(alphaBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, &alpha, sizeof(alpha));
+							con->Unmap(alphaBuffer.Get(), 0);
 
 							// update the constant buffer data for the text
 							constantBufferData = UpdateTextConstantBufferData(text.second);
@@ -301,6 +333,11 @@ void ESG::UIRenderer::SetupDrawcalls()
 							con->Map(vertexBufferText.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
 							memcpy(subresource.pData, text.second.GetVertices().data(), sizeof(TextVertex) * text.second.GetVertices().size());
 							con->Unmap(vertexBufferText.Get(), 0);
+
+							GW::MATH::GVECTORF alpha{ text.second.GetAlpha(), 0, 0, 0 };
+							con->Map(alphaBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &subresource);
+							memcpy(subresource.pData, &alpha, sizeof(alpha));
+							con->Unmap(alphaBuffer.Get(), 0);
 
 							float width = 0;
 							float height = 0;
@@ -328,6 +365,8 @@ void ESG::UIRenderer::SetupDrawcalls()
 						}
 					}
 
+					swap->Present(1, 0);
+					swap->Release();
 					// release temp handles
 					depth->Release();
 					view->Release();

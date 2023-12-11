@@ -17,17 +17,31 @@ namespace ESG
 		D3D11RendererLogic* rendererLogic;
 		PlayerLogic* playerLogic;
 		std::weak_ptr<const GameConfig> gameConfig;
+		GW::SYSTEM::GWindow window;
+		GW::GRAPHICS::GDirectX11Surface d3d;
 
 		GW::INPUT::GInput immediateInput;
 		GW::INPUT::GBufferedInput bufferedInput;
 		GW::INPUT::GController controllerInput;
 		GW::CORE::GEventCache pressEvents;
 
+		unsigned int windowWidth;
+		unsigned int windowHeight;
+		unsigned int windowX;
+		unsigned int windowY;
+
+		float deltaTime = 0;
+		float lastTime = 0;
+		float logoTimer = 0;
+		float logoTime = 5;
+
 		void ProcessInputEvents(flecs::world& stage);
 		void ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data);
 
 		void Restart();
 		void ResetPauseHUD();
+		void ResetLoseHUD();
+		void BackToLogo();
 	public:
 		// attach the required logic to the ECS 
 		void Init(
@@ -38,7 +52,9 @@ namespace ESG
 			PlayerLogic* _playerLogic,
 			GW::INPUT::GInput _immediateInput,
 			GW::INPUT::GBufferedInput _bufferedInput,
-			GW::INPUT::GController _controllerInput);
+			GW::INPUT::GController _controllerInput,
+			GW::SYSTEM::GWindow _window,
+			GW::GRAPHICS::GDirectX11Surface _d3d);
 		// control if the system is actively running
 		void Activate(bool runSystem);
 		// release any resources allocated by the system

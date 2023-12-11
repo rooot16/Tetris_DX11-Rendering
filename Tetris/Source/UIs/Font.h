@@ -71,6 +71,8 @@ namespace ESG
 
 		bool					dirty;
 
+		float alpha;
+
 		TextVertex SCRtoNDC(const TextVertex& v, unsigned int w, unsigned int h);
 
 	public:
@@ -89,6 +91,7 @@ namespace ESG
 		float GetRotation() const;
 		float GetDepth() const;
 		bool GetDirtyFlag() const;
+		float GetAlpha() const;
 
 
 		void SetText(std::string t);
@@ -100,5 +103,6 @@ namespace ESG
 		void SetRotation(float radian);
 		void SetDepth(float depth);
 		void SetDirtyFlag(bool d);
+		void SetAlpha(float _alpha);
 	};
 }

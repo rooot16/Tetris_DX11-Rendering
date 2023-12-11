@@ -9,13 +9,17 @@ void ESG::HUDLogic::Init(
 	PlayerLogic* _playerLogic,
 	GW::INPUT::GInput _immediateInput, 
 	GW::INPUT::GBufferedInput _bufferedInput,
-	GW::INPUT::GController _controllerInput)
+	GW::INPUT::GController _controllerInput,
+	GW::SYSTEM::GWindow _window,
+	GW::GRAPHICS::GDirectX11Surface _d3d)
 {
 	game = _game;
 	gameConfig = _gameConfig;
 	levelLogic = _levelLogic;
 	rendererLogic = _rendererLogic;
 	playerLogic = _playerLogic;
+	window = _window;
+	d3d = _d3d;
 
 	immediateInput = _immediateInput;
 	bufferedInput = _bufferedInput;
@@ -28,13 +32,17 @@ void ESG::HUDLogic::Init(
 	flecs::entity et1;
 	RetreivePrefab("GameHUD", et1);
 	game->entity("GameHUD").is_a(et1);
-	game->entity("GameHUD").add<Show>();
+	//game->entity("GameHUD").add<Show>();
 
 	RetreivePrefab("PauseHUD", et1);
 	game->entity("PauseHUD").is_a(et1);
 
 	RetreivePrefab("LoseHUD", et1);
 	game->entity("LoseHUD").is_a(et1);
+
+	RetreivePrefab("LogoHUD", et1);
+	game->entity("LogoHUD").is_a(et1);
+	game->entity("LogoHUD").add<Show>();
 
 	game->system<>("HUD Input System")
 		.iter([this](flecs::iter it)
@@ -45,6 +53,10 @@ void ESG::HUDLogic::Init(
 	game->system<HUD>("Game HUD System")
 		.each([this](flecs::entity e, HUD& hud)
 			{
+				if (!levelLogic->GetBoard())
+				{
+					return;
+				}
 				if (std::strcmp(hud.name.c_str(), "GameHUD") == 0)
 				{
 					if (levelLogic->GetBoard()->GetGameLost())
@@ -93,6 +105,71 @@ void ESG::HUDLogic::Init(
 					
 				}
 			});
+
+	game->system<>("Logo System")
+		.iter([this](flecs::iter it)
+			{
+				deltaTime = game->time() - lastTime;
+				lastTime = game->time();
+				logoTimer += deltaTime;
+
+				if (logoTimer <= logoTime / 2)
+				{
+					for (auto& sprite : game->entity("LogoHUD").get_mut<HUD>()->sprites)
+					{
+						float num = (logoTime / 4);
+						float num2 = 1 / num;
+						float num3 = (logoTimer - num) * num2;
+						float x = -(powf(num3, 4)) + 1;
+						//float alpha = sinf(G_DEGREE_TO_RADIAN_F(logoTimer * (360 / (logoTime / 2))));
+						sprite.second.SetAlpha(x);
+					}
+				}
+				else
+				{
+					for (auto& text : game->entity("LogoHUD").get_mut<HUD>()->staticTexts)
+					{
+						float num = (logoTime / 4);
+						float num2 = 1 / num;
+						float num3 = ((logoTimer - logoTime / 2) - num) * num2;
+						float x = -(powf(num3, 4)) + 1;
+						text.second.SetAlpha(x);
+					}
+				}
+				
+
+				if (logoTimer >= logoTime)
+				{
+					std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
+					int row = (*readCfg).at("Board").at("row").as<int>();
+					int col = (*readCfg).at("Board").at("col").as<int>();
+					levelLogic->ClearBoard();
+					levelLogic->InitBoard(row, col);
+					rendererLogic->UpdateBoard();
+					rendererLogic->UpdatePerspectiveRatio();
+					playerLogic->GetCache()->Clear();
+
+					game->entity("GameHUD").add<Show>();
+
+					rendererLogic->Render = true;
+					pressEvents.Clear();
+					game->entity("HUD Input System").enable();
+					game->entity("Game HUD System").enable();
+					game->entity("Level System").enable();
+					game->entity("Player System").enable();
+					game->entity("LogoHUD").destruct();
+					game->entity("Logo System").disable();
+
+				}
+			});
+
+		//disable all system during logo phase
+		
+		rendererLogic->Render = false;
+		game->entity("HUD Input System").disable();
+		game->entity("Game HUD System").disable();
+		game->entity("Level System").disable();
+		game->entity("Player System").disable();
 }
 
 void ESG::HUDLogic::Activate(bool runSystem)
@@ -113,6 +190,7 @@ void ESG::HUDLogic::Shutdown()
 	game->entity("GameHUD").remove<Show>();
 	game->entity("PauseHUD").remove<Show>();
 	game->entity("LoseHUD").remove<Show>();
+	game->entity("LogoHUD").remove<Show>();
 	game.reset(); 
 }
 
@@ -166,16 +244,35 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 						int index = stage.entity("PauseHUD").get<HUD>()->currentButtonIndex;
 						switch (index)
 						{
-						case 2:
-							std::cout << "Main Menu Pressed" << std::endl;
+						case 0:
+							ResetPauseHUD();
 							break;
 						case 1:
 							ResetPauseHUD();
 							Restart();
 							break;
-						case 0:
-							ResetPauseHUD();
+						case 2:
+							if (rendererLogic->WindowStyle == 0)
+							{
+								window.GetWidth(windowWidth);
+								window.GetHeight(windowHeight);
+								window.GetX(windowX);
+								window.GetY(windowY);
+								window.ChangeWindowStyle(GW::SYSTEM::GWindowStyle::FULLSCREENBORDERLESS);
+								rendererLogic->WindowStyle = 1;
+							}
+							else
+							{
+								window.ChangeWindowStyle(GW::SYSTEM::GWindowStyle::WINDOWEDBORDERED);
+								window.ResizeWindow(windowWidth, windowHeight);
+								window.MoveWindow(windowX, windowY);
+								rendererLogic->WindowStyle = 0;
+							}
 							break;
+						case 3:
+							BackToLogo();
+							break;
+
 
 						default:
 							break;
@@ -191,7 +288,7 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 							Restart();
 							break;
 						case 1:
-							std::cout << "Main Menu Pressed" << std::endl;
+							BackToLogo();
 							break;
 
 						default:
@@ -217,6 +314,15 @@ void ESG::HUDLogic::ResetPauseHUD()
 	playerLogic->GetCache()->Clear();
 }
 
+void ESG::HUDLogic::ResetLoseHUD()
+{
+	game->entity("LoseHUD").get_mut<HUD>()->currentButtonIndex = -1;
+	for (auto& sprite : game->entity("LoseHUD").get_mut<HUD>()->sprites)
+	{
+		sprite.second.SetScale(1, 1);
+	}
+}
+
 void ESG::HUDLogic::Restart()
 {
 	std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
@@ -230,11 +336,7 @@ void ESG::HUDLogic::Restart()
 	rendererLogic->UpdateBoard();
 	rendererLogic->UpdatePerspectiveRatio();
 	playerLogic->GetCache()->Clear();
-	game->entity("LoseHUD").get_mut<HUD>()->currentButtonIndex = -1;
-	for (auto& sprite : game->entity("LoseHUD").get_mut<HUD>()->sprites)
-	{
-		sprite.second.SetScale(1, 1);
-	}
+	ResetLoseHUD();
 }
 
 void ESG::HUDLogic::ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data)
@@ -248,30 +350,44 @@ void ESG::HUDLogic::ProcessChoose(flecs::world& stage, flecs::entity& entity, GW
 	{
 		res = -1;
 	}
-	//int index = entity.get<HUD>()->currentButtonIndex;
-	//index = std::clamp(index + res, 0, (int)entity.get<HUD>()->buttons.size() - 1);
-	////index = index + res >= stage.entity("PauseHUD").get<HUD>()->buttons.size() ? 0 : index + res;
-	//entity.get_mut<HUD>()->currentButtonIndex = index;
-	//for (auto& sprite : entity.get_mut<HUD>()->sprites)
-	//{
-	//	if (std::strcmp(sprite.second.GetName().c_str(),
-	//		entity.get<HUD>()->buttons[index].sprite.c_str()) == 0)
-	//	{
-	//		sprite.second.SetScale(1.2f, 1.2f);
-	//	}
-	//	else
-	//	{
-	//		sprite.second.SetScale(1.0f, 1.0f);
-	//	}
-	//}
-
 
 	int index = entity.get<HUD>()->currentButtonIndex;
 	int lastIndex = index < 0 ? 0 : index;
 	index = std::clamp(index + res, 0, (int)entity.get<HUD>()->buttons.size() - 1);
-	//index = index + res >= stage.entity("PauseHUD").get<HUD>()->buttons.size() ? 0 : index + res;
 	entity.get_mut<HUD>()->currentButtonIndex = index;
 
 	entity.get_mut<HUD>()->sprites[entity.get<HUD>()->buttons[lastIndex].sprite].SetScale(1.0f, 1.0f);
 	entity.get_mut<HUD>()->sprites[entity.get<HUD>()->buttons[index].sprite].SetScale(1.2f, 1.2f);
+}
+
+void ESG::HUDLogic::BackToLogo()
+{
+	ResetPauseHUD();
+	ResetLoseHUD();
+	rendererLogic->Render = false;
+	game->entity("HUD Input System").disable();
+	game->entity("Game HUD System").disable();
+	game->entity("Level System").disable();
+	game->entity("Player System").disable();
+
+	game->entity("GameHUD").remove<Show>();
+	game->entity("PauseHUD").remove<Show>();
+	game->entity("LoseHUD").remove<Show>();
+	//game->entity("LogoHUD").remove<Show>();
+
+	game->entity("Logo System").enable();
+	game->entity("LogoHUD").add<Show>();
+
+	flecs::entity et1;
+	RetreivePrefab("LogoHUD", et1);
+	game->entity("LogoHUD").is_a(et1);
+	game->entity("LogoHUD").add<Show>();
+	logoTimer = 0;
+
+	if (levelLogic->GetBoard() != nullptr)
+	{
+		levelLogic->ClearBoard();
+	}
+
+	lastTime = game->time();
 }

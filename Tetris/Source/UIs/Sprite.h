@@ -10,6 +10,7 @@ private:
 	GW::MATH2D::GRECTANGLE2F texcoord_rect;
 	GW::MATH2D::GRECTANGLE2F scissor_rect;
 	std::string texture_index;
+	float alpha;
 
 public:
 	Sprite();
@@ -25,6 +26,7 @@ public:
 	GW::MATH2D::GRECTANGLE2F GetTexcoordRect() const;
 	GW::MATH2D::GRECTANGLE2F GetScissorRect() const;
 	std::string GetTextureIndex() const;
+	float GetAlpha() const;
 
 	void SetName(std::string n);
 	void SetPosition(float x, float y);
@@ -36,5 +38,5 @@ public:
 	void SetTexcoordRect(GW::MATH2D::GRECTANGLE2F rect);
 	void SetScissorRect(GW::MATH2D::GRECTANGLE2F rect);
 	void SetTextureIndex(std::string id);
-
+	void SetAlpha(float _alpha);
 };

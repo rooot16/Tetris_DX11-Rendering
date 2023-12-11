@@ -255,13 +255,17 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 	//projectionMatrix.row2 = { 0, 2.0f / orthogonalCamSize, 0, 0 };
 	//projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
 	//projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
-	float multiplier = boardTest->GetColumnCount() > boardTest->GetRowCount() ?
-		(boardTest->GetColumnCount() + 2) * 2 / 84 :
-		(boardTest->GetRowCount() + 2) * 2 / 84;
-	projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
-	projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
-	projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
-	projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+	if (boardTest)
+	{
+		float multiplier = boardTest->GetColumnCount() > boardTest->GetRowCount() ?
+			(boardTest->GetColumnCount() + 2) * 2 / 84 :
+			(boardTest->GetRowCount() + 2) * 2 / 84;
+		projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
+		projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
+		projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+		projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+	}
+	
 
 
 	sun.NormalizeDirection();
@@ -697,7 +701,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		{
 			inputTimer = inputTimer + deltaTime > 1 ? 1 : inputTimer + deltaTime;
 		}
-		
+
 	});
 	// may run multiple times per frame, will run after startDraw
 	updateDraw = game->system<Position, Name>().kind(flecs::OnUpdate)
@@ -705,63 +709,65 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 		// copy all data to our instancing array
 		int i = draw_counter; 
 
-		std::string name = n.name;
-		auto iter = prefabs.find(name);
-		if (iter != prefabs.end())
+		if (Render)
 		{
-			instanceCounter = 0;
-			MeshInstanceData temp;
-			//temp.instanceStartLocation = dynamicObjectMeshes.size();
-			temp.instanceStartLocation = 0;
-			temp.instanceCount = 0;
-
-			bool addPrefabMesh = true;
-			auto iter = dynamicObjectPools.find(name);
-			if (iter != dynamicObjectPools.end())
+			std::string name = n.name;
+			auto iter = prefabs.find(name);
+			if (iter != prefabs.end())
 			{
-				addPrefabMesh = false;
-			}
-			for (int j = 0; j < prefabs[name].meshData.size(); j++)
-			{
+				instanceCounter = 0;
+				MeshInstanceData temp;
+				//temp.instanceStartLocation = dynamicObjectMeshes.size();
+				temp.instanceStartLocation = 0;
+				temp.instanceCount = 0;
 
-				MeshInfo tempMesh;
-				tempMesh.worldMatrix = prefabs[name].meshInfo[j].worldMatrix;
-				tempMesh.worldMatrix.row4.x = p.value.x;
-				tempMesh.worldMatrix.row4.y = p.value.y;
-				tempMesh.worldMatrix.row4.z = p.value.z;
-				//tempMesh.color = prefabs[name].meshInfo[j].color;
-				if (name == "Block")
+				bool addPrefabMesh = true;
+				auto iter = dynamicObjectPools.find(name);
+				if (iter != dynamicObjectPools.end())
 				{
-					int x = e.get<Coordinate>()->x;
-					int y = e.get<Coordinate>()->y;
-					if (x < boardTest->GetColumnCount() && y < boardTest->GetRowCount())
+					addPrefabMesh = false;
+				}
+				for (int j = 0; j < prefabs[name].meshData.size(); j++)
+				{
+
+					MeshInfo tempMesh;
+					tempMesh.worldMatrix = prefabs[name].meshInfo[j].worldMatrix;
+					tempMesh.worldMatrix.row4.x = p.value.x;
+					tempMesh.worldMatrix.row4.y = p.value.y;
+					tempMesh.worldMatrix.row4.z = p.value.z;
+					//tempMesh.color = prefabs[name].meshInfo[j].color;
+					if (name == "Block")
 					{
-						tempMesh.color = boardTest->GetTile(x, y).GetColor();
+						int x = e.get<Coordinate>()->x;
+						int y = e.get<Coordinate>()->y;
+						if (x < boardTest->GetColumnCount() && y < boardTest->GetRowCount())
+						{
+							tempMesh.color = boardTest->GetTile(x, y).GetColor();
+						}
+
 					}
+					else
+					{
+						tempMesh.color = prefabs[name].meshInfo[j].color;
+					}
+					//tempMesh.color.x = boardTest.tile1.GetColor().r;
+					//tempMesh.color.y = boardTest.tile1.GetColor().r;
+					//tempMesh.color.z = boardTest.tile1.GetColor().r;
 
+					tempMesh.speculaReflectivity = prefabs[name].meshInfo[j].speculaReflectivity;
+					tempMesh.specularExponent = prefabs[name].meshInfo[j].specularExponent;
+					tempMesh.transparency = prefabs[name].meshInfo[j].transparency;
+					dynamicObjectMeshes[name].push_back(tempMesh);
+
+					if (addPrefabMesh)
+					{
+						temp.indexStart = prefabs[name].meshData[j].indexStart;
+						temp.indexCount = prefabs[name].meshData[j].indexCount;
+						temp.vertexStart = prefabs[name].meshData[j].vertexStart;
+						temp.texture = prefabs[name].meshData[j].texture;
+						dynamicObjectPools[name].push_back(temp);
+					}
 				}
-				else
-				{
-					tempMesh.color = prefabs[name].meshInfo[j].color;
-				}
-				//tempMesh.color.x = boardTest.tile1.GetColor().r;
-				//tempMesh.color.y = boardTest.tile1.GetColor().r;
-				//tempMesh.color.z = boardTest.tile1.GetColor().r;
-
-				tempMesh.speculaReflectivity = prefabs[name].meshInfo[j].speculaReflectivity;
-				tempMesh.specularExponent = prefabs[name].meshInfo[j].specularExponent;
-				tempMesh.transparency = prefabs[name].meshInfo[j].transparency;
-				dynamicObjectMeshes[name].push_back(tempMesh);
-
-				if (addPrefabMesh)
-				{
-					temp.indexStart = prefabs[name].meshData[j].indexStart;
-					temp.indexCount = prefabs[name].meshData[j].indexCount;
-					temp.vertexStart = prefabs[name].meshData[j].vertexStart;
-					temp.texture = prefabs[name].meshData[j].texture;
-					dynamicObjectPools[name].push_back(temp);
-				}
-
 
 			}
 		}
@@ -774,43 +780,54 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 	});
 	// runs once per frame after updateDraw
 	completeDraw = game->system<RenderingSystem>().kind(flecs::PostUpdate)
-		.each([this](flecs::entity e, RenderingSystem& s) {
-		// run the rendering code just once!
-		// Copy data to this frame's buffer
-		PipelineHandles curHandles = GetCurrentPipelineHandles();
-	
-
-		DrawDynamicObjects(curHandles);
-
-		SetBuffers(curHandles);
-
-		DrawShadowMap(curHandles);
-
-		SetUpPipeline(curHandles);
-		//SetSkyBox(curHandles);
-		for (int i = 0; i < levelMeshInstances.size(); i++)
-		{
-			MeshInstanceData mesh = levelMeshInstances[i];
-			curHandles.context->RSSetState(drawingRenderState.Get());
-
-			SetTexture(mesh.texture.c_str(), curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
-			SetDepth(curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
-			if (transparentObjList.bucket_count() > 0)
+		.each([this](flecs::entity e, RenderingSystem& s)
 			{
-				auto result = transparentObjList.find(mesh.instanceStartLocation);
-				if (result != transparentObjList.end())
+				// run the rendering code just once!
+				// Copy data to this frame's buffer
+				//PipelineHandles curHandles = GetCurrentPipelineHandles();
+				PipelineHandles curHandles;
+				float clr[] = { 0, 0, 0, 1 };
+				IDXGISwapChain* swap;
+				d3d.GetImmediateContext((void**)&curHandles.context);
+				d3d.GetRenderTargetView((void**)&curHandles.targetView);
+				d3d.GetDepthStencilView((void**)&curHandles.depthStencil);
+				d3d.GetSwapchain((void**)&swap);
+				curHandles.context->ClearRenderTargetView(curHandles.targetView, clr);
+				curHandles.context->ClearDepthStencilView(curHandles.depthStencil, D3D11_CLEAR_DEPTH, 1, 0);
+
+				DrawDynamicObjects(curHandles);
+
+				SetBuffers(curHandles);
+
+				DrawShadowMap(curHandles);
+
+				SetUpPipeline(curHandles);
+				//SetSkyBox(curHandles);
+				for (int i = 0; i < levelMeshInstances.size(); i++)
 				{
-					continue;
+					MeshInstanceData mesh = levelMeshInstances[i];
+					curHandles.context->RSSetState(drawingRenderState.Get());
+
+					SetTexture(mesh.texture.c_str(), curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
+					SetDepth(curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
+					if (transparentObjList.bucket_count() > 0)
+					{
+						auto result = transparentObjList.find(mesh.instanceStartLocation);
+						if (result != transparentObjList.end())
+						{
+							continue;
+						}
+					}
+					curHandles.context->DrawIndexedInstanced(mesh.indexCount, mesh.instanceCount, mesh.indexStart, mesh.vertexStart, mesh.instanceStartLocation);
 				}
-			}
-			curHandles.context->DrawIndexedInstanced(mesh.indexCount, mesh.instanceCount, mesh.indexStart, mesh.vertexStart, mesh.instanceStartLocation);
-		}
 
-		//DrawTransparentObjects(curHandles);
+				//DrawTransparentObjects(curHandles);
 
-		ReleasePipelineHandles(curHandles);
+				//swap->Present(1, 0);
+				//swap->Release();
+				ReleasePipelineHandles(curHandles);
 
-	});
+			});
 	// NOTE: I went with multi-system approach for the ease of passing lambdas with "this"
 	// There is a built-in solution for this problem referred to as a "custom runner":
 	// https://github.com/SanderMertens/flecs/blob/master/examples/cpp/systems/custom_runner/src/main.cpp
@@ -999,9 +1016,17 @@ void ESG::D3D11RendererLogic::SetUpPipeline(PipelineHandles handles)
 ESG::D3D11RendererLogic::PipelineHandles ESG::D3D11RendererLogic::GetCurrentPipelineHandles()
 {
 	PipelineHandles retval;
-	d3d.GetImmediateContext((void**)&retval.context);
-	d3d.GetRenderTargetView((void**)&retval.targetView);
-	d3d.GetDepthStencilView((void**)&retval.depthStencil);
+	GW::GReturn gr;
+	gr = d3d.GetImmediateContext((void**)&retval.context);
+	gr = d3d.GetRenderTargetView((void**)&retval.targetView);
+	//if (gr == GW::GReturn::FAILURE)
+	//{
+	//	GW::GReturn gr;
+	//	gr = d3d.ResetBuffer();
+	//	gr = d3d.GetRenderTargetView((void**)&retval.targetView);
+	//}
+
+	gr = d3d.GetDepthStencilView((void**)&retval.depthStencil);
 	return retval;
 }
 
@@ -1127,13 +1152,17 @@ void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
 		//sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
 		//sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
 
-		float multiplier = boardTest->GetColumnCount() > boardTest->GetRowCount() ?
-			(boardTest->GetColumnCount() + 2) * 2 / 84.0f :
-			(boardTest->GetRowCount() + 2) * 2 / 84.0f;
-		sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
-		sceneData.projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
-		sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
-		sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+		if (boardTest)
+		{
+			float multiplier = boardTest->GetColumnCount() > boardTest->GetRowCount() ?
+				(boardTest->GetColumnCount() + 2) * 2 / 84.0f :
+				(boardTest->GetRowCount() + 2) * 2 / 84.0f;
+			sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
+			sceneData.projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
+			sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+			sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+		}
+
 	}
 	
 }

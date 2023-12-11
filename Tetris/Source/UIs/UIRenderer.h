@@ -61,6 +61,11 @@ namespace ESG
 		Texture2D color : register(t0);
 		SamplerState filter : register(s0);
 
+		cbuffer alphaBuffer
+		{
+			float4 alpha;
+		}
+
 		struct PS_IN
 		{
 			float4 pos : SV_POSITION;
@@ -69,7 +74,9 @@ namespace ESG
 
 		float4 main(PS_IN input) : SV_TARGET 
 		{	
-			return color.Sample(filter, input.uv); 
+			float4 retColor = color.Sample(filter, input.uv); 
+			retColor.w *= alpha.x;
+			return retColor;
 		}
 		)";
 
@@ -90,6 +97,7 @@ namespace ESG
 		Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBuffer;
 		Microsoft::WRL::ComPtr<ID3D11Buffer>				indexBuffer;
 		Microsoft::WRL::ComPtr<ID3D11Buffer>				constantBuffer;
+		Microsoft::WRL::ComPtr<ID3D11Buffer>				alphaBuffer;
 
 		Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBufferText;
 		//Microsoft::WRL::ComPtr<ID3D11Buffer>				vertexBufferDynamicText;
@@ -120,7 +128,7 @@ namespace ESG
 			GW::MATH::GVECTORF pos_scale;
 			GW::MATH::GVECTORF rotation_depth;
 		};
-
+		GW::MATH::GVECTORF alphaData = { 1,0,0,0 };//last three number is used for padding
 		// variable to hold the constant buffer information for a sprite
 		SPRITE_DATA											constantBufferData = { 0 };
 

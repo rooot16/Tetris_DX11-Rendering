@@ -23,7 +23,7 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 	gameLock.Create();
 	// Pull enemy Y start location from config file
 
-	InitBoard();
+	//InitBoard();
 
 	// create a system the runs at the end of the frame only once to merge async changes
 	struct LevelSystem {}; // local definition so we control iteration counts
@@ -35,12 +35,16 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 				deltaTime = game->time() - lastTime;
 				blockDropTimer += deltaTime;
 
-				float temp = board->GetGravity();
-				if (blockDropTimer > temp)
+				if (board)
 				{
-					board->MovePieceDown();
-					blockDropTimer = 0;
+					float temp = board->GetGravity();
+					if (blockDropTimer > temp)
+					{
+						board->MovePieceDown();
+						blockDropTimer = 0;
+					}
 				}
+				
 
 				// merge any waiting changes from the last frame that happened on other threads
 				gameLock.LockSyncWrite();
@@ -200,7 +204,12 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 
 void ESG::LevelLogic::ClearBoard()
 {
-	//delete board;
+	if (board != nullptr)
+	{
+		delete board;
+		board = nullptr;
+	}
+	
 }
 
 GW::MATH2D::GVECTOR2F ESG::LevelLogic::GetTimer()

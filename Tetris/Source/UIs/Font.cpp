@@ -162,6 +162,7 @@ ESG::Text::Text()
 	scale = { 0.0f, 0.0f };
 	rot = { 0.0f, 0.0f };
 	texture_index = -1;
+	alpha = 1;
 }
 
 ESG::Text::~Text()
@@ -174,6 +175,7 @@ ESG::Text::~Text()
 	scale = { 0.0f, 0.0f };
 	rot = { 0.0f, 0.0f };
 	texture_index = -1;
+	alpha = 1;
 }
 
 ESG::Text::Text(const Text& that)
@@ -193,6 +195,7 @@ ESG::Text& ESG::Text::operator=(const ESG::Text& that)
 		scale = that.scale;
 		rot = that.rot;
 		texture_index = that.texture_index;
+		alpha = that.alpha;
 	}
 	return *this;
 }
@@ -244,6 +247,11 @@ void ESG::Text::SetDepth(float depth)
 void ESG::Text::SetDirtyFlag(bool d)
 {
 	dirty = d;
+}
+
+void ESG::Text::SetAlpha(float _alpha)
+{
+	alpha = _alpha;
 }
 
 void ESG::Text::Update(unsigned int w, unsigned int h)
@@ -362,4 +370,9 @@ float ESG::Text::GetDepth() const
 bool ESG::Text::GetDirtyFlag() const
 {
 	return dirty;
+}
+
+float ESG::Text::GetAlpha() const
+{
+	return alpha;
 }
