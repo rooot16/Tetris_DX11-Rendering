@@ -18,7 +18,7 @@ private:
 	bool gameLost;
 
 	bool timerStarted;
-	int piecePlaceDelay;
+	float piecePlaceDelay;
 	std::chrono::time_point<std::chrono::steady_clock> startTime;
 	std::chrono::time_point<std::chrono::steady_clock> endTime;
 

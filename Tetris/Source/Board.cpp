@@ -36,7 +36,7 @@ void Board::Update() {
 
 }
 
-Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(1),
+Board::Board(int rows, int columns) : rows(rows), columns(columns), piecePlaceDelay(0.8),
 timerStarted(false), totalLinesCleared(0), level(0), gameLost(false), gravity(0.8) {
 
 	tiles = new Tile * [rows];
@@ -275,12 +275,28 @@ void Board::RotatePieceClockwise() {
 		if (MovePieceLeft())
 			needsWallKick = false;
 
+	bool needsFloorKick = false;
+	for (int i = 0; i < 4; i++) {
+		int newX = curPiece.GetX() + curPiece.offsetsX[i];
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows) {
+			if (tiles[newY][newX].GetState())
+				needsFloorKick = true;
+		}
+		else if (newX < 0 || newX > columns - 1 || newY < 0 || newY > rows - 1)
+			needsFloorKick = true;
+	}
+
 	//floor kick check
-	/*if (needsWallKick && MovePieceUp(true))
-		if (piece.CanFloorKick() && MovePieceUp()) {
-			piece.FloorKicked();
+	if (needsFloorKick && MovePieceUp(true))
+		if (MovePieceUp()) {
+			if (curPiece.CanFloorKick()) {
+				curPiece.FloorKicked();
+				startTime = std::chrono::steady_clock::now();
+			}
 			needsWallKick = false;
-		}*/
+		}
 
 	if (needsWallKick)
 		curPiece = copyPiece;
@@ -391,6 +407,7 @@ void Board::RotatePieceCounterClockwise() {
 			needsWallKick = true;
 	}
 
+
 	if (needsWallKick && MovePieceRight(true))
 		if (MovePieceRight())
 			needsWallKick = false;
@@ -399,12 +416,28 @@ void Board::RotatePieceCounterClockwise() {
 		if (MovePieceLeft())
 			needsWallKick = false;
 
+	bool needsFloorKick = false;
+	for (int i = 0; i < 4; i++) {
+		int newX = curPiece.GetX() + curPiece.offsetsX[i];
+		int newY = curPiece.GetY() + curPiece.offsetsY[i];
+
+		if (newX >= 0 && newX < columns - 1 && newY >= 0 && newY < rows) {
+			if (tiles[newY][newX].GetState())
+				needsFloorKick = true;
+		}
+		else if (newX < 0 || newX > columns - 1 || newY < 0 || newY > rows - 1)
+			needsFloorKick = true;
+	}
+
 	//floor kick check
-	/*if (needsWallKick && MovePieceUp(true))
-		if (piece.CanFloorKick() && MovePieceUp()) {
-			piece.FloorKicked();
+	if (needsFloorKick && MovePieceUp(true))
+		if (MovePieceUp()) {
+			if (curPiece.CanFloorKick()) {
+				curPiece.FloorKicked();
+				startTime = std::chrono::steady_clock::now();
+			}
 			needsWallKick = false;
-		}*/
+		}
 
 	if (needsWallKick)
 		curPiece = copyPiece;
@@ -420,7 +453,7 @@ void Board::TryPlacePiece() {
 	}
 	else {
 		auto elapsedTime = std::chrono::steady_clock::now() - startTime;
-		if (elapsedTime >= std::chrono::seconds(piecePlaceDelay)) {
+		if (elapsedTime >= std::chrono::duration_cast<std::chrono::seconds>(std::chrono::duration<float>(piecePlaceDelay))) {
 			PlacePiece();
 		}
 	}
@@ -479,19 +512,19 @@ void Board::ClearLines() {
 		gravity = 0.8;
 		break;
 	case 1: // 0.716
-		gravity = 0.6;
+		gravity = 0.716;
 		break;
 	case 2: // 0.63
-		gravity = 0.4;
+		gravity = 0.63;
 		break;
 	case 3: // 0.55
-		gravity = 0.2;
+		gravity = 0.55;
 		break;
 	case 4: // 0.46
-		gravity = 0.06;
+		gravity = 0.46;
 		break;
 	case 5: // 0.383
-		gravity = 0.02;
+		gravity = 0.383;
 		break;
 	case 6:
 		gravity = 0.3;
@@ -526,8 +559,7 @@ void Board::ClearLines() {
 		gravity = 0.03;
 		break;
 	}
-	if (linesCleared > 0)
-	{
+	if (linesCleared > 0) {
 		clear.Play();
 	}
 	Update();
