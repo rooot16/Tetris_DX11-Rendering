@@ -16,6 +16,7 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	LoadLoseHUD();
 	LoadLogoHUD();
 	LoadMainMenuHUD();
+	LoadCreditHUD();
 
 	auto hudPrefab = _game->prefab()
 		.set_override<HUD>(gameHUD);
@@ -40,7 +41,7 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	RegisterPrefab("PauseHUD", pausePrefab);
 	RegisterPrefab("LoseHUD", losePrefab);
 	RegisterPrefab("LogoHUD", logoPrefab);
-	RegisterPrefab("creditHUD", creditPrefab);
+	RegisterPrefab("CreditHUD", creditPrefab);
 	RegisterPrefab("MainMenuHUD", mainMenuPrefab);
 }
 

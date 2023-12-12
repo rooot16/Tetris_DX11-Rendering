@@ -44,6 +44,9 @@ void ESG::HUDLogic::Init(
 	RetreivePrefab("MainMenuHUD", et1);
 	game->entity("MainMenuHUD").is_a(et1);
 
+	RetreivePrefab("CreditHUD", et1);
+	game->entity("CreditHUD").is_a(et1);
+
 	RetreivePrefab("LogoHUD", et1);
 	game->entity("LogoHUD").is_a(et1);
 	game->entity("LogoHUD").add<Show>();
@@ -52,6 +55,20 @@ void ESG::HUDLogic::Init(
 		.iter([this](flecs::iter it)
 			{
 				ProcessInputEvents(it.world());
+			});
+
+	game->system<>("Credit System")
+		.iter([this](flecs::iter it)
+			{
+				float y = game->entity("CreditHUD").get_mut<HUD>()->sprites["Credits"].GetPosition().y;
+				deltaTime = game->time() - lastTime;
+				lastTime = game->time();
+				y += deltaTime * 0.4f;
+				game->entity("CreditHUD").get_mut<HUD>()->sprites["Credits"].SetPosition({ 0, y });
+				if (y >= 2)
+				{
+					BackToMainMenu();
+				}
 			});
 	
 	game->system<>("Dummy Block Create System")
@@ -238,6 +255,7 @@ void ESG::HUDLogic::Init(
 		game->entity("Player System").disable();
 		game->entity("Dummy Block Create System").disable();
 		game->entity("Dummy Block Control System").disable();
+		game->entity("Credit System").disable();
 }
 
 void ESG::HUDLogic::Activate(bool runSystem)
@@ -257,10 +275,12 @@ void ESG::HUDLogic::Shutdown()
 	game->entity("Game HUD System").destruct();
 	game->entity("HUD Input System").destruct();
 	game->entity("Logo System").destruct();
+	game->entity("Credit System").destruct();
 	game->entity("GameHUD").remove<Show>();
 	game->entity("PauseHUD").remove<Show>();
 	game->entity("LoseHUD").remove<Show>();
 	game->entity("LogoHUD").remove<Show>();
+	game->entity("CreditHUD").remove<Show>();
 	game->entity("MainMenuHUD").remove<Show>();
 	game.reset(); 
 }
@@ -286,6 +306,10 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 					if (stage.entity("PauseHUD").has<Show>())
 					{
 						ResetPauseHUD();
+					}
+					else if (stage.entity("CreditHUD").has<Show>())
+					{
+						BackToMainMenu();
 					}
 					else if(!stage.entity("MainMenuHUD").has<Show>())
 					{
@@ -389,8 +413,22 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 						case 1:
 							ChangeScreenStyle();
 							break;
-						case 2:
+						case 2://Credit Scene
+							game->entity("Dummy Block Create System").disable();
+							game->entity("Dummy Block Control System").disable();
+							game->entity("MainMenuHUD").remove<Show>();
+							game->entity("MainMenuHUD").destruct();
+							game->entity("BG").destruct();
 
+							game->entity("CreditHUD").add<Show>();
+							game->entity("Credit System").enable();
+							game->entity("CreditHUD").get_mut<HUD>()->sprites["Credits"].SetPosition({ 0, -2 });
+							lastTime = game->time();
+
+							game->each([](flecs::entity e, DummyBlock& n)
+								{
+									e.destruct();
+								});
 							break;
 						case 3:
 							GW::SYSTEM::UNIVERSAL_WINDOW_HANDLE win;
@@ -512,6 +550,7 @@ void ESG::HUDLogic::BackToMainMenu()
 	game->entity("GameHUD").remove<Show>();
 	game->entity("PauseHUD").remove<Show>();
 	game->entity("LoseHUD").remove<Show>();
+	game->entity("CreditHUD").remove<Show>();
 
 	flecs::entity et1;
 	RetreivePrefab("MainMenuHUD", et1);
