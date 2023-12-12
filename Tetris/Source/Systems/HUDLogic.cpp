@@ -513,6 +513,7 @@ void ESG::HUDLogic::BackToLogo()
 	game->entity("Game HUD System").disable();
 	game->entity("Level System").disable();
 	game->entity("Player System").disable();
+	game->entity("Credit System").disable();
 
 	game->entity("GameHUD").remove<Show>();
 	game->entity("PauseHUD").remove<Show>();
@@ -543,6 +544,8 @@ void ESG::HUDLogic::BackToMainMenu()
 	ResetLoseHUD();
 	game->entity("Level System").disable();
 	game->entity("Player System").disable();
+	game->entity("Credit System").disable();
+
 
 	game->entity("Dummy Block Create System").enable();
 	game->entity("Dummy Block Control System").enable();
