@@ -113,8 +113,10 @@ bool Board::MovePieceDown(bool checkOnly) {
 	if (moveable && !checkOnly) {
 		curPiece.SetY(curPiece.GetY() + 1);
 		Update();
+		if (!MovePieceDown(true)) 
+			TryPlacePiece();
 	}
-	else {
+	else if (!checkOnly) {
 		collide.Play();
 		TryPlacePiece();
 	}
