@@ -21,6 +21,7 @@ void Board::Update() {
 			tiles[newY][newX].SetColor({ 0.3, 0.3, 0.3 });
 		else {
 			gameLost = true;
+			lose.Play();
 		}
 	}
 
@@ -61,7 +62,7 @@ timerStarted(false), totalLinesCleared(0), level(0), gameLost(false), gravity(0.
 	move.Create("../SoundFX/MovePling.wav", audioEngine, .075f);
 	clear.Create("../SoundFX/LineClear.wav", audioEngine, .25f);
 	bagging.Create("../SoundFX/Bagging.wav", audioEngine, .15f);
-
+	lose.Create("../SoundFX/Lose.wav", audioEngine, .75f);
 
 	score = {};
 
