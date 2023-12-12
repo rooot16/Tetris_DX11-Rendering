@@ -114,9 +114,10 @@ bool Board::MovePieceDown(bool checkOnly) {
 	if (moveable && !checkOnly) {
 		curPiece.SetY(curPiece.GetY() + 1);
 		Update();
+		if (!MovePieceDown(true)) 
+			TryPlacePiece();
 	}
-	else {
-		collide.Play();
+	else if (!checkOnly) {
 		TryPlacePiece();
 	}
 
@@ -143,6 +144,9 @@ bool Board::MovePieceLeft(bool checkOnly) {
 		curPiece.SetX(curPiece.GetX() - 1);
 		Update();
 	}
+	else if (!checkOnly) {
+		collide.Play();
+	}
 
 	return moveable;
 }
@@ -166,6 +170,9 @@ bool Board::MovePieceRight(bool checkOnly) {
 	if (moveable && !checkOnly) {
 		curPiece.SetX(curPiece.GetX() + 1);
 		Update();
+	}
+	else if (!checkOnly) {
+		collide.Play();
 	}
 
 	return moveable;
@@ -292,14 +299,18 @@ void Board::RotatePieceClockwise() {
 	if (needsFloorKick && MovePieceUp(true))
 		if (MovePieceUp()) {
 			if (curPiece.CanFloorKick()) {
+				copyPiece.FloorKicked();
 				curPiece.FloorKicked();
-				startTime = std::chrono::steady_clock::now();
+				timerStarted = false;
 			}
 			needsFloorKick = false;
 		}
 
-	if (needsWallKick || needsFloorKick)
+	if (needsWallKick || needsFloorKick) {
 		curPiece = copyPiece;
+		collide.Play();
+		return;
+	}
 
 	rotate.Play();
 	Update();
@@ -433,14 +444,19 @@ void Board::RotatePieceCounterClockwise() {
 	if (needsFloorKick && MovePieceUp(true))
 		if (MovePieceUp()) {
 			if (curPiece.CanFloorKick()) {
+				copyPiece.FloorKicked();
 				curPiece.FloorKicked();
-				startTime = std::chrono::steady_clock::now();
+				timerStarted = false;
 			}
 			needsFloorKick = false;
 		}
 
-	if (needsWallKick || needsFloorKick)
+
+	if (needsWallKick || needsFloorKick) {
 		curPiece = copyPiece;
+		collide.Play();
+		return;
+	}
 
 	Update();
 
