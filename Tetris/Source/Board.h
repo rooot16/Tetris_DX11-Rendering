@@ -35,6 +35,7 @@ private:
 	GW::AUDIO::GSound rotate;
 	GW::AUDIO::GSound clear;
 	GW::AUDIO::GSound bagging;
+	GW::AUDIO::GSound lose;
 
 
 	void Update();
