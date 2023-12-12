@@ -37,7 +37,6 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		.override<Position>();
 
 	auto dummyBlockPrefab = _game->prefab()
-		// .set<> in a prefab means components are shared (instanced)
 		.set<Name>({ "DummyBlock" })
 		.override<DummyBlock>()
 		.override<Velocity>()
@@ -45,11 +44,23 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		.override<Position>()
 		.override<Torque>()
 		.override<Material>();
+		//.set_override<Texture>({L""});
+
+	auto dummyTNTPrefab = _game->prefab()
+		.set<Name>({ "DummyTNT" })
+		.override<DummyBlock>()
+		.override<Velocity>()
+		.override<Orientation>()
+		.override<Position>()
+		.override<Torque>()
+		.override<Material>();
+		//.set_override<Texture>({ L"../Texture/tnt.dds" });
 
 	RegisterPrefab("Block", blockPrefab);
 	RegisterPrefab("Wall", wallPrefab);
 	RegisterPrefab("BG", bgPrefab);
 	RegisterPrefab("DummyBlock", dummyBlockPrefab);
+	RegisterPrefab("DummyTNT", dummyTNTPrefab);
 
 	return true;
 }

@@ -26,6 +26,7 @@ namespace ESG
 	};
 	struct Show {};
 
+	//struct Texture { std::wstring name; };
 	struct Color { GW::MATH2D::GVECTOR3F value; };
 	struct SpeculaReflectivity { GW::MATH2D::GVECTOR3F value; };
 

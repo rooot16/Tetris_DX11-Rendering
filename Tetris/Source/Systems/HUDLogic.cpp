@@ -75,6 +75,7 @@ void ESG::HUDLogic::Init(
 						std::uniform_real_distribution<float> offsetRange(-20.0f, 20.0f);
 						std::uniform_real_distribution<float> materialRange(0, 1);
 						std::uniform_real_distribution<float> torqueRange(-1, 1);
+						std::uniform_real_distribution<float> randomRange(0, 10);
 
 						float x = x_range(gen);
 						float y = y_range(gen);
@@ -92,11 +93,17 @@ void ESG::HUDLogic::Init(
 
 						GW::MATH::GMATRIXF orientation = GW::MATH::GIdentityMatrixF;
 
+						if (randomRange(gen) <= 1.0f)
+						{
+							RetreivePrefab("DummyTNT", et1);
+						}
 						et1.set<Position>({ x, y, z })
 							.set<Velocity>({ velocity })
 							.set<Material>({ r,g,b })
 							.set<Torque>({ torque })
 							.set<Orientation>({ orientation });
+
+							
 						game->entity().is_a(et1);
 					}
 				}

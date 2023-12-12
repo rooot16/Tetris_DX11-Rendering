@@ -209,7 +209,7 @@ void ESG::UIRenderer::SetupDrawcalls()
 				}
 				
 			});
-	completeDraw = game->system<UISystem>().kind(flecs::PostFrame)
+	completeDraw = game->system<UISystem>().kind(flecs::PostUpdate)
 		.each([this](flecs::entity e, UISystem& s)
 			{
 				if (Rendering)
