@@ -186,7 +186,7 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseHUD.staticTexts["RESTART"] = pauseRestartTextStatic;
 
 	screenTypeTextStatic = Text();
-	screenTypeTextStatic.SetText("Screen Style");
+	screenTypeTextStatic.SetText("FULL SCREEN");
 	screenTypeTextStatic.SetFont(&consolas32);
 	screenTypeTextStatic.SetPosition(0.01f, -0.29f);
 	screenTypeTextStatic.SetScale(0.73f, 0.73f);
@@ -278,7 +278,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	titleTextStatic.SetScale(1.75f, 1.75f);
 	titleTextStatic.SetRotation(0.0f);
 	titleTextStatic.SetDepth(0.0004f);
-	titleTextStatic.SetColor({ 0.2, 0.75, 0.75 });
+	titleTextStatic.SetColor({ 0.75, 0.25, 0.25 });
 	titleTextStatic.Update(widthConstant, heightConstant);
 	mainMenuHUD.staticTexts["Title"] = titleTextStatic;
 
@@ -293,7 +293,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	mainMenuHUD.staticTexts["START"] = startTextStatic;
 	
 	screenTypeTextStatic = Text();
-	screenTypeTextStatic.SetText("Screen Style");
+	screenTypeTextStatic.SetText("FULL SCREEN");
 	screenTypeTextStatic.SetFont(&consolas32);
 	screenTypeTextStatic.SetPosition(0.01f, -0.09f);
 	screenTypeTextStatic.SetScale(0.73f, 0.73f);
@@ -343,7 +343,7 @@ void ESG::HUDData::LoadLogoHUD()
 	}
 
 	teamName = Text();
-	teamName.SetText("Team Red Present");
+	teamName.SetText("Team Red Presents");
 	teamName.SetFont(&consolas32);
 	teamName.SetPosition(0.0f, -0.2f);
 	teamName.SetScale(2.0f, 2.0f);
