@@ -476,6 +476,8 @@ void Board::PlacePiece() {
 }
 
 void Board::HardDrop() {
+	timerStarted = false;
+
 	collide.Play();
 	while (MovePieceDown(true))
 		MovePieceDown();
@@ -576,14 +578,18 @@ void Board::HoldPiece() {
 	if (heldPiece.type == Piece::Default) {
 		heldPiece = curPiece;
 		curPiece = Piece(bag.PullPiece());
+		curPiece.Held();
+		bagging.Play();
+		timerStarted = false;
 	}
 	else if (heldPiece.type != Piece::Default && curPiece.CanHold()) {
 		curPiece.Held();
 		std::swap(heldPiece, curPiece);
 		curPiece.SetX((curPiece.gameConfig->at("Board").at("col").as<float>() / 2) - 1);
 		curPiece.SetY(2);
+		bagging.Play();
+		timerStarted = false;
 	}
-	bagging.Play();
 	Update();
 }
 
@@ -656,6 +662,3 @@ void Board::SetColumnColor() {
 		GetTile(i, 5).SetState(true);
 	}
 }
-
-
-
