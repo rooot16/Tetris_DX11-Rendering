@@ -91,7 +91,7 @@ bool Board::MovePieceUp(bool checkOnly) {
 	bool moveable = true;
 
 	for (int i = 0; i < 4; i++)
-		if (!((curPiece.GetY() + curPiece.offsetsY[i]) > 0 && !tiles[curPiece.GetY() + curPiece.offsetsY[i] - 1][curPiece.GetX() + curPiece.offsetsX[i]].GetState()))
+		if (!((curPiece.GetY() + curPiece.offsetsY[i]) > 0 && curPiece.GetY() + curPiece.offsetsY[i] < rows && !tiles[curPiece.GetY() + curPiece.offsetsY[i] - 1][curPiece.GetX() + curPiece.offsetsX[i]].GetState()))
 			moveable = false;
 
 
