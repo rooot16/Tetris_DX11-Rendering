@@ -43,6 +43,7 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		.override<Velocity>()
 		.override<Orientation>()
 		.override<Position>()
+		.override<Torque>()
 		.override<Material>();
 
 	RegisterPrefab("Block", blockPrefab);

@@ -74,6 +74,7 @@ void ESG::HUDLogic::Init(
 						std::uniform_real_distribution<float> speedMultiplier(0.5f, 5.0f);
 						std::uniform_real_distribution<float> offsetRange(-20.0f, 20.0f);
 						std::uniform_real_distribution<float> materialRange(0, 1);
+						std::uniform_real_distribution<float> torqueRange(-1, 1);
 
 						float x = x_range(gen);
 						float y = y_range(gen);
@@ -87,10 +88,15 @@ void ESG::HUDLogic::Init(
 						GW::MATH2D::GVector2D::Normalize2F(velocity, velocity);
 						velocity.x *= speed;
 						velocity.y *= speed;
+						GW::MATH::GVECTORF torque{ torqueRange(gen), torqueRange(gen), torqueRange(gen) };
+
+						GW::MATH::GMATRIXF orientation = GW::MATH::GIdentityMatrixF;
 
 						et1.set<Position>({ x, y, z })
 							.set<Velocity>({ velocity })
-							.set<Material>({ r,g,b });
+							.set<Material>({ r,g,b })
+							.set<Torque>({ torque })
+							.set<Orientation>({ orientation });
 						game->entity().is_a(et1);
 					}
 				}
@@ -211,7 +217,7 @@ void ESG::HUDLogic::Init(
 					bg.set<Position>({ 0,0, 10 });
 
 					game->entity("BG").is_a(bg);
-					rendererLogic->isPerspective = true;
+					//rendererLogic->isPerspective = true;
 					rendererLogic->UpdatePerspectiveRatio();
 				}
 			});
@@ -366,7 +372,7 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 									e.destruct();
 								});
 
-							rendererLogic->isPerspective = false;
+							//rendererLogic->isPerspective = false;
 							levelLogic->ClearBoard();
 							levelLogic->InitBoard(row, col);
 							rendererLogic->UpdateBoard();
@@ -510,7 +516,7 @@ void ESG::HUDLogic::BackToMainMenu()
 	bg.set<Position>({ 0,0, 10 });
 	game->entity("BG").is_a(bg);
 
-	rendererLogic->isPerspective = true;
+	//rendererLogic->isPerspective = true;
 
 	game->each([](flecs::entity e, Name& n)
 		{

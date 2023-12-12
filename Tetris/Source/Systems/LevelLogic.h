@@ -17,9 +17,9 @@ namespace ESG
 		// shared connection to the main ECS engine
 		std::shared_ptr<flecs::world> game;
 		// async version of above for threaded operations
-		flecs::world gameAsync; 
+		//flecs::world gameAsync; 
 		// mutex used to protect access to gameAsync 
-		GW::CORE::GThreadShared gameLock;
+		//GW::CORE::GThreadShared gameLock;
 		// non-ownership handle to configuration settings
 		std::weak_ptr<const GameConfig> gameConfig;
 		// Level system will also load and switch music

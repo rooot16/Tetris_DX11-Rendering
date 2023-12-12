@@ -760,7 +760,12 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 						{
 							tempMesh.color = prefabs[name].meshInfo[j].color;
 						}
-						
+						if (e.has<Orientation>())
+						{
+							tempMesh.worldMatrix.row1 = e.get<Orientation>()->value.row1;
+							tempMesh.worldMatrix.row2 = e.get<Orientation>()->value.row2;
+							tempMesh.worldMatrix.row3 = e.get<Orientation>()->value.row3;
+						}
 					}
 					//tempMesh.color.x = boardTest.tile1.GetColor().r;
 					//tempMesh.color.y = boardTest.tile1.GetColor().r;

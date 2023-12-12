@@ -25,14 +25,22 @@ bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game,
 		p.value.x += speed.x;
 		p.value.y += speed.y;
 	});
+
+	game->system<Orientation, const Torque>("Torque System")
+		.each([](flecs::entity e, Orientation& o, const Torque& t)
+			{
+				GW::MATH::GMatrix::RotateZLocalF(o.value, G_DEGREE_TO_RADIAN_F(t.value.x), o.value);
+				GW::MATH::GMatrix::RotateXLocalF(o.value, G_DEGREE_TO_RADIAN_F(t.value.y), o.value);
+				GW::MATH::GMatrix::RotateYLocalF(o.value, G_DEGREE_TO_RADIAN_F(t.value.z), o.value);
+			});
 	// **** CLEANUP ****
 	// clean up any objects that end up offscreen
 	game->system<const Position>("Cleanup System")
 		.each([](flecs::entity e, const Position& p) {
-		if (p.value.x > 10.5f || p.value.x < -10.5f ||
-			p.value.y > 10.5f || p.value.y < -15.5f) {
-				//e.destruct();
-		}
+		//if (p.value.x > 10.5f || p.value.x < -10.5f ||
+		//	p.value.y > 10.5f || p.value.y < -15.5f) {
+		//		//e.destruct();
+		//}
 	});
 	// **** COLLISIONS ****
 	// due to wanting to loop through all collidables at once, we do this in two steps:
@@ -97,11 +105,13 @@ bool ESG::PhysicsLogic::Activate(bool runSystem)
 	if (runSystem) {
 		game->entity("Acceleration System").enable();
 		game->entity("Translation System").enable();
+		game->entity("Torque System").enable();
 		game->entity("Cleanup System").enable();
 	}
 	else {
 		game->entity("Acceleration System").disable();
 		game->entity("Translation System").disable();
+		game->entity("Torque System").disable();
 		game->entity("Cleanup System").disable();
 	}
 	return true;
@@ -112,6 +122,7 @@ bool ESG::PhysicsLogic::Shutdown()
 	queryCache.destruct(); // fixes crash on shutdown
 	game->entity("Acceleration System").destruct();
 	game->entity("Translation System").destruct();
+	game->entity("Torque System").destruct();
 	game->entity("Cleanup System").destruct();
 	return true;
 }

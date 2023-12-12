@@ -19,8 +19,8 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 	audioEngine = _audioEngine;
 	char path;
 	// create an asynchronus version of the world
-	gameAsync = game->async_stage(); // just used for adding stuff, don't try to read data
-	gameLock.Create();
+	//gameAsync = game->async_stage(); // just used for adding stuff, don't try to read data
+	//gameLock.Create();
 	// Pull enemy Y start location from config file
 
 	//InitBoard();
@@ -46,10 +46,10 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 				}
 				
 
-				// merge any waiting changes from the last frame that happened on other threads
-				gameLock.LockSyncWrite();
-				gameAsync.merge();
-				gameLock.UnlockSyncWrite();
+				//// merge any waiting changes from the last frame that happened on other threads
+				//gameLock.LockSyncWrite();
+				//gameAsync.merge();
+				//gameLock.UnlockSyncWrite();
 
 				lastTime = game->time();
 			});
@@ -89,7 +89,7 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 bool ESG::LevelLogic::Shutdown()
 {
 	timedEvents = nullptr; // stop adding enemies
-	gameAsync.merge(); // get rid of any remaining commands
+	//gameAsync.merge(); // get rid of any remaining commands
 	game->entity("Level System").destruct();
 	// invalidate the shared pointers
 	game.reset();
@@ -115,7 +115,7 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 {
 	timerSecond = 0;
 	timerMinute = 0;
-	gameLock.LockSyncWrite();
+	//gameLock.LockSyncWrite();
 	if (board != nullptr)
 	{
 		delete board;
@@ -189,7 +189,7 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 			//}
 			if (RetreivePrefab("Block", et1))
 			{
-				gameAsync.entity().is_a(et1)
+				game->entity().is_a(et1)
 					.set<Position>({ -(width - 1) + j * 2.0f, (height - 1) + i * -2.0f , -5})
 					.set<Coordinate>({ j, i });
 			}
@@ -199,7 +199,7 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 		//	.set<Position>({ (width + 1) * 1.0f, (height - 1) + i * -2.0f });
 	}
 	board = new Board(row, col);
-	gameLock.UnlockSyncWrite();
+	//gameLock.UnlockSyncWrite();
 }
 
 void ESG::LevelLogic::ClearBoard()
