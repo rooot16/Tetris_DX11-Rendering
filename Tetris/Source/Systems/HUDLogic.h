@@ -2,6 +2,7 @@
 #ifndef HUDLOGIC_H
 #define HUDLOGIC_H
 #include "../Components/Visuals.h"
+#include "../Components/Identification.h"
 #include "../GameConfig.h"
 #include "LevelLogic.h"
 #include "D3d11RendererLogic.h"
@@ -25,6 +26,8 @@ namespace ESG
 		GW::INPUT::GController controllerInput;
 		GW::CORE::GEventCache pressEvents;
 
+		GW::SYSTEM::GDaemon timedEvents;
+
 		unsigned int windowWidth;
 		unsigned int windowHeight;
 		unsigned int windowX;
@@ -35,6 +38,8 @@ namespace ESG
 		float logoTimer = 0;
 		float logoTime = 5;
 
+		float dummyBlockTimer = 0;
+
 		void ProcessInputEvents(flecs::world& stage);
 		void ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data);
 
@@ -42,6 +47,8 @@ namespace ESG
 		void ResetPauseHUD();
 		void ResetLoseHUD();
 		void BackToLogo();
+		void BackToMainMenu();
+		void ChangeScreenStyle();
 	public:
 		// attach the required logic to the ECS 
 		void Init(

@@ -129,7 +129,7 @@ namespace ESG
 		std::unordered_map<std::string, std::vector<MeshInstanceData>> dynamicObjectPools;
 		std::unordered_map < std::string, std::vector<MeshInfo>> dynamicObjectMeshes;
 
-		bool isPerspective = false;
+
 		float inputTimer = 0;
 		float deltaTime = 0;
 		std::chrono::steady_clock::time_point lastUpdate;
@@ -163,6 +163,7 @@ namespace ESG
 		void UpdateBoard();
 		int WindowStyle = 0;
 		bool Render = true;
+		bool isPerspective = false;
 	private:
 		std::string texturePath = "../Textures/";
 		void InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file = "../GameLevel.txt");

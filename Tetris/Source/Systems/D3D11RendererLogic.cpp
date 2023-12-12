@@ -738,17 +738,29 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 					//tempMesh.color = prefabs[name].meshInfo[j].color;
 					if (name == "Block")
 					{
-						int x = e.get<Coordinate>()->x;
-						int y = e.get<Coordinate>()->y;
-						if (x < boardTest->GetColumnCount() && y < boardTest->GetRowCount())
+						if (boardTest != nullptr)
 						{
-							tempMesh.color = boardTest->GetTile(x, y).GetColor();
+							int x = e.get<Coordinate>()->x;
+							int y = e.get<Coordinate>()->y;
+							if (x < boardTest->GetColumnCount() && y < boardTest->GetRowCount())
+							{
+								tempMesh.color = boardTest->GetTile(x, y).GetColor();
+							}
 						}
+						
 
 					}
 					else
 					{
-						tempMesh.color = prefabs[name].meshInfo[j].color;
+						if (e.has<Material>())
+						{
+							tempMesh.color = e.get<Material>()->diffuse.value;
+						}
+						else
+						{
+							tempMesh.color = prefabs[name].meshInfo[j].color;
+						}
+						
 					}
 					//tempMesh.color.x = boardTest.tile1.GetColor().r;
 					//tempMesh.color.y = boardTest.tile1.GetColor().r;
@@ -1159,6 +1171,13 @@ void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
 				(boardTest->GetRowCount() + 2) * 2 / 84.0f;
 			sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * multiplier), 0, 0, 0 };
 			sceneData.projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * multiplier * (9.0f / 16)), 0, 0 };
+			sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
+			sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
+		}
+		else
+		{
+			sceneData.projectionMatrix.row1 = { 2.0f / (orthogonalCamSize * 0.5f), 0, 0, 0 };
+			sceneData.projectionMatrix.row2 = { 0, 2.0f / (orthogonalCamSize * 0.5f * (9.0f / 16)), 0, 0 };
 			sceneData.projectionMatrix.row3 = { 0, 0, 1.0f / (zFar - zNear), 0 };
 			sceneData.projectionMatrix.row4 = { 0, 0, zNear / (zNear - zFar), 1 };
 		}

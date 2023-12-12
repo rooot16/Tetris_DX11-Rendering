@@ -15,6 +15,7 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	LoadPauseHUD();
 	LoadLoseHUD();
 	LoadLogoHUD();
+	LoadMainMenuHUD();
 
 	auto hudPrefab = _game->prefab()
 		.set_override<HUD>(gameHUD);
@@ -28,11 +29,19 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	auto logoPrefab = _game->prefab()
 		.set_override<HUD>(logoHUD);
 
+	auto creditPrefab = _game->prefab()
+		.set_override<HUD>(creditHUD);
+
+	auto mainMenuPrefab = _game->prefab()
+		.set_override<HUD>(mainMenuHUD);
+
 	// register this prefab by name so other systems can use it
 	RegisterPrefab("GameHUD", hudPrefab);
 	RegisterPrefab("PauseHUD", pausePrefab);
 	RegisterPrefab("LoseHUD", losePrefab);
 	RegisterPrefab("LogoHUD", logoPrefab);
+	RegisterPrefab("creditHUD", creditPrefab);
+	RegisterPrefab("MainMenuHUD", mainMenuPrefab);
 }
 
 void ESG::HUDData::LoadGameHUD()
@@ -254,13 +263,71 @@ void ESG::HUDData::LoadLoseHUD()
 void ESG::HUDData::LoadMainMenuHUD()
 {
 	std::string filepath = XML_PATH;
-	filepath += "pauseHud.xml";
+	filepath += "mainMenuHud.xml";
 	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
 	// insert the xml items into the hud vector
 	for (int i = 0; i < xml_items.size(); i++)
 	{
-		loseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+		mainMenuHUD.sprites[xml_items[i].GetName()] = xml_items[i];
 	}
+
+	titleTextStatic = Text();
+	titleTextStatic.SetText("BLOCK TOPIA");
+	titleTextStatic.SetFont(&consolas32);
+	titleTextStatic.SetPosition(0.01f, 0.41f);
+	titleTextStatic.SetScale(1.75f, 1.75f);
+	titleTextStatic.SetRotation(0.0f);
+	titleTextStatic.SetDepth(0.0004f);
+	titleTextStatic.SetColor({ 0.2, 0.75, 0.75 });
+	titleTextStatic.Update(widthConstant, heightConstant);
+	mainMenuHUD.staticTexts["Title"] = titleTextStatic;
+
+	startTextStatic = Text();
+	startTextStatic.SetText("START");
+	startTextStatic.SetFont(&consolas32);
+	startTextStatic.SetPosition(0.01f, 0.11f);
+	startTextStatic.SetScale(0.75f, 0.75f);
+	startTextStatic.SetRotation(0.0f);
+	startTextStatic.SetDepth(0.0004f);
+	startTextStatic.Update(widthConstant, heightConstant);
+	mainMenuHUD.staticTexts["START"] = startTextStatic;
+	
+	screenTypeTextStatic = Text();
+	screenTypeTextStatic.SetText("Screen Style");
+	screenTypeTextStatic.SetFont(&consolas32);
+	screenTypeTextStatic.SetPosition(0.01f, -0.09f);
+	screenTypeTextStatic.SetScale(0.73f, 0.73f);
+	screenTypeTextStatic.SetRotation(0.0f);
+	screenTypeTextStatic.SetDepth(0.0004f);
+	screenTypeTextStatic.Update(widthConstant, heightConstant);
+	mainMenuHUD.staticTexts["Full Screen"] = screenTypeTextStatic;
+	
+	creditTextStatic = Text();
+	creditTextStatic.SetText("CREDIT");
+	creditTextStatic.SetFont(&consolas32);
+	creditTextStatic.SetPosition(0.01f, -0.29f);
+	creditTextStatic.SetScale(0.75f, 0.75f);
+	creditTextStatic.SetRotation(0.0f);
+	creditTextStatic.SetDepth(0.0004f);
+	creditTextStatic.Update(widthConstant, heightConstant);
+	mainMenuHUD.staticTexts["CREDIT"] = creditTextStatic;
+
+	quitTextStatic = Text();
+	quitTextStatic.SetText("QUIT");
+	quitTextStatic.SetFont(&consolas32);
+	quitTextStatic.SetPosition(0.01f, -0.49f);
+	quitTextStatic.SetScale(0.75f, 0.75f);
+	quitTextStatic.SetRotation(0.0f);
+	quitTextStatic.SetDepth(0.0004f);
+	quitTextStatic.Update(widthConstant, heightConstant);
+	mainMenuHUD.staticTexts["QUIT"] = quitTextStatic;
+
+	mainMenuHUD.buttons.push_back({ "ButtonStart", "START" });
+	mainMenuHUD.buttons.push_back({ "ButtonScreenType", "Full Screen" });
+	mainMenuHUD.buttons.push_back({ "ButtonCredit", "CREDIT" });
+	mainMenuHUD.buttons.push_back({ "ButtonQuit", "QUIT" });
+
+	mainMenuHUD.name = std::string("MainMenuHUD");
 }
 
 void ESG::HUDData::LoadLogoHUD()
@@ -286,6 +353,18 @@ void ESG::HUDData::LoadLogoHUD()
 	teamName.SetColor({ 1.0f, 0.1f, 0.1f });
 	teamName.Update(widthConstant, heightConstant);
 	logoHUD.staticTexts["TeamName"] = teamName;
+}
+
+void ESG::HUDData::LoadCreditHUD()
+{
+	std::string filepath = XML_PATH;
+	filepath += "creditHud.xml";
+	std::vector<Sprite> xml_items = LoadHudFromXML(filepath);
+	// insert the xml items into the hud vector
+	for (int i = 0; i < xml_items.size(); i++)
+	{
+		creditHUD.sprites[xml_items[i].GetName()] = xml_items[i];
+	}
 }
 
 std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)

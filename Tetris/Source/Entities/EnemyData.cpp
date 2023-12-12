@@ -30,8 +30,25 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 		.set_override<Coordinate>({ 0, 0 })
 		.override<Position>();
 
+	auto bgPrefab = _game->prefab()
+		// .set<> in a prefab means components are shared (instanced)
+		.set<Name>({ "BG" })
+		// .override<> ensures a component is unique to each entity created from a prefab
+		.override<Position>();
+
+	auto dummyBlockPrefab = _game->prefab()
+		// .set<> in a prefab means components are shared (instanced)
+		.set<Name>({ "DummyBlock" })
+		.override<DummyBlock>()
+		.override<Velocity>()
+		.override<Orientation>()
+		.override<Position>()
+		.override<Material>();
+
 	RegisterPrefab("Block", blockPrefab);
 	RegisterPrefab("Wall", wallPrefab);
+	RegisterPrefab("BG", bgPrefab);
+	RegisterPrefab("DummyBlock", dummyBlockPrefab);
 
 	return true;
 }

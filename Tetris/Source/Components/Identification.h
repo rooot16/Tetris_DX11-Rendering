@@ -9,6 +9,7 @@ namespace ESG
 	struct Player {};
 	struct Bullet {};
 	struct Enemy {};
+	struct DummyBlock {};
 	struct Lives {};
 	struct Name { std::string name; };
 	struct Coordinate { int x; int y; };

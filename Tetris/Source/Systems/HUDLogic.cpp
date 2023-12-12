@@ -1,5 +1,6 @@
 #include "HUDLogic.h"
 #include "../Entities/Prefabs.h"
+#include <random>
 
 void ESG::HUDLogic::Init(
 	std::shared_ptr<flecs::world> _game, 
@@ -40,6 +41,9 @@ void ESG::HUDLogic::Init(
 	RetreivePrefab("LoseHUD", et1);
 	game->entity("LoseHUD").is_a(et1);
 
+	RetreivePrefab("MainMenuHUD", et1);
+	game->entity("MainMenuHUD").is_a(et1);
+
 	RetreivePrefab("LogoHUD", et1);
 	game->entity("LogoHUD").is_a(et1);
 	game->entity("LogoHUD").add<Show>();
@@ -50,6 +54,56 @@ void ESG::HUDLogic::Init(
 				ProcessInputEvents(it.world());
 			});
 	
+	game->system<>("Dummy Block Create System")
+		.iter([this](flecs::iter it)
+			{
+				deltaTime = game->time() - lastTime;
+				lastTime = game->time();
+				dummyBlockTimer += deltaTime;
+				if (dummyBlockTimer > 0.8f)
+				{
+					dummyBlockTimer = 0;
+					flecs::entity et1;
+					if (RetreivePrefab("DummyBlock", et1))
+					{
+						std::random_device rd;
+						std::mt19937 gen(rd());
+						std::uniform_real_distribution<float> x_range(-40.0f, 40.0f);
+						std::uniform_real_distribution<float> y_range(-30.0f, 30.0f);
+						std::uniform_real_distribution<float> z_range(-10, 7);
+						std::uniform_real_distribution<float> speedMultiplier(0.5f, 5.0f);
+						std::uniform_real_distribution<float> offsetRange(-20.0f, 20.0f);
+						std::uniform_real_distribution<float> materialRange(0, 1);
+
+						float x = x_range(gen);
+						float y = y_range(gen);
+						float z = z_range(gen);
+						float speed = speedMultiplier(gen);
+						float offset = offsetRange(gen);
+						float r = materialRange(gen);
+						float g = materialRange(gen);
+						float b = materialRange(gen);
+						GW::MATH2D::GVECTOR2F velocity{ 0 - x + offset, 0 - y + offset };
+						GW::MATH2D::GVector2D::Normalize2F(velocity, velocity);
+						velocity.x *= speed;
+						velocity.y *= speed;
+
+						et1.set<Position>({ x, y, z })
+							.set<Velocity>({ velocity })
+							.set<Material>({ r,g,b });
+						game->entity().is_a(et1);
+					}
+				}
+			});
+	game->system<DummyBlock>("Dummy Block Control System")
+		.each([this](flecs::entity e, DummyBlock& block)
+			{
+				if (e.get<Position>()->value.x > 50 || e.get<Position>()->value.x < -50 || e.get<Position>()->value.y > 50 || e.get<Position>()->value.y < -50)
+				{
+					e.destruct();
+				}
+			});
+
 	game->system<HUD>("Game HUD System")
 		.each([this](flecs::entity e, HUD& hud)
 			{
@@ -140,26 +194,25 @@ void ESG::HUDLogic::Init(
 
 				if (logoTimer >= logoTime)
 				{
-					std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
-					int row = (*readCfg).at("Board").at("row").as<int>();
-					int col = (*readCfg).at("Board").at("col").as<int>();
-					levelLogic->ClearBoard();
-					levelLogic->InitBoard(row, col);
-					rendererLogic->UpdateBoard();
-					rendererLogic->UpdatePerspectiveRatio();
-					playerLogic->GetCache()->Clear();
-
-					game->entity("GameHUD").add<Show>();
+					game->entity("MainMenuHUD").add<Show>();
 
 					rendererLogic->Render = true;
 					pressEvents.Clear();
 					game->entity("HUD Input System").enable();
 					game->entity("Game HUD System").enable();
-					game->entity("Level System").enable();
-					game->entity("Player System").enable();
+					game->entity("Dummy Block Create System").enable();
+					game->entity("Dummy Block Control System").enable();
+
 					game->entity("LogoHUD").destruct();
 					game->entity("Logo System").disable();
 
+					flecs::entity bg;
+					RetreivePrefab("BG", bg);
+					bg.set<Position>({ 0,0, 10 });
+
+					game->entity("BG").is_a(bg);
+					rendererLogic->isPerspective = true;
+					rendererLogic->UpdatePerspectiveRatio();
 				}
 			});
 
@@ -170,6 +223,8 @@ void ESG::HUDLogic::Init(
 		game->entity("Game HUD System").disable();
 		game->entity("Level System").disable();
 		game->entity("Player System").disable();
+		game->entity("Dummy Block Create System").disable();
+		game->entity("Dummy Block Control System").disable();
 }
 
 void ESG::HUDLogic::Activate(bool runSystem)
@@ -187,10 +242,13 @@ void ESG::HUDLogic::Activate(bool runSystem)
 void ESG::HUDLogic::Shutdown()
 {
 	game->entity("Game HUD System").destruct();
+	game->entity("HUD Input System").destruct();
+	game->entity("Logo System").destruct();
 	game->entity("GameHUD").remove<Show>();
 	game->entity("PauseHUD").remove<Show>();
 	game->entity("LoseHUD").remove<Show>();
 	game->entity("LogoHUD").remove<Show>();
+	game->entity("MainMenuHUD").remove<Show>();
 	game.reset(); 
 }
 
@@ -216,7 +274,7 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 					{
 						ResetPauseHUD();
 					}
-					else
+					else if(!stage.entity("MainMenuHUD").has<Show>())
 					{
 						stage.entity("PauseHUD").add<Show>();
 						stage.entity("Level System").disable();
@@ -233,12 +291,14 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 					{
 						ProcessChoose(stage, stage.entity("LoseHUD"), k_data);
 					}
+					if (stage.entity("MainMenuHUD").has<Show>())
+					{
+						ProcessChoose(stage, stage.entity("MainMenuHUD"), k_data);
+					}
 				}
 				if (k_data.data == G_KEY_ENTER)
 				{
 					//pause hud selection-------------------------------------------
-
-					int index = stage.entity("LoseHUD").get<HUD>()->currentButtonIndex;
 					if (stage.entity("PauseHUD").has<Show>())
 					{
 						int index = stage.entity("PauseHUD").get<HUD>()->currentButtonIndex;
@@ -252,25 +312,10 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 							Restart();
 							break;
 						case 2:
-							if (rendererLogic->WindowStyle == 0)
-							{
-								window.GetWidth(windowWidth);
-								window.GetHeight(windowHeight);
-								window.GetX(windowX);
-								window.GetY(windowY);
-								window.ChangeWindowStyle(GW::SYSTEM::GWindowStyle::FULLSCREENBORDERLESS);
-								rendererLogic->WindowStyle = 1;
-							}
-							else
-							{
-								window.ChangeWindowStyle(GW::SYSTEM::GWindowStyle::WINDOWEDBORDERED);
-								window.ResizeWindow(windowWidth, windowHeight);
-								window.MoveWindow(windowX, windowY);
-								rendererLogic->WindowStyle = 0;
-							}
+							ChangeScreenStyle();
 							break;
 						case 3:
-							BackToLogo();
+							BackToMainMenu();
 							break;
 
 
@@ -281,6 +326,7 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 					//lose hud selection-------------------------------------------
 					if (stage.entity("LoseHUD").has<Show>())
 					{
+						int index = stage.entity("LoseHUD").get<HUD>()->currentButtonIndex;
 						switch (index)
 						{
 						case 0:
@@ -288,9 +334,56 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 							Restart();
 							break;
 						case 1:
-							BackToLogo();
+							BackToMainMenu();
 							break;
 
+						default:
+							break;
+						}
+					}
+					//Main Menu hud selection---------------------------------------
+					if (stage.entity("MainMenuHUD").has<Show>())
+					{
+						int index = stage.entity("MainMenuHUD").get<HUD>()->currentButtonIndex;
+						std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
+						int row = (*readCfg).at("Board").at("row").as<int>();
+						int col = (*readCfg).at("Board").at("col").as<int>();
+						switch (index)
+						{
+						case 0:
+							game->entity("Level System").enable();
+							game->entity("Player System").enable();
+							game->entity("Dummy Block Create System").disable();
+							game->entity("Dummy Block Control System").disable();
+							game->entity("GameHUD").add<Show>();
+
+							game->entity("MainMenuHUD").remove<Show>();
+							game->entity("MainMenuHUD").destruct();
+							game->entity("BG").destruct();
+
+							game->each([](flecs::entity e, DummyBlock& n)
+								{
+									e.destruct();
+								});
+
+							rendererLogic->isPerspective = false;
+							levelLogic->ClearBoard();
+							levelLogic->InitBoard(row, col);
+							rendererLogic->UpdateBoard();
+							rendererLogic->UpdatePerspectiveRatio();
+							playerLogic->GetCache()->Clear();
+							break;
+						case 1:
+							ChangeScreenStyle();
+							break;
+						case 2:
+
+							break;
+						case 3:
+							GW::SYSTEM::UNIVERSAL_WINDOW_HANDLE win;
+							window.GetWindowHandle(win);
+							SendMessage((HWND)win.window, WM_SYSCOMMAND, SC_CLOSE, 0);
+							break;
 						default:
 							break;
 						}
@@ -387,7 +480,71 @@ void ESG::HUDLogic::BackToLogo()
 	if (levelLogic->GetBoard() != nullptr)
 	{
 		levelLogic->ClearBoard();
+		rendererLogic->UpdateBoard();
 	}
 
 	lastTime = game->time();
+}
+
+void ESG::HUDLogic::BackToMainMenu()
+{
+	ResetPauseHUD();
+	ResetLoseHUD();
+	game->entity("Level System").disable();
+	game->entity("Player System").disable();
+
+	game->entity("Dummy Block Create System").enable();
+	game->entity("Dummy Block Control System").enable();
+
+	game->entity("GameHUD").remove<Show>();
+	game->entity("PauseHUD").remove<Show>();
+	game->entity("LoseHUD").remove<Show>();
+
+	flecs::entity et1;
+	RetreivePrefab("MainMenuHUD", et1);
+	game->entity("MainMenuHUD").is_a(et1);
+	game->entity("MainMenuHUD").add<Show>();
+
+	flecs::entity bg;
+	RetreivePrefab("BG", bg);
+	bg.set<Position>({ 0,0, 10 });
+	game->entity("BG").is_a(bg);
+
+	rendererLogic->isPerspective = true;
+
+	game->each([](flecs::entity e, Name& n)
+		{
+			if (n.name == "Block" || n.name == "Wall")
+			{
+				e.destruct();
+			}
+		});
+
+	if (levelLogic->GetBoard() != nullptr)
+	{
+		levelLogic->ClearBoard();
+		rendererLogic->UpdateBoard();
+	}
+
+	rendererLogic->UpdatePerspectiveRatio();
+}
+
+void ESG::HUDLogic::ChangeScreenStyle()
+{
+	if (rendererLogic->WindowStyle == 0)
+	{
+		window.GetWidth(windowWidth);
+		window.GetHeight(windowHeight);
+		window.GetX(windowX);
+		window.GetY(windowY);
+		window.ChangeWindowStyle(GW::SYSTEM::GWindowStyle::FULLSCREENBORDERLESS);
+		rendererLogic->WindowStyle = 1;
+	}
+	else
+	{
+		window.ChangeWindowStyle(GW::SYSTEM::GWindowStyle::WINDOWEDBORDERED);
+		window.ResizeWindow(windowWidth, windowHeight);
+		window.MoveWindow(windowX, windowY);
+		rendererLogic->WindowStyle = 0;
+	}
 }

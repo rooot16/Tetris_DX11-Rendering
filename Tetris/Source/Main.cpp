@@ -3,10 +3,10 @@
 // program entry point
 int main()
 {
-	Application exampleSpaceGame;
-	if (exampleSpaceGame.Init()) {
-		if (exampleSpaceGame.Run()) {
-			return exampleSpaceGame.Shutdown() ? 0 : 1;
+	Application tetris;
+	if (tetris.Init()) {
+		if (tetris.Run()) {
+			return tetris.Shutdown() ? 0 : 1;
 		}
 	}
 	return 1;
