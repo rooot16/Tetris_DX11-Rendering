@@ -79,7 +79,7 @@ float4 main(OutputToRasterizer input) : SV_TARGET
         }
         else
         {
-            shadowLightColor.rgb = sunAmbient.rgb + res * 2;
+            shadowLightColor.rgb = float3(0.5,0.5,0.5) + res * 2;
         }
     }
     
