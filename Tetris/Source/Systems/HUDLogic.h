@@ -37,8 +37,11 @@ namespace ESG
 		float lastTime = 0;
 		float logoTimer = 0;
 		float logoTime = 5;
+		int highScore = 0;
 
 		float dummyBlockTimer = 0;
+
+		ini::IniFile iniFile;
 
 		void ProcessInputEvents(flecs::world& stage);
 		void ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data);

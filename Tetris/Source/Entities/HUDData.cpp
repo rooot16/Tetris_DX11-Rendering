@@ -98,10 +98,21 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["SCORE"] = scoreTextStatic;
 
+	highScoreTextStatic = Text();
+	highScoreTextStatic.SetText("HIGH SCORE");
+	highScoreTextStatic.SetFont(&consolas32);
+	highScoreTextStatic.SetPosition(-0.4f, -0.08f);
+	highScoreTextStatic.SetScale(0.75f, 0.75f);
+	highScoreTextStatic.SetRotation(0.0f);
+	highScoreTextStatic.SetDepth(0.01f);
+	highScoreTextStatic.Update(widthConstant, heightConstant);
+	highScoreTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
+	gameHUD.staticTexts["HIGH SCORE"] = highScoreTextStatic;
+
 	levelTextStatic = Text();
 	levelTextStatic.SetText("LEVEL");
 	levelTextStatic.SetFont(&consolas32);
-	levelTextStatic.SetPosition(-0.4f, -0.3f);
+	levelTextStatic.SetPosition(-0.4f, -0.4f);
 	levelTextStatic.SetScale(0.85f, 0.85f);
 	levelTextStatic.SetRotation(0.0f);
 	levelTextStatic.SetDepth(0.01f);
@@ -135,12 +146,22 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextDynamic = Text();
 	levelTextDynamic.SetText("99999");
 	levelTextDynamic.SetFont(&consolas32);
-	levelTextDynamic.SetPosition(-0.4f, -0.4f);
+	levelTextDynamic.SetPosition(-0.4f, -0.5f);
 	levelTextDynamic.SetScale(0.75f, 0.75f);
 	levelTextDynamic.SetRotation(0.0f);
 	levelTextDynamic.SetDepth(0.01f);
 	levelTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["LEVEL"] = levelTextDynamic;
+
+	highScoreTextDynamic = Text();
+	highScoreTextDynamic.SetText("99999");
+	highScoreTextDynamic.SetFont(&consolas32);
+	highScoreTextDynamic.SetPosition(-0.4f, -0.2f);
+	highScoreTextDynamic.SetScale(0.85f, 0.85f);
+	highScoreTextDynamic.SetRotation(0.0f);
+	highScoreTextDynamic.SetDepth(0.01f);
+	highScoreTextDynamic.Update(widthConstant, heightConstant);
+	gameHUD.dynamicTexts["HIGH SCORE"] = highScoreTextDynamic;
 
 	timerTextDynamic = Text();
 	timerTextDynamic.SetText("999:99");

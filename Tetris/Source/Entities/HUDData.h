@@ -28,11 +28,13 @@ namespace ESG
 
 		//Game HUD
 		Text scoreTextStatic;
+		Text highScoreTextStatic;
 		Text nextTextStatic;
 		Text bagTextStatic;
 		Text levelTextStatic;
 		Text timerTextStatic;
 		Text scoreTextDynamic;
+		Text highScoreTextDynamic;
 		Text levelTextDynamic;
 		Text timerTextDynamic;
 		

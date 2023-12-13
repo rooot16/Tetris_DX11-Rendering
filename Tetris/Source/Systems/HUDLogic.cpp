@@ -30,6 +30,12 @@ void ESG::HUDLogic::Init(
 	bufferedInput.Register(pressEvents);
 	controllerInput.Register(pressEvents);
 
+	iniFile.load("../HighScore.ini");
+	if (iniFile.size() > 0)
+	{
+		highScore = iniFile["HighScore"]["Score"].as<int>();
+	}
+
 	flecs::entity et1;
 	RetreivePrefab("GameHUD", et1);
 	game->entity("GameHUD").is_a(et1);
@@ -143,6 +149,7 @@ void ESG::HUDLogic::Init(
 				}
 				if (std::strcmp(hud.name.c_str(), "GameHUD") == 0)
 				{
+					int currScore = (int)round(levelLogic->GetBoard()->score.value);
 					if (levelLogic->GetBoard()->GetGameLost())
 					{
 						game->entity("PauseHUD").remove<Show>();
@@ -151,6 +158,27 @@ void ESG::HUDLogic::Init(
 							game->entity("LoseHUD").add<Show>();
 							game->entity("Level System").disable();
 							game->entity("Player System").disable();
+
+
+							std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
+
+							
+
+							if (iniFile.size() > 0)
+							{
+								int score = (int)round(levelLogic->GetBoard()->score.value);
+								if (score > iniFile["HighScore"]["Score"].as<int>())
+								{
+									iniFile["HighScore"]["Score"] = score;
+									iniFile.save("../HighScore.ini");
+								}
+							}
+							else
+							{
+								iniFile["HighScore"]["Score"] = std::to_string(currScore);
+								iniFile.save("../HighScore.ini");
+							}
+							highScore = iniFile["HighScore"]["Score"].as<int>();
 						}
 					}
 					if (std::strcmp(levelLogic->GetBoard()->GetHeldPieceType().c_str(), "Default") != 0)
@@ -161,7 +189,16 @@ void ESG::HUDLogic::Init(
 					{
 						hud.sprites["NextPiece"].SetTextureIndex("");
 					}
-					hud.dynamicTexts["SCORE"].SetText(std::to_string((int)round(levelLogic->GetBoard()->score.value)));
+
+					if (iniFile["HighScore"]["Score"].as<int>() < currScore)
+					{
+						highScore = currScore;
+						iniFile["HighScore"]["Score"] = currScore;
+						iniFile.save("../HighScore.ini");
+					}
+
+					hud.dynamicTexts["SCORE"].SetText(std::to_string(currScore));
+					hud.dynamicTexts["HIGH SCORE"].SetText(std::to_string(highScore));
 					hud.dynamicTexts["LEVEL"].SetText(std::to_string((int)round(levelLogic->GetBoard()->GetLevel())));
 					std::string minute = levelLogic->GetTimer().y < 10 ? "0" + std::to_string((int)round(levelLogic->GetTimer().y)) : std::to_string((int)round(levelLogic->GetTimer().y));
 					std::string second = levelLogic->GetTimer().x < 10 ? "0" + std::to_string((int)round(levelLogic->GetTimer().x)) : std::to_string((int)round(levelLogic->GetTimer().x));
