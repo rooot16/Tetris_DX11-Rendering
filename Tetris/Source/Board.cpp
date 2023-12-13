@@ -25,6 +25,27 @@ void Board::Update() {
 		}
 	}
 
+	//Highlight drop zone
+	int fallHeight = rows + 1;
+	for (int i = 0; i < 4; i++) {
+		int offset = 0;
+
+		while ((curPiece.GetY() + curPiece.offsetsY[i] + offset) < rows - 1) {
+			if (tiles[curPiece.GetY() + curPiece.offsetsY[i] + offset + 1][curPiece.GetX() + curPiece.offsetsX[i]].GetState()) {
+				break;
+			}
+			offset++;
+		}
+
+		if (offset < fallHeight)
+			fallHeight = offset;
+	}
+	for (int i = 0; i < 4; i++) {
+		int newX = curPiece.GetX() + curPiece.offsetsX[i];
+		int newY = curPiece.GetY() + curPiece.offsetsY[i] + fallHeight;
+		tiles[newY][newX].SetColor({ 0.3, 0.3, 0.3 });
+	}
+
 	for (int i = 0; i < 4; i++) {
 		int newX = curPiece.GetX() + curPiece.offsetsX[i];
 		int newY = curPiece.GetY() + curPiece.offsetsY[i];
@@ -114,7 +135,7 @@ bool Board::MovePieceDown(bool checkOnly) {
 	if (moveable && !checkOnly) {
 		curPiece.SetY(curPiece.GetY() + 1);
 		Update();
-		if (!MovePieceDown(true)) 
+		if (!MovePieceDown(true))
 			TryPlacePiece();
 	}
 	else if (!checkOnly) {
