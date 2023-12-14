@@ -167,10 +167,6 @@ bool Tetris::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 				{
 					levelLogic->GetBoard()->MovePieceDown();
 				}
-				//if (k_data.data == G_KEY_NUMPAD_8)
-				//{
-				//	levelLogic->GetBoard()->MovePieceUp();
-				//}
 				if (k_data.data == G_KEY_SPACE)
 				{
 					levelLogic->GetBoard()->HardDrop();
@@ -191,7 +187,7 @@ bool Tetris::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 
 
 				//Testing keys------------------------------------------------------
-				if (k_data.data == G_KEY_F4)
+				/*if (k_data.data == G_KEY_F4)
 				{
 					levelLogic->ClearBoard();
 					levelLogic->InitBoard(12, 12);
@@ -204,7 +200,7 @@ bool Tetris::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 					levelLogic->InitBoard(33, 17);
 					rendererLogic->UpdateBoard();
 					rendererLogic->UpdatePerspectiveRatio();
-				}
+				}*/
 			}
 		}
 		else if (+event.Read(controller, c_data))
