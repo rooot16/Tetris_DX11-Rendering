@@ -2,16 +2,14 @@
 #include "../Components/Identification.h"
 #include "../Components/Physics.h"
 #include "../Components/Visuals.h"
-#include "../Components/Gameplay.h"
 #include "../Entities/Prefabs.h"
-#include "../Events/Playevents.h"
 
-using namespace ESG; // Example Space Game
+using namespace Tetris; // Example Space Game
 using namespace GW::INPUT; // input libs
 using namespace GW::AUDIO; // audio libs
 
 // Connects logic to traverse any players and allow a controller to manipulate them
-bool ESG::PlayerLogic::Init(std::shared_ptr<flecs::world> _game,
+bool Tetris::PlayerLogic::Init(std::shared_ptr<flecs::world> _game,
 	std::weak_ptr<const GameConfig> _gameConfig,
 	GW::INPUT::GInput _immediateInput,
 	GW::INPUT::GBufferedInput _bufferedInput,
@@ -19,7 +17,7 @@ bool ESG::PlayerLogic::Init(std::shared_ptr<flecs::world> _game,
 	GW::CORE::GEventGenerator _eventPusher,
 	LevelLogic* _leveLogic,
 	D3D11RendererLogic* _rendererLogic,
-	ESG::UIRenderer* _uiRendererLogic
+	Tetris::UIRenderer* _uiRendererLogic
 )
 {
 	// save a handle to the ECS & game settings
@@ -87,7 +85,7 @@ bool ESG::PlayerLogic::Init(std::shared_ptr<flecs::world> _game,
 }
 
 // Free any resources used to run this system
-bool ESG::PlayerLogic::Shutdown()
+bool Tetris::PlayerLogic::Shutdown()
 {
 	playerSystem.destruct();
 	game.reset();
@@ -97,7 +95,7 @@ bool ESG::PlayerLogic::Shutdown()
 }
 
 // Toggle if a system's Logic is actively running
-bool ESG::PlayerLogic::Activate(bool runSystem)
+bool Tetris::PlayerLogic::Activate(bool runSystem)
 {
 	if (playerSystem.is_alive())
 	{
@@ -109,7 +107,7 @@ bool ESG::PlayerLogic::Activate(bool runSystem)
 	return false;
 }
 
-bool ESG::PlayerLogic::ProcessInputEvents(flecs::world& stage)
+bool Tetris::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 {
 	//key hold down----------------------------------------------------
 	float input = 0;

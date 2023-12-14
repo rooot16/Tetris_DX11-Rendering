@@ -8,7 +8,7 @@
 #define TEXTURES_PATH "../Textures/"
 #define XML_PATH "../xml/"
 
-namespace ESG
+namespace Tetris
 {
 
 	class HUDData
@@ -24,39 +24,6 @@ namespace ESG
 
 		// font object used for rendering text
 		Font consolas32;
-		
-
-		//Game HUD
-		Text scoreTextStatic;
-		Text highScoreTextStatic;
-		Text nextTextStatic;
-		Text bagTextStatic;
-		Text levelTextStatic;
-		Text timerTextStatic;
-		Text scoreTextDynamic;
-		Text highScoreTextDynamic;
-		Text levelTextDynamic;
-		Text timerTextDynamic;
-		
-		//Pause Menu
-		Text resumeTextStatic;
-		Text pauseRestartTextStatic;
-		Text mainMenuTextStatic;
-		Text screenTypeTextStatic;
-
-		//Lose Menu
-		Text restartTextStatic;
-		Text youLoseTextStatic;
-
-		//Main Menu
-		Text titleTextStatic;
-		Text startTextStatic;
-		Text creditTextStatic;
-		Text quitTextStatic;
-
-		//Logos
-		Text teamName;
-
 		
 
 		std::vector<Sprite>	LoadHudFromXML(std::string filepath);

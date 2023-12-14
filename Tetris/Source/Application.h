@@ -1,13 +1,9 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
-// include events
-#include "Events/Playevents.h"
 // Contains our global game settings
 #include "GameConfig.h"
 // Load all entities+prefabs used by the game 
-#include "Entities/BulletData.h"
-#include "Entities/PlayerData.h"
 #include "Entities/EnemyData.h"
 #include "Entities/HUDData.h"
 // Include all systems used by the game and their associated components
@@ -15,8 +11,6 @@
 #include "Systems/D3d11RendererLogic.h"
 #include "Systems/LevelLogic.h"
 #include "Systems/PhysicsLogic.h"
-#include "Systems/BulletLogic.h"
-#include "Systems/EnemyLogic.h"
 #include "Systems/HUDLogic.h"
 #include "UIs/UIRenderer.h"
 
@@ -34,19 +28,15 @@ class Application
 	std::shared_ptr<flecs::world> game; // ECS database for gameplay
 	std::shared_ptr<GameConfig> gameConfig; // .ini file game settings
 	// ECS Entities and Prefabs that need to be loaded
-	ESG::BulletData weapons;
-	ESG::PlayerData players;
-	ESG::EnemyData enemies;
-	ESG::HUDData huds;
+	Tetris::EnemyData enemies;
+	Tetris::HUDData huds;
 	// specific ECS systems used to run the game
-	ESG::PlayerLogic playerSystem;
-	ESG::D3D11RendererLogic dxRenderingSystem;
-	ESG::UIRenderer uiRenderingSystem;
-	ESG::LevelLogic levelSystem;
-	ESG::PhysicsLogic physicsSystem;
-	ESG::BulletLogic bulletSystem;
-	ESG::EnemyLogic enemySystem;
-	ESG::HUDLogic hudSystem;
+	Tetris::PlayerLogic playerSystem;
+	Tetris::D3D11RendererLogic dxRenderingSystem;
+	Tetris::UIRenderer uiRenderingSystem;
+	Tetris::LevelLogic levelSystem;
+	Tetris::PhysicsLogic physicsSystem;
+	Tetris::HUDLogic hudSystem;
 	// EventGenerator for Game Events
 	GW::CORE::GEventGenerator eventPusher;
 	GW::CORE::GEventResponder msgs;

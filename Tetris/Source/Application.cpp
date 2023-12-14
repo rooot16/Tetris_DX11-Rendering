@@ -37,25 +37,6 @@ bool Application::Run()
 	
 	while (+window.ProcessWindowEvents())
 	{
-		//IDXGISwapChain* swap;
-		//ID3D11DeviceContext* con;
-		//ID3D11RenderTargetView* view;
-		//ID3D11DepthStencilView* depth;
-		//if (+d3d11.GetImmediateContext((void**)&con) &&
-		//	+d3d11.GetRenderTargetView((void**)&view) &&
-		//	+d3d11.GetDepthStencilView((void**)&depth) &&
-		//	+d3d11.GetSwapchain((void**)&swap))
-		//{
-		//	con->ClearRenderTargetView(view, clr);
-		//	con->ClearDepthStencilView(depth, D3D11_CLEAR_DEPTH, 1, 0);
-		//	GameLoop();
-		//	swap->Present(1, 0);
-		//	// release incremented COM reference counts
-		//	swap->Release();
-		//	view->Release();
-		//	depth->Release();
-		//	con->Release();
-		//}
 		GameLoop();
 	}
 	
@@ -72,10 +53,6 @@ bool Application::Shutdown()
 	if (dxRenderingSystem.Shutdown() == false)
 		return false;
 	if (physicsSystem.Shutdown() == false)
-		return false;
-	if (bulletSystem.Shutdown() == false)
-		return false;
-	if (enemySystem.Shutdown() == false)
 		return false;
 	hudSystem.Shutdown();
 
@@ -136,11 +113,6 @@ bool Application::InitEntities()
 {
 	// Load bullet prefabs
 	huds.Load(game, gameConfig);
-	if (weapons.Load(game, gameConfig, audioEngine) == false)
-		return false;
-	// Load the player entities
-	if (players.Load(game, gameConfig) == false)
-		return false;
 	// Load the enemy entities
 	if (enemies.Load(game, gameConfig, audioEngine) == false)
 		return false;
@@ -161,10 +133,6 @@ bool Application::InitSystems()
 	if (dxRenderingSystem.Init(game, gameConfig, d3d11, window, &levelSystem) == false)
 		return false;
 	if (physicsSystem.Init(game, gameConfig) == false)
-		return false;
-	if (bulletSystem.Init(game, gameConfig) == false)
-		return false;
-	if (enemySystem.Init(game, gameConfig, eventPusher) == false)
 		return false;
 
 	return true;

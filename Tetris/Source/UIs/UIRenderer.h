@@ -11,7 +11,7 @@
 #include "../Components/Visuals.h"
 #define LTEXTURES_PATH L"../Textures/"
 
-namespace ESG
+namespace Tetris
 {
 	class UIRenderer
 	{

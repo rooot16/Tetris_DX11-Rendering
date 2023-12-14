@@ -4,7 +4,7 @@
 #include "../Components/Physics.h"
 
 
-using namespace ESG; // Example Space Game
+using namespace Tetris; // Example Space Game
 
 //void  ESG::VulkanRendererLogic::PrintLabeledDebugString(const char* label, const char* toPrint)
 //{
@@ -15,7 +15,7 @@ using namespace ESG; // Example Space Game
 //#endif
 //}
 
-bool ESG::D3D11RendererLogic::Init(	std::shared_ptr<flecs::world> _game, 
+bool Tetris::D3D11RendererLogic::Init(	std::shared_ptr<flecs::world> _game, 
 								std::weak_ptr<const GameConfig> _gameConfig,
 								GW::GRAPHICS::GDirectX11Surface _d3d,
 								GW::SYSTEM::GWindow _window,
@@ -43,7 +43,7 @@ bool ESG::D3D11RendererLogic::Init(	std::shared_ptr<flecs::world> _game,
 	return true;
 }
 
-bool ESG::D3D11RendererLogic::Activate(bool runSystem)
+bool Tetris::D3D11RendererLogic::Activate(bool runSystem)
 {
 	if (startDraw.is_alive() &&
 		updateDraw.is_alive() &&
@@ -63,7 +63,7 @@ bool ESG::D3D11RendererLogic::Activate(bool runSystem)
 	return false;
 }
 
-bool ESG::D3D11RendererLogic::Shutdown()
+bool Tetris::D3D11RendererLogic::Shutdown()
 {
 	startDraw.destruct();
 	updateDraw.destruct();
@@ -86,7 +86,7 @@ bool ESG::D3D11RendererLogic::Shutdown()
 //	return output;
 //}
 
-Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompileVertexShader(ID3D11Device* creator, UINT compilerFlags)
+Microsoft::WRL::ComPtr<ID3DBlob> Tetris::D3D11RendererLogic::CompileVertexShader(ID3D11Device* creator, UINT compilerFlags)
 {
 	std::string vertexShaderSource = ReadFileIntoString("../Shaders/VertexShader.hlsl");
 
@@ -112,7 +112,7 @@ Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompileVertexShader(ID
 	return vsBlob;
 }
 
-Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompilePixelShader(ID3D11Device* creator, UINT compilerFlags)
+Microsoft::WRL::ComPtr<ID3DBlob> Tetris::D3D11RendererLogic::CompilePixelShader(ID3D11Device* creator, UINT compilerFlags)
 {
 	std::string pixelShaderSource = ReadFileIntoString("../Shaders/PixelShader.hlsl");
 
@@ -138,7 +138,7 @@ Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompilePixelShader(ID3
 	return psBlob;
 }
 
-Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompileShadowVertexShader(ID3D11Device* creator, UINT compilerFlags)
+Microsoft::WRL::ComPtr<ID3DBlob> Tetris::D3D11RendererLogic::CompileShadowVertexShader(ID3D11Device* creator, UINT compilerFlags)
 {
 	std::string vertexShaderSource = ReadFileIntoString("../Shaders/VSShadowTest.hlsl");
 
@@ -164,7 +164,7 @@ Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompileShadowVertexSha
 	return vsBlob;
 }
 
-Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompileShadowPixelShader(ID3D11Device* creator, UINT compilerFlags)
+Microsoft::WRL::ComPtr<ID3DBlob> Tetris::D3D11RendererLogic::CompileShadowPixelShader(ID3D11Device* creator, UINT compilerFlags)
 {
 	std::string pixelShaderSource = ReadFileIntoString("../Shaders/PSShadowTest.hlsl");
 
@@ -190,15 +190,13 @@ Microsoft::WRL::ComPtr<ID3DBlob> ESG::D3D11RendererLogic::CompileShadowPixelShad
 	return psBlob;
 }
 
-void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file)
+void Tetris::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file)
 {
 	window = _win;
 	d3d = _d3d;
 
 	meshes.clear();
 	levelMeshInstances.clear();
-	transparentObjList.clear();
-	transparentObjs.clear();
 	textures.clear();
 
 	vertexShader.Reset();
@@ -215,14 +213,12 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 	shaderResourceView.Reset();
 	samplerState.Reset();
 	depthStencilStateLeq.Reset();
-	depthStencilTransparent.Reset();
 	shadowMap.Reset();
 	shadowDepthView.Reset();
 	shadowResourceView.Reset();
 	shadowComparisonSampler.Reset();
 	drawingRenderState.Reset();
 	shadowRenderState.Reset();
-	transparentRenderState.Reset();
 
 	viewMatrix = GW::MATH::GIdentityMatrixF;
 	projectionMatrix = GW::MATH::GIdentityMatrixF;
@@ -286,7 +282,7 @@ void ESG::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPH
 	InitializeGraphics();
 }
 
-void ESG::D3D11RendererLogic::LoadLevel(const char* file)
+void Tetris::D3D11RendererLogic::LoadLevel(const char* file)
 {
 	GW::SYSTEM::GLog log; // handy for logging any messages/warning/errors
 	// begin loading level
@@ -300,7 +296,7 @@ void ESG::D3D11RendererLogic::LoadLevel(const char* file)
 	window.GetClientHeight(screenHeight);
 }
 
-void ESG::D3D11RendererLogic::InitializeGraphics()
+void Tetris::D3D11RendererLogic::InitializeGraphics()
 {
 	ID3D11Device* creator;
 	d3d.GetDevice((void**)&creator);
@@ -342,15 +338,6 @@ void ESG::D3D11RendererLogic::InitializeGraphics()
 	depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
 	depthStencilDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
 	creator->CreateDepthStencilState(&depthStencilDesc, depthStencilStateLeq.GetAddressOf());
-
-	D3D11_DEPTH_STENCIL_DESC depthStencilDescTransparent;
-	depthStencilDescTransparent = { 0 };
-	depthStencilDescTransparent.DepthEnable = true;
-	depthStencilDescTransparent.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-	depthStencilDescTransparent.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-
-
-	creator->CreateDepthStencilState(&depthStencilDescTransparent, depthStencilTransparent.GetAddressOf());
 
 	CD3D11_SAMPLER_DESC samp_desc = CD3D11_SAMPLER_DESC(CD3D11_DEFAULT());
 	creator->CreateSamplerState(&samp_desc, samplerState.GetAddressOf());
@@ -443,16 +430,6 @@ void ESG::D3D11RendererLogic::InitializeGraphics()
 		&shadowRenderState
 	);
 
-	D3D11_RASTERIZER_DESC transparentRenderStateDesc;
-	ZeroMemory(&transparentRenderStateDesc, sizeof(D3D11_RASTERIZER_DESC));
-	transparentRenderStateDesc.CullMode = D3D11_CULL_NONE;
-	transparentRenderStateDesc.FillMode = D3D11_FILL_SOLID;
-	transparentRenderStateDesc.DepthClipEnable = true;
-	creator->CreateRasterizerState(
-		&transparentRenderStateDesc,
-		&transparentRenderState
-	);
-
 	ZeroMemory(&shadowViewport, sizeof(D3D11_VIEWPORT));
 	shadowViewport.Height = static_cast<float>(shadowMapDimension);
 	shadowViewport.Width = static_cast<float>(shadowMapDimension);
@@ -475,7 +452,7 @@ void ESG::D3D11RendererLogic::InitializeGraphics()
 	creator->Release();
 }
 
-void ESG::D3D11RendererLogic::InitializeVertexBuffer(ID3D11Device* creator)
+void Tetris::D3D11RendererLogic::InitializeVertexBuffer(ID3D11Device* creator)
 {
 	int vertsAmount = levelData.levelVertices.size();
 	float* verts = new float[vertsAmount * 12];
@@ -502,7 +479,7 @@ void ESG::D3D11RendererLogic::InitializeVertexBuffer(ID3D11Device* creator)
 	creator->CreateBuffer(&bDesc, &bData, vertexBuffer.GetAddressOf());
 }
 
-void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
+void Tetris::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 {
 	for (int i = 0; i < levelData.levelInstances.size(); i++)
 	{
@@ -542,10 +519,6 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 				perMeshInstanceData.texture = wstrTo;
 				prefabTexture = wstrTo;
 			}
-			if (levelData.levelMaterials[model.materialStart + j].attrib.d < 1)
-			{
-				transparentObjList.insert({ meshes.size(), 1 });
-			}
 
 
 			perMeshInfo.color.x = levelData.levelMaterials[model.materialStart + j].attrib.Kd.x;
@@ -577,10 +550,6 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 				prefabMaterial.push_back(prefabMesh);
 			}
 			levelMeshInstances.push_back(perMeshInstanceData);
-			if (levelData.levelMaterials[model.materialStart + j].attrib.d < 1)
-			{
-				transparentObjs.push_back(perMeshInstanceData);
-			}
 		}
 
 		PrefabData m;
@@ -607,7 +576,7 @@ void ESG::D3D11RendererLogic::InitializeInstanceBuffer(ID3D11Device* creator)
 	creator->CreateBuffer(&bDesc, &bData, meshInstanceBuffer.GetAddressOf());
 }
 
-void ESG::D3D11RendererLogic::InitializePipeline(ID3D11Device* creator)
+void Tetris::D3D11RendererLogic::InitializePipeline(ID3D11Device* creator)
 {
 	UINT compilerFlags = D3DCOMPILE_ENABLE_STRICTNESS;
 #if _DEBUG
@@ -621,7 +590,7 @@ void ESG::D3D11RendererLogic::InitializePipeline(ID3D11Device* creator)
 	CreateVertexInputLayout(creator, vsBlob);
 }
 
-void ESG::D3D11RendererLogic::CreateVertexInputLayout(ID3D11Device* creator, Microsoft::WRL::ComPtr<ID3DBlob>& vsBlob)
+void Tetris::D3D11RendererLogic::CreateVertexInputLayout(ID3D11Device* creator, Microsoft::WRL::ComPtr<ID3DBlob>& vsBlob)
 {
 	D3D11_INPUT_ELEMENT_DESC attributes[11] =
 	{
@@ -643,7 +612,7 @@ void ESG::D3D11RendererLogic::CreateVertexInputLayout(ID3D11Device* creator, Mic
 		vertexFormat.GetAddressOf());
 }
 
-bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUCH SENSE NOW
+bool Tetris::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUCH SENSE NOW
 {
 	//std::weak_ptr<const GameConfig> gameConfig;
 	GW::AUDIO::GAudio audioEngine;
@@ -827,14 +796,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 
 					SetTexture(mesh.texture.c_str(), curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
 					SetDepth(curHandles, mesh.instanceStartLocation != cubeMapInstanceIndex);
-					if (transparentObjList.bucket_count() > 0)
-					{
-						auto result = transparentObjList.find(mesh.instanceStartLocation);
-						if (result != transparentObjList.end())
-						{
-							continue;
-						}
-					}
+
 					curHandles.context->DrawIndexedInstanced(mesh.indexCount, mesh.instanceCount, mesh.indexStart, mesh.vertexStart, mesh.instanceStartLocation);
 				}
 
@@ -855,7 +817,7 @@ bool ESG::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO MUC
 	return true;
 }
 
-void ESG::D3D11RendererLogic::DrawDynamicObjects(PipelineHandles& handler)
+void Tetris::D3D11RendererLogic::DrawDynamicObjects(PipelineHandles& handler)
 {
 	D3D11_MAPPED_SUBRESOURCE subSource;
 	subSource = { 0 };
@@ -888,20 +850,13 @@ void ESG::D3D11RendererLogic::DrawDynamicObjects(PipelineHandles& handler)
 			MeshInstanceData mesh = model.second[i];
 			SetTexture(mesh.texture.c_str(), handler, true);
 			SetDepth(handler, true);
-			if (transparentObjList.bucket_count() > 0)
-			{
-				auto result = transparentObjList.find(mesh.instanceStartLocation);
-				if (result != transparentObjList.end())
-				{
-					continue;
-				}
-			}
+
 			handler.context->DrawIndexedInstanced(mesh.indexCount, tempInfos.size(), mesh.indexStart, mesh.vertexStart, 0);
 		}
 	}
 }
 
-void ESG::D3D11RendererLogic::DrawShadowMap(PipelineHandles& handler)
+void Tetris::D3D11RendererLogic::DrawShadowMap(PipelineHandles& handler)
 {
 	handler.context->RSSetViewports(1, &shadowViewport);
 
@@ -971,7 +926,7 @@ void ESG::D3D11RendererLogic::DrawShadowMap(PipelineHandles& handler)
 	}
 }
 
-void ESG::D3D11RendererLogic::SetBuffers(PipelineHandles& handler)
+void Tetris::D3D11RendererLogic::SetBuffers(PipelineHandles& handler)
 {
 	D3D11_MAPPED_SUBRESOURCE subSource;
 
@@ -987,7 +942,7 @@ void ESG::D3D11RendererLogic::SetBuffers(PipelineHandles& handler)
 	handler.context->Unmap(meshInstanceBuffer.Get(), 0);
 }
 
-void ESG::D3D11RendererLogic::SetUpPipeline(PipelineHandles handles)
+void Tetris::D3D11RendererLogic::SetUpPipeline(PipelineHandles handles)
 {
 	ID3D11RenderTargetView* const views[] = { handles.targetView };
 	handles.context->OMSetRenderTargets(ARRAYSIZE(views), views, handles.depthStencil);
@@ -1030,7 +985,7 @@ void ESG::D3D11RendererLogic::SetUpPipeline(PipelineHandles handles)
 	handles.context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 }
 
-ESG::D3D11RendererLogic::PipelineHandles ESG::D3D11RendererLogic::GetCurrentPipelineHandles()
+Tetris::D3D11RendererLogic::PipelineHandles Tetris::D3D11RendererLogic::GetCurrentPipelineHandles()
 {
 	PipelineHandles retval;
 	GW::GReturn gr;
@@ -1047,7 +1002,7 @@ ESG::D3D11RendererLogic::PipelineHandles ESG::D3D11RendererLogic::GetCurrentPipe
 	return retval;
 }
 
-void  ESG::D3D11RendererLogic::SetDepth(PipelineHandles& handler, bool shouldUseDepth)
+void  Tetris::D3D11RendererLogic::SetDepth(PipelineHandles& handler, bool shouldUseDepth)
 {
 	D3D11_MAPPED_SUBRESOURCE subSource;
 	handler.context->OMSetDepthStencilState(depthStencilStateLeq.Get(), 0);
@@ -1065,7 +1020,7 @@ void  ESG::D3D11RendererLogic::SetDepth(PipelineHandles& handler, bool shouldUse
 	handler.context->Unmap(meshBuffer.Get(), 0);
 }
 
-void  ESG::D3D11RendererLogic::SetTexture(std::wstring texturePath, PipelineHandles& handler, bool shouldUseLight)
+void  Tetris::D3D11RendererLogic::SetTexture(std::wstring texturePath, PipelineHandles& handler, bool shouldUseLight)
 {
 	HRESULT hr = E_NOTIMPL;
 	ID3D11Device* creator;
@@ -1124,7 +1079,7 @@ void  ESG::D3D11RendererLogic::SetTexture(std::wstring texturePath, PipelineHand
 	}
 }
 
-void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
+void Tetris::D3D11RendererLogic::UpdatePerspectiveRatio()
 {
 	float ratio = 0;
 	d3d.GetAspectRatio(ratio);
@@ -1191,7 +1146,7 @@ void ESG::D3D11RendererLogic::UpdatePerspectiveRatio()
 	
 }
 
-std::string ESG::D3D11RendererLogic::ReadFileIntoString(const char* filePath)
+std::string Tetris::D3D11RendererLogic::ReadFileIntoString(const char* filePath)
 {
 	std::string output;
 	unsigned int stringLength = 0;
@@ -1211,14 +1166,14 @@ std::string ESG::D3D11RendererLogic::ReadFileIntoString(const char* filePath)
 	return output;
 }
 
-void ESG::D3D11RendererLogic::ReleasePipelineHandles(PipelineHandles toRelease)
+void Tetris::D3D11RendererLogic::ReleasePipelineHandles(PipelineHandles toRelease)
 {
 	toRelease.depthStencil->Release();
 	toRelease.targetView->Release();
 	toRelease.context->Release();
 }
 
-void ESG::D3D11RendererLogic::UpdateBoard()
+void Tetris::D3D11RendererLogic::UpdateBoard()
 {
 	boardTest = level->GetBoard();
 }

@@ -1,7 +1,7 @@
 #include "HUDData.h"
 #include "Prefabs.h"
 
-void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const GameConfig> _gameConfig)
+void Tetris::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const GameConfig> _gameConfig)
 {
 	//std::shared_ptr<const GameConfig> readCfg = _gameConfig.lock();
 	//screenWidth = (*readCfg).at("Window").at("width").as<int>();
@@ -45,7 +45,7 @@ void ESG::HUDData::Load(std::shared_ptr<flecs::world> _game, std::weak_ptr<const
 	RegisterPrefab("MainMenuHUD", mainMenuPrefab);
 }
 
-void ESG::HUDData::LoadGameHUD()
+void Tetris::HUDData::LoadGameHUD()
 {
 	std::string filepath = XML_PATH;
 	filepath += "hud.xml";
@@ -65,7 +65,7 @@ void ESG::HUDData::LoadGameHUD()
 	//// sort the hud from furthest to closest
 	//std::sort(gameHUD.sprites.begin(), gameHUD.sprites.end(), sortfunc);
 
-	nextTextStatic = Text();
+	Text nextTextStatic = Text();
 	nextTextStatic.SetText("HELD");
 	nextTextStatic.SetFont(&consolas32);
 	nextTextStatic.SetPosition(-0.4f, 0.75f);
@@ -76,7 +76,7 @@ void ESG::HUDData::LoadGameHUD()
 	nextTextStatic.Update(widthConstant, heightConstant);
 	gameHUD.staticTexts["HELD"] = nextTextStatic;
 
-	bagTextStatic = Text();
+	Text bagTextStatic = Text();
 	bagTextStatic.SetText("BAG");
 	bagTextStatic.SetFont(&consolas32);
 	bagTextStatic.SetPosition(0.4f, 0.75f);
@@ -87,7 +87,7 @@ void ESG::HUDData::LoadGameHUD()
 	bagTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["BAG"] = bagTextStatic;
 
-	scoreTextStatic = Text();
+	Text scoreTextStatic = Text();
 	scoreTextStatic.SetText("SCORE");
 	scoreTextStatic.SetFont(&consolas32);
 	scoreTextStatic.SetPosition(-0.4f, 0.2f);
@@ -98,7 +98,7 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["SCORE"] = scoreTextStatic;
 
-	highScoreTextStatic = Text();
+	Text highScoreTextStatic = Text();
 	highScoreTextStatic.SetText("HIGH SCORE");
 	highScoreTextStatic.SetFont(&consolas32);
 	highScoreTextStatic.SetPosition(-0.4f, -0.08f);
@@ -109,7 +109,7 @@ void ESG::HUDData::LoadGameHUD()
 	highScoreTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["HIGH SCORE"] = highScoreTextStatic;
 
-	levelTextStatic = Text();
+	Text levelTextStatic = Text();
 	levelTextStatic.SetText("LEVEL");
 	levelTextStatic.SetFont(&consolas32);
 	levelTextStatic.SetPosition(-0.4f, -0.4f);
@@ -120,7 +120,7 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextStatic.SetColor({ 0.4f, 0.4f, 0.9f });
 	gameHUD.staticTexts["LEVEL"] = levelTextStatic;
 
-	timerTextStatic = Text();
+	Text timerTextStatic = Text();
 	timerTextStatic.SetText("TIME");
 	timerTextStatic.SetFont(&consolas32);
 	timerTextStatic.SetPosition(-0.4f, -0.7f);
@@ -133,7 +133,7 @@ void ESG::HUDData::LoadGameHUD()
 
 	//dynamic texts------------------------------------
 
-	scoreTextDynamic = Text();
+	Text scoreTextDynamic = Text();
 	scoreTextDynamic.SetText("SCORE");
 	scoreTextDynamic.SetFont(&consolas32);
 	scoreTextDynamic.SetPosition(-0.4f, 0.1f);
@@ -143,7 +143,7 @@ void ESG::HUDData::LoadGameHUD()
 	scoreTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["SCORE"] = scoreTextDynamic;
 
-	levelTextDynamic = Text();
+	Text levelTextDynamic = Text();
 	levelTextDynamic.SetText("99999");
 	levelTextDynamic.SetFont(&consolas32);
 	levelTextDynamic.SetPosition(-0.4f, -0.5f);
@@ -153,7 +153,7 @@ void ESG::HUDData::LoadGameHUD()
 	levelTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["LEVEL"] = levelTextDynamic;
 
-	highScoreTextDynamic = Text();
+	Text highScoreTextDynamic = Text();
 	highScoreTextDynamic.SetText("99999");
 	highScoreTextDynamic.SetFont(&consolas32);
 	highScoreTextDynamic.SetPosition(-0.4f, -0.2f);
@@ -163,7 +163,7 @@ void ESG::HUDData::LoadGameHUD()
 	highScoreTextDynamic.Update(widthConstant, heightConstant);
 	gameHUD.dynamicTexts["HIGH SCORE"] = highScoreTextDynamic;
 
-	timerTextDynamic = Text();
+	Text timerTextDynamic = Text();
 	timerTextDynamic.SetText("999:99");
 	timerTextDynamic.SetFont(&consolas32);
 	timerTextDynamic.SetPosition(-0.4f, -0.8f);
@@ -176,7 +176,7 @@ void ESG::HUDData::LoadGameHUD()
 	gameHUD.name = std::string("GameHUD");
 }
 
-void ESG::HUDData::LoadPauseHUD()
+void Tetris::HUDData::LoadPauseHUD()
 {
 	std::string filepath = XML_PATH;
 	filepath += "pauseHud.xml";
@@ -187,7 +187,7 @@ void ESG::HUDData::LoadPauseHUD()
 		pauseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
 	}
 
-	resumeTextStatic = Text();
+	Text resumeTextStatic = Text();
 	resumeTextStatic.SetText("RESUME");
 	resumeTextStatic.SetFont(&consolas32);
 	resumeTextStatic.SetPosition(0.01f, 0.11f);
@@ -197,7 +197,7 @@ void ESG::HUDData::LoadPauseHUD()
 	resumeTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["RESUME"] = resumeTextStatic;
 
-	pauseRestartTextStatic = Text();
+	Text pauseRestartTextStatic = Text();
 	pauseRestartTextStatic.SetText("RESTART");
 	pauseRestartTextStatic.SetFont(&consolas32);
 	pauseRestartTextStatic.SetPosition(0.01f, -0.09f);
@@ -207,7 +207,7 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseRestartTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["RESTART"] = pauseRestartTextStatic;
 
-	screenTypeTextStatic = Text();
+	Text screenTypeTextStatic = Text();
 	screenTypeTextStatic.SetText("FULL SCREEN");
 	screenTypeTextStatic.SetFont(&consolas32);
 	screenTypeTextStatic.SetPosition(0.01f, -0.29f);
@@ -217,7 +217,7 @@ void ESG::HUDData::LoadPauseHUD()
 	screenTypeTextStatic.Update(widthConstant, heightConstant);
 	pauseHUD.staticTexts["Full Screen"] = screenTypeTextStatic;
 
-	mainMenuTextStatic = Text();
+	Text mainMenuTextStatic = Text();
 	mainMenuTextStatic.SetText("Main Menu");
 	mainMenuTextStatic.SetFont(&consolas32);
 	mainMenuTextStatic.SetPosition(0.01f, -0.49f);
@@ -235,7 +235,7 @@ void ESG::HUDData::LoadPauseHUD()
 	pauseHUD.name = std::string("PauseHUD");
 }
 
-void ESG::HUDData::LoadLoseHUD()
+void Tetris::HUDData::LoadLoseHUD()
 {
 	std::string filepath = XML_PATH;
 	filepath += "loseHud.xml";
@@ -246,7 +246,7 @@ void ESG::HUDData::LoadLoseHUD()
 		loseHUD.sprites[xml_items[i].GetName()] = xml_items[i];
 	}
 
-	restartTextStatic = Text();
+	Text restartTextStatic = Text();
 	restartTextStatic.SetText("Restart");
 	restartTextStatic.SetFont(&consolas32);
 	restartTextStatic.SetPosition(0.01f, 0.01f);
@@ -256,7 +256,7 @@ void ESG::HUDData::LoadLoseHUD()
 	restartTextStatic.Update(widthConstant, heightConstant);
 	loseHUD.staticTexts["Restart"] = restartTextStatic;
 
-	mainMenuTextStatic = Text();
+	Text mainMenuTextStatic = Text();
 	mainMenuTextStatic.SetText("Main Menu");
 	mainMenuTextStatic.SetFont(&consolas32);
 	mainMenuTextStatic.SetPosition(0.01f, -0.19f);
@@ -266,7 +266,7 @@ void ESG::HUDData::LoadLoseHUD()
 	mainMenuTextStatic.Update(widthConstant, heightConstant);
 	loseHUD.staticTexts["Main Menu"] = mainMenuTextStatic;
 
-	youLoseTextStatic = Text();
+	Text youLoseTextStatic = Text();
 	youLoseTextStatic.SetText("YOU LOSE!");
 	youLoseTextStatic.SetFont(&consolas32);
 	youLoseTextStatic.SetPosition(0.0f, 0.5f);
@@ -282,7 +282,7 @@ void ESG::HUDData::LoadLoseHUD()
 	loseHUD.name = std::string("LoseHUD");
 }
 
-void ESG::HUDData::LoadMainMenuHUD()
+void Tetris::HUDData::LoadMainMenuHUD()
 {
 	std::string filepath = XML_PATH;
 	filepath += "mainMenuHud.xml";
@@ -293,7 +293,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 		mainMenuHUD.sprites[xml_items[i].GetName()] = xml_items[i];
 	}
 
-	titleTextStatic = Text();
+	Text titleTextStatic = Text();
 	titleTextStatic.SetText("BLOCK TOPIA");
 	titleTextStatic.SetFont(&consolas32);
 	titleTextStatic.SetPosition(0.01f, 0.41f);
@@ -304,7 +304,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	titleTextStatic.Update(widthConstant, heightConstant);
 	mainMenuHUD.staticTexts["Title"] = titleTextStatic;
 
-	startTextStatic = Text();
+	Text startTextStatic = Text();
 	startTextStatic.SetText("START");
 	startTextStatic.SetFont(&consolas32);
 	startTextStatic.SetPosition(0.01f, 0.11f);
@@ -314,7 +314,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	startTextStatic.Update(widthConstant, heightConstant);
 	mainMenuHUD.staticTexts["START"] = startTextStatic;
 	
-	screenTypeTextStatic = Text();
+	Text screenTypeTextStatic = Text();
 	screenTypeTextStatic.SetText("FULL SCREEN");
 	screenTypeTextStatic.SetFont(&consolas32);
 	screenTypeTextStatic.SetPosition(0.01f, -0.09f);
@@ -324,7 +324,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	screenTypeTextStatic.Update(widthConstant, heightConstant);
 	mainMenuHUD.staticTexts["Full Screen"] = screenTypeTextStatic;
 	
-	creditTextStatic = Text();
+	Text creditTextStatic = Text();
 	creditTextStatic.SetText("CREDIT");
 	creditTextStatic.SetFont(&consolas32);
 	creditTextStatic.SetPosition(0.01f, -0.29f);
@@ -334,7 +334,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	creditTextStatic.Update(widthConstant, heightConstant);
 	mainMenuHUD.staticTexts["CREDIT"] = creditTextStatic;
 
-	quitTextStatic = Text();
+	Text quitTextStatic = Text();
 	quitTextStatic.SetText("QUIT");
 	quitTextStatic.SetFont(&consolas32);
 	quitTextStatic.SetPosition(0.01f, -0.49f);
@@ -352,7 +352,7 @@ void ESG::HUDData::LoadMainMenuHUD()
 	mainMenuHUD.name = std::string("MainMenuHUD");
 }
 
-void ESG::HUDData::LoadLogoHUD()
+void Tetris::HUDData::LoadLogoHUD()
 {
 	std::string filepath = XML_PATH;
 	filepath += "logoHud.xml";
@@ -364,7 +364,7 @@ void ESG::HUDData::LoadLogoHUD()
 		logoHUD.sprites[xml_items[i].GetName()].SetAlpha(0);
 	}
 
-	teamName = Text();
+	Text teamName = Text();
 	teamName.SetText("Team Red Presents");
 	teamName.SetFont(&consolas32);
 	teamName.SetPosition(0.0f, -0.2f);
@@ -377,7 +377,7 @@ void ESG::HUDData::LoadLogoHUD()
 	logoHUD.staticTexts["TeamName"] = teamName;
 }
 
-void ESG::HUDData::LoadCreditHUD()
+void Tetris::HUDData::LoadCreditHUD()
 {
 	std::string filepath = XML_PATH;
 	filepath += "creditHud.xml";
@@ -389,7 +389,7 @@ void ESG::HUDData::LoadCreditHUD()
 	}
 }
 
-std::vector<Sprite>	ESG::HUDData::LoadHudFromXML(std::string filepath)
+std::vector<Sprite>	Tetris::HUDData::LoadHudFromXML(std::string filepath)
 {
 	std::vector<Sprite> result;
 

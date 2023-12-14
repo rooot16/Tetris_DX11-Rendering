@@ -3,9 +3,8 @@
 #include "../Components/visuals.h"
 #include "../Components/Physics.h"
 #include "../Entities/Prefabs.h"
-#include "../Components/Gameplay.h"
 
-bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
+bool Tetris::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 							std::weak_ptr<const GameConfig> _gameConfig,
 							GW::AUDIO::GAudio _audioEngine)
 {
@@ -65,14 +64,14 @@ bool ESG::EnemyData::Load(	std::shared_ptr<flecs::world> _game,
 	return true;
 }
 
-bool ESG::EnemyData::Unload(std::shared_ptr<flecs::world> _game)
+bool Tetris::EnemyData::Unload(std::shared_ptr<flecs::world> _game)
 {
-	// remove all bullets and their prefabs
-	_game->defer_begin(); // required when removing while iterating!
-	_game->each([](flecs::entity e, Enemy&) {
-		e.destruct(); // destroy this entitiy (happens at frame end)
-	});
-	_game->defer_end(); // required when removing while iterating!
+	//// remove all bullets and their prefabs
+	//_game->defer_begin(); // required when removing while iterating!
+	//_game->each([](flecs::entity e, Block&) {
+	//	e.destruct(); // destroy this entitiy (happens at frame end)
+	//});
+	//_game->defer_end(); // required when removing while iterating!
 
 	return true;
 }

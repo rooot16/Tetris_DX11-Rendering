@@ -8,7 +8,7 @@
 #include "D3d11RendererLogic.h"
 #include "PlayerLogic.h"
 
-namespace ESG
+namespace Tetris
 {
 	class HUDLogic
 	{

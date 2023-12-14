@@ -6,10 +6,10 @@
 #include "../Utils/Macros.h"
 #include "../Components/Visuals.h"
 
-using namespace ESG; // Example Space Game
+using namespace Tetris; // Example Space Game
 
 // Connects logic to traverse any players and allow a controller to manipulate them
-bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
+bool Tetris::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 	std::weak_ptr<const GameConfig> _gameConfig,
 	GW::AUDIO::GAudio _audioEngine)
 {
@@ -86,7 +86,7 @@ bool ESG::LevelLogic::Init(std::shared_ptr<flecs::world> _game,
 }
 
 // Free any resources used to run this system
-bool ESG::LevelLogic::Shutdown()
+bool Tetris::LevelLogic::Shutdown()
 {
 	timedEvents = nullptr; // stop adding enemies
 	//gameAsync.merge(); // get rid of any remaining commands
@@ -98,7 +98,7 @@ bool ESG::LevelLogic::Shutdown()
 }
 
 // Toggle if a system's Logic is actively running
-bool ESG::LevelLogic::Activate(bool runSystem)
+bool Tetris::LevelLogic::Activate(bool runSystem)
 {
 	if (runSystem)
 	{
@@ -111,7 +111,7 @@ bool ESG::LevelLogic::Activate(bool runSystem)
 	return false;
 }
 
-void ESG::LevelLogic::InitBoard(int _row, int _col)
+void Tetris::LevelLogic::InitBoard(int _row, int _col)
 {
 	timerSecond = 0;
 	timerMinute = 0;
@@ -202,7 +202,7 @@ void ESG::LevelLogic::InitBoard(int _row, int _col)
 	//gameLock.UnlockSyncWrite();
 }
 
-void ESG::LevelLogic::ClearBoard()
+void Tetris::LevelLogic::ClearBoard()
 {
 	if (board != nullptr)
 	{
@@ -212,7 +212,7 @@ void ESG::LevelLogic::ClearBoard()
 	
 }
 
-GW::MATH2D::GVECTOR2F ESG::LevelLogic::GetTimer()
+GW::MATH2D::GVECTOR2F Tetris::LevelLogic::GetTimer()
 {
 	return { timerSecond, timerMinute };
 }

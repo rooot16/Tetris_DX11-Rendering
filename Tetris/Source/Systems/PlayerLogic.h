@@ -10,7 +10,7 @@
 #include "../UIs/UIRenderer.h"
 
 // example space game (avoid name collisions)
-namespace ESG 
+namespace Tetris 
 {
 	class PlayerLogic 
 	{
@@ -50,7 +50,7 @@ namespace ESG
 					GW::CORE::GEventGenerator _eventPusher,
 					LevelLogic* _leveLogic,
 					D3D11RendererLogic* _rendererLogic,
-					ESG::UIRenderer* _uiRendererLogic
+					Tetris::UIRenderer* _uiRendererLogic
 					);
 		// control if the system is actively running
 		bool Activate(bool runSystem);

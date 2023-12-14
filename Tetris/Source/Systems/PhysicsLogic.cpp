@@ -1,7 +1,7 @@
 #include "PhysicsLogic.h"
 #include "../Components/Physics.h"
 
-bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game, 
+bool Tetris::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game, 
 								std::weak_ptr<const GameConfig> _gameConfig)
 {
 	// save a handle to the ECS & game settings
@@ -100,7 +100,7 @@ bool ESG::PhysicsLogic::Init(	std::shared_ptr<flecs::world> _game,
 	return true;
 }
 
-bool ESG::PhysicsLogic::Activate(bool runSystem)
+bool Tetris::PhysicsLogic::Activate(bool runSystem)
 {
 	if (runSystem) {
 		game->entity("Acceleration System").enable();
@@ -117,7 +117,7 @@ bool ESG::PhysicsLogic::Activate(bool runSystem)
 	return true;
 }
 
-bool ESG::PhysicsLogic::Shutdown()
+bool Tetris::PhysicsLogic::Shutdown()
 {
 	queryCache.destruct(); // fixes crash on shutdown
 	game->entity("Acceleration System").destruct();

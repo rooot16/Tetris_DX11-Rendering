@@ -5,12 +5,10 @@
 // Contains our global game settings
 #include "../GameConfig.h"
 // Entities for players, enemies & bullets
-#include "../Entities/PlayerData.h"
-#include "../Entities/BulletData.h"
 #include "../Board.h"
 
 // example space game (avoid name collisions)
-namespace ESG
+namespace Tetris
 {
 	class LevelLogic
 	{
@@ -38,7 +36,7 @@ namespace ESG
 		float blockDropTimer = 0;
 	public:
 		// attach the required logic to the ECS 
-		void ESG::LevelLogic::InitBoard(int row = -1, int col = -1);
+		void Tetris::LevelLogic::InitBoard(int row = -1, int col = -1);
 		bool Init(	std::shared_ptr<flecs::world> _game,
 					std::weak_ptr<const GameConfig> _gameConfig,
 					GW::AUDIO::GAudio _audioEngine);

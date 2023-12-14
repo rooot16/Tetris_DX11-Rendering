@@ -1,7 +1,7 @@
 #include "UIRenderer.h"
 
 
-bool ESG::UIRenderer::Init(std::shared_ptr<flecs::world> _game,
+bool Tetris::UIRenderer::Init(std::shared_ptr<flecs::world> _game,
 	std::weak_ptr<const GameConfig> _gameConfig,
 	GW::GRAPHICS::GDirectX11Surface _d3d,
 	GW::SYSTEM::GWindow _window,
@@ -25,7 +25,7 @@ bool ESG::UIRenderer::Init(std::shared_ptr<flecs::world> _game,
 	return true;
 }
 
-void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d)
+void Tetris::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d)
 {
 	win = _win;
 	d3d = _d3d;
@@ -190,7 +190,7 @@ void ESG::UIRenderer::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDi
 	// free temporary handle
 	creator->Release();
 }
-void ESG::UIRenderer::SetupDrawcalls()
+void Tetris::UIRenderer::SetupDrawcalls()
 {
 	std::weak_ptr<const GameConfig> gameConfig;
 	struct UISystem {};
@@ -362,12 +362,12 @@ void ESG::UIRenderer::SetupDrawcalls()
 
 
 }
-ESG::UIRenderer::~UIRenderer()
+Tetris::UIRenderer::~UIRenderer()
 {
 	// ComPtr will auto release so nothing to do here 
 }
 
-void ESG::UIRenderer::Update()
+void Tetris::UIRenderer::Update()
 {
 	ID3D11DeviceContext* con = nullptr;
 	d3d.GetImmediateContext((void**)&con);
@@ -442,7 +442,7 @@ void ESG::UIRenderer::Update()
 }
 
 
-ESG::UIRenderer::SPRITE_DATA ESG::UIRenderer::UpdateSpriteConstantBufferData(const Sprite& s)
+Tetris::UIRenderer::SPRITE_DATA Tetris::UIRenderer::UpdateSpriteConstantBufferData(const Sprite& s)
 {
 	SPRITE_DATA temp = { 0 };
 	temp.pos_scale.x = s.GetPosition().x;
@@ -453,7 +453,7 @@ ESG::UIRenderer::SPRITE_DATA ESG::UIRenderer::UpdateSpriteConstantBufferData(con
 	temp.rotation_depth.y = s.GetDepth();
 	return temp;
 }
-ESG::UIRenderer::SPRITE_DATA ESG::UIRenderer::UpdateTextConstantBufferData(const Text& s)
+Tetris::UIRenderer::SPRITE_DATA Tetris::UIRenderer::UpdateTextConstantBufferData(const Text& s)
 {
 	SPRITE_DATA temp = { 0 };
 	temp.pos_scale.x = s.GetPosition().x;
@@ -465,7 +465,7 @@ ESG::UIRenderer::SPRITE_DATA ESG::UIRenderer::UpdateTextConstantBufferData(const
 	return temp;
 }
 
-ID3D11ShaderResourceView** ESG::UIRenderer::GetShaderResource(std::string spriteName)
+ID3D11ShaderResourceView** Tetris::UIRenderer::GetShaderResource(std::string spriteName)
 {
 	auto temp = shaderResourceView.find(spriteName);
 	if (temp == shaderResourceView.end())

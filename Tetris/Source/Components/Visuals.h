@@ -5,7 +5,7 @@
 #define VISUALS_H
 
 // example space game (avoid name collisions)
-namespace ESG
+namespace Tetris
 {
 	struct Button
 	{

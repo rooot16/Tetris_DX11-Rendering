@@ -1,7 +1,7 @@
 #include "Font.h"
 #include <iostream>
 
-ESG::Font::Font()
+Tetris::Font::Font()
 {
 	letters.clear();
 	name = "";
@@ -12,16 +12,16 @@ ESG::Font::Font()
 	italic = false;
 }
 
-ESG::Font::~Font()
+Tetris::Font::~Font()
 {
 }
 
-ESG::Font::Font(const Font& that)
+Tetris::Font::Font(const Font& that)
 {
 	*this = that;
 }
 
-ESG::Font& ESG::Font::operator=(const ESG::Font& that)
+Tetris::Font& Tetris::Font::operator=(const Tetris::Font& that)
 {
 	if (this != &that)
 	{
@@ -36,7 +36,7 @@ ESG::Font& ESG::Font::operator=(const ESG::Font& that)
 	return *this;
 }
 
-bool ESG::Font::LoadFromXML(std::string filepath)
+bool Tetris::Font::LoadFromXML(std::string filepath)
 {
 	tinyxml2::XMLDocument document;
 	tinyxml2::XMLError error_message = document.LoadFile(filepath.c_str());
@@ -79,72 +79,72 @@ bool ESG::Font::LoadFromXML(std::string filepath)
 	return true;
 }
 
-std::vector<ESG::Character> ESG::Font::GetLetters() const
+std::vector<Tetris::Character> Tetris::Font::GetLetters() const
 {
 	return letters;
 }
 
-std::string ESG::Font::GetName() const
+std::string Tetris::Font::GetName() const
 {
 	return name;
 }
 
-unsigned int ESG::Font::GetSize() const
+unsigned int Tetris::Font::GetSize() const
 {
 	return size;
 }
 
-unsigned int ESG::Font::GetWidth() const
+unsigned int Tetris::Font::GetWidth() const
 {
 	return width;
 }
 
-unsigned int ESG::Font::GetHeight() const
+unsigned int Tetris::Font::GetHeight() const
 {
 	return height;
 }
 
-bool ESG::Font::GetBold() const
+bool Tetris::Font::GetBold() const
 {
 	return bold;
 }
 
-bool ESG::Font::GetItalic() const
+bool Tetris::Font::GetItalic() const
 {
 	return italic;
 }
 
-void ESG::Font::SetName(std::string n)
+void Tetris::Font::SetName(std::string n)
 {
 	name = n;
 }
 
-void ESG::Font::SetSize(unsigned int s)
+void Tetris::Font::SetSize(unsigned int s)
 {
 	size = s;
 }
 
-void ESG::Font::SetWidth(unsigned int w)
+void Tetris::Font::SetWidth(unsigned int w)
 {
 	width = w;
 }
 
-void ESG::Font::SetHeight(unsigned int h)
+void Tetris::Font::SetHeight(unsigned int h)
 {
 	height = h;
 }
 
-void ESG::Font::SetBold(bool b)
+void Tetris::Font::SetBold(bool b)
 {
 	bold = b;
 }
 
-void ESG::Font::SetItalic(bool i)
+void Tetris::Font::SetItalic(bool i)
 {
 	italic = i;
 }
 
-ESG::TextVertex ESG::Text::SCRtoNDC(const TextVertex& v, unsigned int w, unsigned int h)
+Tetris::TextVertex Tetris::Text::SCRtoNDC(const TextVertex& v, unsigned int w, unsigned int h)
 {
 	TextVertex result = v;
 	result.pos[0] = ((float)v.pos[0] / (float)w) * 2.0f - 1.0f;
@@ -152,7 +152,7 @@ ESG::TextVertex ESG::Text::SCRtoNDC(const TextVertex& v, unsigned int w, unsigne
 	return result;
 }
 
-ESG::Text::Text()
+Tetris::Text::Text()
 {
 	text = "";
 	vertices.clear();
@@ -166,7 +166,7 @@ ESG::Text::Text()
 	color = { 1, 1, 1 };
 }
 
-ESG::Text::~Text()
+Tetris::Text::~Text()
 {
 	text = "";
 	vertices.clear();
@@ -180,12 +180,12 @@ ESG::Text::~Text()
 	color = { 1, 1, 1 };
 }
 
-ESG::Text::Text(const Text& that)
+Tetris::Text::Text(const Text& that)
 {
 	*this = that;
 }
 
-ESG::Text& ESG::Text::operator=(const ESG::Text& that)
+Tetris::Text& Tetris::Text::operator=(const Tetris::Text& that)
 {
 	if (this != &that)
 	{
@@ -203,7 +203,7 @@ ESG::Text& ESG::Text::operator=(const ESG::Text& that)
 	return *this;
 }
 
-void ESG::Text::SetText(std::string t)
+void Tetris::Text::SetText(std::string t)
 {
 	if (strcmp(t.c_str(), text.c_str()) != 0)
 	{
@@ -212,57 +212,57 @@ void ESG::Text::SetText(std::string t)
 	}
 }
 
-void ESG::Text::SetFont(Font* f)
+void Tetris::Text::SetFont(Font* f)
 {
 	font = f;
 }
 
-void ESG::Text::SetPosition(float x, float y)
+void Tetris::Text::SetPosition(float x, float y)
 {
 	pos.x = x; pos.y = y;
 }
 
-void ESG::Text::SetPosition(GW::MATH2D::GVECTOR2F p)
+void Tetris::Text::SetPosition(GW::MATH2D::GVECTOR2F p)
 {
 	pos = p;
 }
 
-void ESG::Text::SetScale(float x, float y)
+void Tetris::Text::SetScale(float x, float y)
 {
 	scale.x = x; scale.y = y;
 }
 
-void ESG::Text::SetScale(GW::MATH2D::GVECTOR2F s)
+void Tetris::Text::SetScale(GW::MATH2D::GVECTOR2F s)
 {
 	scale = s;
 }
 
-void ESG::Text::SetRotation(float radian)
+void Tetris::Text::SetRotation(float radian)
 {
 	rot.x = radian;
 }
 
-void ESG::Text::SetDepth(float depth)
+void Tetris::Text::SetDepth(float depth)
 {
 	rot.y = depth;
 }
 
-void ESG::Text::SetDirtyFlag(bool d)
+void Tetris::Text::SetDirtyFlag(bool d)
 {
 	dirty = d;
 }
 
-void ESG::Text::SetAlpha(float _alpha)
+void Tetris::Text::SetAlpha(float _alpha)
 {
 	alpha = _alpha;
 }
 
-void ESG::Text::SetColor(GW::MATH2D::GVECTOR3F _color)
+void Tetris::Text::SetColor(GW::MATH2D::GVECTOR3F _color)
 {
 	color = _color;
 }
 
-void ESG::Text::Update(unsigned int w, unsigned int h)
+void Tetris::Text::Update(unsigned int w, unsigned int h)
 {
 	if (!font) return;
 	if (dirty)
@@ -340,52 +340,52 @@ void ESG::Text::Update(unsigned int w, unsigned int h)
 	}
 }
 
-std::string ESG::Text::GetText() const
+std::string Tetris::Text::GetText() const
 {
 	return text;
 }
 
-std::vector<ESG::TextVertex> ESG::Text::GetVertices() const
+std::vector<Tetris::TextVertex> Tetris::Text::GetVertices() const
 {
 	return vertices;
 }
 
-ESG::Font* ESG::Text::GetFont() const
+Tetris::Font* Tetris::Text::GetFont() const
 {
 	return font;
 }
 
-GW::MATH2D::GVECTOR2F ESG::Text::GetPosition() const
+GW::MATH2D::GVECTOR2F Tetris::Text::GetPosition() const
 {
 	return pos;
 }
 
-GW::MATH2D::GVECTOR2F ESG::Text::GetScale() const
+GW::MATH2D::GVECTOR2F Tetris::Text::GetScale() const
 {
 	return scale;
 }
 
-float ESG::Text::GetRotation() const
+float Tetris::Text::GetRotation() const
 {
 	return rot.x;
 }
 
-float ESG::Text::GetDepth() const
+float Tetris::Text::GetDepth() const
 {
 	return rot.y;
 }
 
-bool ESG::Text::GetDirtyFlag() const
+bool Tetris::Text::GetDirtyFlag() const
 {
 	return dirty;
 }
 
-float ESG::Text::GetAlpha() const
+float Tetris::Text::GetAlpha() const
 {
 	return alpha;
 }
 
-GW::MATH2D::GVECTOR3F ESG::Text::GetColor() const
+GW::MATH2D::GVECTOR3F Tetris::Text::GetColor() const
 {
 	return color;
 }

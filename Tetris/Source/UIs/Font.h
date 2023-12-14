@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace ESG
+namespace Tetris
 {
 	struct Character
 	{
@@ -51,7 +51,7 @@ namespace ESG
 	};
 }
 
-namespace ESG
+namespace Tetris
 {
 	struct TextVertex
 	{

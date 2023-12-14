@@ -4,13 +4,9 @@
 #define IDENTIFICATION_H
 
 // example space game (avoid name collisions)
-namespace ESG
+namespace Tetris
 {
-	struct Player {};
-	struct Bullet {};
-	struct Enemy {};
 	struct DummyBlock {};
-	struct Lives {};
 	struct Name { std::string name; };
 	struct Coordinate { int x; int y; };
 	struct ControllerID {

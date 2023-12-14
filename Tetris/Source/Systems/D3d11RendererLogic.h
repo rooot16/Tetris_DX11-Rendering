@@ -10,7 +10,7 @@
 #include "LevelLogic.h"
 
 // example space game (avoid name collisions)
-namespace ESG
+namespace Tetris
 {
 	class D3D11RendererLogic
 	{
@@ -84,11 +84,8 @@ namespace ESG
 		Microsoft::WRL::ComPtr<ID3D11SamplerState>			samplerState;
 
 		Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthStencilStateLeq;
-		Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthStencilTransparent;
 
 		std::unordered_map<std::wstring, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>	textures;
-		std::unordered_map<int, int> transparentObjList;
-		std::vector<MeshInstanceData> transparentObjs;
 
 		ID3D11BlendState* blendState;
 
@@ -114,7 +111,6 @@ namespace ESG
 		Microsoft::WRL::ComPtr<ID3D11SamplerState> shadowComparisonSampler;
 		Microsoft::WRL::ComPtr<ID3D11RasterizerState> drawingRenderState;
 		Microsoft::WRL::ComPtr<ID3D11RasterizerState> shadowRenderState;
-		Microsoft::WRL::ComPtr<ID3D11RasterizerState> transparentRenderState;
 		D3D11_VIEWPORT shadowViewport;
 		D3D11_VIEWPORT renderViewPort;
 
@@ -175,7 +171,7 @@ namespace ESG
 		void CreateVertexInputLayout(ID3D11Device* creator, Microsoft::WRL::ComPtr<ID3DBlob>& vsBlob);
 
 		//void PrintLabeledDebugString(const char* label, const char* toPrint);
-		PipelineHandles ESG::D3D11RendererLogic::GetCurrentPipelineHandles();
+		PipelineHandles Tetris::D3D11RendererLogic::GetCurrentPipelineHandles();
 		void SetBuffers(PipelineHandles& handler);
 		void SetUpPipeline(PipelineHandles handles);
 		void DrawShadowMap(PipelineHandles& handler);

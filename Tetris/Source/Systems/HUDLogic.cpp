@@ -2,7 +2,7 @@
 #include "../Entities/Prefabs.h"
 #include <random>
 
-void ESG::HUDLogic::Init(
+void Tetris::HUDLogic::Init(
 	std::shared_ptr<flecs::world> _game, 
 	std::weak_ptr<const GameConfig> _gameConfig,
 	LevelLogic* _levelLogic, 
@@ -295,7 +295,7 @@ void ESG::HUDLogic::Init(
 		game->entity("Credit System").disable();
 }
 
-void ESG::HUDLogic::Activate(bool runSystem)
+void Tetris::HUDLogic::Activate(bool runSystem)
 {
 	if (runSystem)
 	{
@@ -307,7 +307,7 @@ void ESG::HUDLogic::Activate(bool runSystem)
 	}
 }
 
-void ESG::HUDLogic::Shutdown()
+void Tetris::HUDLogic::Shutdown()
 {
 	game->entity("Game HUD System").destruct();
 	game->entity("HUD Input System").destruct();
@@ -322,7 +322,7 @@ void ESG::HUDLogic::Shutdown()
 	game.reset(); 
 }
 
-void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
+void Tetris::HUDLogic::ProcessInputEvents(flecs::world& stage)
 {
 	
 	GW::GEvent event;
@@ -482,7 +482,7 @@ void ESG::HUDLogic::ProcessInputEvents(flecs::world& stage)
 	}
 }
 
-void ESG::HUDLogic::ResetPauseHUD()
+void Tetris::HUDLogic::ResetPauseHUD()
 {
 	game->entity("PauseHUD").remove<Show>();
 	game->entity("PauseHUD").get_mut<HUD>()->currentButtonIndex = -1;
@@ -495,7 +495,7 @@ void ESG::HUDLogic::ResetPauseHUD()
 	playerLogic->GetCache()->Clear();
 }
 
-void ESG::HUDLogic::ResetLoseHUD()
+void Tetris::HUDLogic::ResetLoseHUD()
 {
 	game->entity("LoseHUD").get_mut<HUD>()->currentButtonIndex = -1;
 	for (auto& sprite : game->entity("LoseHUD").get_mut<HUD>()->sprites)
@@ -504,7 +504,7 @@ void ESG::HUDLogic::ResetLoseHUD()
 	}
 }
 
-void ESG::HUDLogic::Restart()
+void Tetris::HUDLogic::Restart()
 {
 	std::shared_ptr<const GameConfig> readCfg = gameConfig.lock();
 	int row = (*readCfg).at("Board").at("row").as<int>();
@@ -520,7 +520,7 @@ void ESG::HUDLogic::Restart()
 	ResetLoseHUD();
 }
 
-void ESG::HUDLogic::ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data)
+void Tetris::HUDLogic::ProcessChoose(flecs::world& stage, flecs::entity& entity, GW::INPUT::GBufferedInput::EVENT_DATA k_data)
 {
 	int res = 0;
 	if (k_data.data == G_KEY_NUMPAD_2)
@@ -541,7 +541,7 @@ void ESG::HUDLogic::ProcessChoose(flecs::world& stage, flecs::entity& entity, GW
 	entity.get_mut<HUD>()->sprites[entity.get<HUD>()->buttons[index].sprite].SetScale(1.2f, 1.2f);
 }
 
-void ESG::HUDLogic::BackToLogo()
+void Tetris::HUDLogic::BackToLogo()
 {
 	ResetPauseHUD();
 	ResetLoseHUD();
@@ -575,7 +575,7 @@ void ESG::HUDLogic::BackToLogo()
 	lastTime = game->time();
 }
 
-void ESG::HUDLogic::BackToMainMenu()
+void Tetris::HUDLogic::BackToMainMenu()
 {
 	ResetPauseHUD();
 	ResetLoseHUD();
@@ -621,7 +621,7 @@ void ESG::HUDLogic::BackToMainMenu()
 	rendererLogic->UpdatePerspectiveRatio();
 }
 
-void ESG::HUDLogic::ChangeScreenStyle()
+void Tetris::HUDLogic::ChangeScreenStyle()
 {
 	if (rendererLogic->WindowStyle == 0)
 	{
