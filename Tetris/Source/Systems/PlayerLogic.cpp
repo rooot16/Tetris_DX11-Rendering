@@ -191,17 +191,10 @@ bool Tetris::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 
 
 				//Testing keys------------------------------------------------------
-				if (k_data.data == G_KEY_F3)
-				{
-					levelLogic->ClearBoard();
-					levelLogic->InitBoard(30, 13);
-					rendererLogic->UpdateBoard();
-					rendererLogic->UpdatePerspectiveRatio();
-				}
 				if (k_data.data == G_KEY_F4)
 				{
 					levelLogic->ClearBoard();
-					levelLogic->InitBoard(8, 8);
+					levelLogic->InitBoard(12, 12);
 					rendererLogic->UpdateBoard();
 					rendererLogic->UpdatePerspectiveRatio();
 				}
@@ -211,11 +204,6 @@ bool Tetris::PlayerLogic::ProcessInputEvents(flecs::world& stage)
 					levelLogic->InitBoard(33, 17);
 					rendererLogic->UpdateBoard();
 					rendererLogic->UpdatePerspectiveRatio();
-				}
-				//temporary shortcut for disable/enable uis;
-				if (k_data.data == G_KEY_EQUALS)
-				{
-					uiRendererLogic->Rendering = !uiRendererLogic->Rendering;
 				}
 			}
 		}

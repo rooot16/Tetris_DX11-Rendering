@@ -71,6 +71,7 @@ namespace Tetris
 		Microsoft::WRL::ComPtr<ID3D11VertexShader>	shadowVertexShader;
 		Microsoft::WRL::ComPtr<ID3D11PixelShader>	pixelShader;
 		Microsoft::WRL::ComPtr<ID3D11PixelShader>	shadowPixelShader;
+		Microsoft::WRL::ComPtr<ID3D11PixelShader>	blackWhitePixelShader;
 		Microsoft::WRL::ComPtr<ID3D11InputLayout>	vertexFormat;
 		Microsoft::WRL::ComPtr<ID3D11InputLayout>	shadowVertexFormat;
 
@@ -119,6 +120,7 @@ namespace Tetris
 		float zNear = 0.1;
 		float zFar = 256;
 		float orthogonalCamSize = 150;
+		bool shaderType = 0;
 		//-------------------------------------------
 
 		std::unordered_map<std::string, PrefabData> prefabs;
@@ -187,6 +189,7 @@ namespace Tetris
 		Microsoft::WRL::ComPtr<ID3DBlob> CompilePixelShader(ID3D11Device* creator, UINT compilerFlags);
 		Microsoft::WRL::ComPtr<ID3DBlob> CompileShadowVertexShader(ID3D11Device* creator, UINT compilerFlags);
 		Microsoft::WRL::ComPtr<ID3DBlob> CompileShadowPixelShader(ID3D11Device* creator, UINT compilerFlags);
+		Microsoft::WRL::ComPtr<ID3DBlob> CompileBlackWhitePixelShader(ID3D11Device* creator, UINT compilerFlags);
 	private:
 		// Uniform Data Definitions
 		static constexpr unsigned int Instance_Max = 240;

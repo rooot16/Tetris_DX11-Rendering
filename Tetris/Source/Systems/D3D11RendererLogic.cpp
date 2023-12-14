@@ -190,6 +190,32 @@ Microsoft::WRL::ComPtr<ID3DBlob> Tetris::D3D11RendererLogic::CompileShadowPixelS
 	return psBlob;
 }
 
+Microsoft::WRL::ComPtr<ID3DBlob> Tetris::D3D11RendererLogic::CompileBlackWhitePixelShader(ID3D11Device* creator, UINT compilerFlags)
+{
+	std::string pixelShaderSource = ReadFileIntoString("../Shaders/PixelShader_BlackWhite.hlsl");
+
+	Microsoft::WRL::ComPtr<ID3DBlob> psBlob, errors;
+
+	HRESULT compilationResult =
+		D3DCompile(pixelShaderSource.c_str(), pixelShaderSource.length(),
+			nullptr, nullptr, nullptr, "main", "ps_4_0", compilerFlags, 0,
+			psBlob.GetAddressOf(), errors.GetAddressOf());
+
+	if (SUCCEEDED(compilationResult))
+	{
+		creator->CreatePixelShader(psBlob->GetBufferPointer(),
+			psBlob->GetBufferSize(), nullptr, blackWhitePixelShader.GetAddressOf());
+	}
+	else
+	{
+		//PrintLabeledDebugString("Pixel Shader Errors:\n", (char*)errors->GetBufferPointer());
+		abort();
+		return nullptr;
+	}
+
+	return psBlob;
+}
+
 void Tetris::D3D11RendererLogic::InitializeVars(GW::SYSTEM::GWindow _win, GW::GRAPHICS::GDirectX11Surface _d3d, const char* file)
 {
 	window = _win;
@@ -586,6 +612,7 @@ void Tetris::D3D11RendererLogic::InitializePipeline(ID3D11Device* creator)
 	Microsoft::WRL::ComPtr<ID3DBlob> vsBlobShadow = CompileShadowVertexShader(creator, compilerFlags);
 	Microsoft::WRL::ComPtr<ID3DBlob> psBlob = CompilePixelShader(creator, compilerFlags);
 	Microsoft::WRL::ComPtr<ID3DBlob> psBlobShadow = CompileShadowPixelShader(creator, compilerFlags);
+	Microsoft::WRL::ComPtr<ID3DBlob> psBlobBlackWhite = CompileBlackWhitePixelShader(creator, compilerFlags);
 
 	CreateVertexInputLayout(creator, vsBlob);
 }
@@ -664,6 +691,12 @@ bool Tetris::D3D11RendererLogic::SetupDrawcalls() // I SCREWED THIS UP MAKES SO 
 			//boardTest.ChangeTile1Color({ 0, 1, 1 });
 			//colors[1][5] = boardTest.tile1.GetColor();
 			boardTest->SetColumnColor();
+			inputTimer = 0;
+		}
+		if (GetAsyncKeyState(VK_F3) && inputTimer > 0.2f)
+		{
+			shaderType = shaderType == 0 ? 1 : 0;
+			inputTimer = 0;
 		}
 
 		else
@@ -953,7 +986,15 @@ void Tetris::D3D11RendererLogic::SetUpPipeline(PipelineHandles handles)
 	handles.context->IASetVertexBuffers(0, ARRAYSIZE(buffs), buffs, strides, offsets);
 	
 	handles.context->VSSetShader(vertexShader.Get(), nullptr, 0);
-	handles.context->PSSetShader(pixelShader.Get(), nullptr, 0);
+	if (shaderType == 0)
+	{
+		handles.context->PSSetShader(pixelShader.Get(), nullptr, 0);
+	}
+	else
+	{
+		handles.context->PSSetShader(blackWhitePixelShader.Get(), nullptr, 0);
+	}
+
 
 	handles.context->RSSetState(drawingRenderState.Get());
 	handles.context->RSSetViewports(1, &renderViewPort);
